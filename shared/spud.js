@@ -152,10 +152,12 @@ function drawFace(ctx, r, { eyeX, eyeY, blink, bounce }) {
   ctx.quadraticCurveTo(0, r * (0.43 + wide * 0.22), r * 0.17, r * 0.27);
   ctx.strokeStyle = colors.ink;
   ctx.lineWidth = r * 0.055;
-  ctx.stroke();
   if (wide > 0.2) {
+    // Close before the outline, or the line ends stick out at the corners.
     ctx.closePath();
+    ctx.lineJoin = 'round';
     ctx.fillStyle = colors.ink;
     ctx.fill();
   }
+  ctx.stroke();
 }

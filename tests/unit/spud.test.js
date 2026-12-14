@@ -66,3 +66,19 @@ test('calm Spud does not bob while idle', () => {
   const [c, d] = positions(false);
   expect(c).not.toBe(d);
 });
+
+test('the happy mouth is outlined as a closed shape', () => {
+  const names = [];
+  const gradient = { addColorStop() {} };
+  const ctx = new Proxy({}, {
+    get: (target, key) => (key in target ? target[key] : () => { names.push(key); return gradient; }),
+  });
+  const s = createSpud({ calm: true });
+  s.react();
+  s.update(0.001);
+  s.draw(ctx, at);
+  expect(names.slice(names.lastIndexOf('quadraticCurveTo') + 1)).toEqual(
+    expect.arrayContaining(['closePath', 'stroke', 'fill']),
+  );
+  expect(names.lastIndexOf('closePath')).toBeLessThan(names.lastIndexOf('stroke'));
+});
