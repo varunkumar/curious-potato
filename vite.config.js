@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
-        main: resolve(import.meta.dirname, 'index.html'),
+        home: resolve(import.meta.dirname, 'index.html'),
         'jelly-choir': resolve(import.meta.dirname, 'jelly-choir/index.html'),
       },
     },

@@ -31,3 +31,20 @@ test('canvas backing store follows the pixel ratio, capped at 2', () => {
   expect(setTransform).toHaveBeenLastCalledWith(2, 0, 0, 2, 0, 0);
   expect(onResize).toHaveBeenLastCalledWith(300, 200);
 });
+
+test('canvas is sized at once, and an unchanged size is not reported again', () => {
+  let observed;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(fn) { observed = fn; }
+    observe() {}
+  });
+  const canvas = { clientWidth: 300, clientHeight: 200, getContext: () => ({ setTransform() {} }) };
+  const onResize = vi.fn();
+  fitCanvas(canvas, onResize);
+  expect(onResize).toHaveBeenCalledTimes(1);
+  observed();
+  expect(onResize).toHaveBeenCalledTimes(1);
+  canvas.clientWidth = 400;
+  observed();
+  expect(onResize).toHaveBeenLastCalledWith(400, 200);
+});

@@ -1,0 +1,59 @@
+import { test, expect } from '@playwright/test';
+import { layout } from '../../jelly-choir/layout.js';
+
+// Count oscillator starts to know that a note played.
+async function open(page) {
+  await page.addInitScript(() => {
+    window.__starts = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      window.__starts++;
+      return start.apply(this, args);
+    };
+  });
+  await page.goto('/jelly-choir/');
+}
+const starts = (page) => page.evaluate(() => window.__starts);
+const spots = (page) => {
+  const { width, height } = page.viewportSize();
+  return layout(width, height).blobs;
+};
+const tap = (page, isMobile, { x, y }) =>
+  (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+
+test('a tap on a blob makes sound, and mute stops it', async ({ page, isMobile }) => {
+  await open(page);
+  const blobs = spots(page);
+  await tap(page, isMobile, blobs[0]);
+  await expect.poll(() => starts(page)).toBeGreaterThan(0);
+  const mute = page.getByRole('button', { name: 'Mute' });
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  const before = await starts(page);
+  await tap(page, isMobile, blobs[1]);
+  expect(await starts(page)).toBe(before);
+  await page.reload();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the page shows no text, has a home link and has no errors', async ({ page, isMobile }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await open(page);
+  for (const spot of spots(page)) await tap(page, isMobile, spot);
+  await expect.poll(() => starts(page)).toBeGreaterThanOrEqual(14);
+  expect(errors).toEqual([]);
+  expect((await page.locator('body').innerText()).trim()).toBe('');
+  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL(/:8787\/$/);
+});
+
+test('loads only its own code', async ({ page }) => {
+  const scripts = [];
+  page.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(r.url()); });
+  await page.goto('/jelly-choir/');
+  await page.waitForLoadState('networkidle');
+  expect(scripts.some((url) => url.includes('/assets/jelly-choir-'))).toBe(true);
+  expect(scripts.some((url) => url.includes('/assets/home-'))).toBe(false);
+});
