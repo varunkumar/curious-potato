@@ -15,6 +15,7 @@ export function fitCanvas(canvas, onResize) {
   };
   fit();
   new ResizeObserver(fit).observe(canvas);
+  return fit;
 }
 
 export function startLoop(frame) {

@@ -48,3 +48,14 @@ test('canvas is sized at once, and an unchanged size is not reported again', () 
   observed();
   expect(onResize).toHaveBeenLastCalledWith(400, 200);
 });
+
+test('the returned function refits before the next observer callback', () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} });
+  const canvas = { clientWidth: 600, clientHeight: 300, getContext: () => ({ setTransform() {} }) };
+  const onResize = vi.fn();
+  const fit = fitCanvas(canvas, onResize);
+  canvas.clientWidth = 390;
+  canvas.clientHeight = 664;
+  fit();
+  expect(onResize).toHaveBeenLastCalledWith(390, 664);
+});

@@ -21,7 +21,7 @@ function onSing(index, freq) {
   spud.react();
 }
 
-fitCanvas(canvas, (width, height) => {
+const fit = fitCanvas(canvas, (width, height) => {
   size = { width, height };
   if (choir) choir.resize(width, height);
   else choir = createChoir({ width, height, onSing, calm });
@@ -32,18 +32,18 @@ mountButtons(sound);
 addEventListener('pointermove', (event) => spud.lookAt(event.clientX, event.clientY));
 attachPointers(canvas, {
   down(p) {
-    if (!choir) return;
+    // A touch can come before the first frame, while the layout still has the old size.
+    fit();
     spud.lookAt(p.x, p.y);
     const { x, y, r } = choir.spud;
     if (Math.hypot(p.x - x, p.y - y) < r) spud.react();
     choir.down(p);
   },
-  move: (p) => choir?.move(p),
-  up: (p) => choir?.up(p),
+  move: (p) => choir.move(p),
+  up: (p) => choir.up(p),
 });
 
 startLoop((dt) => {
-  if (!choir) return;
   time += dt;
   choir.step(dt);
   spud.update(dt);
