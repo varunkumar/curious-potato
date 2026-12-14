@@ -46,7 +46,7 @@ test('the page shows no text, has a home link and has no errors', async ({ page,
   expect(errors).toEqual([]);
   expect((await page.locator('body').innerText()).trim()).toBe('');
   await page.getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveURL(/:8787\/$/);
+  await expect(page).toHaveURL(/:8791\/$/);
 });
 
 test('loads only its own code', async ({ page }) => {
