@@ -37,7 +37,8 @@ export function createChoir({ width, height, onSing, calm = false }) {
     const touched = new Set();
     const hit = blobs.findIndex((b) => inside(b, p.x, p.y));
     const free = hit >= 0 && !blobs[hit].grabbed;
-    pointers.set(p.id, { grabbed: free ? hit : null, touched });
+    const grip = free ? { x: p.x - blobs[hit].x, y: p.y - blobs[hit].y } : null;
+    pointers.set(p.id, { grabbed: free ? hit : null, grip, touched });
     if (hit < 0) return;
     touched.add(hit);
     if (free) blobs[hit].grabbed = true;
@@ -56,7 +57,9 @@ export function createChoir({ width, height, onSing, calm = false }) {
         if (inside(blob, p.x, p.y)) pointer.touched.add(i);
         else pointer.touched.delete(i);
       });
-    if (pointer.grabbed !== null) dragBlob(blobs[pointer.grabbed], p.x, p.y);
+    if (pointer.grabbed !== null) {
+      dragBlob(blobs[pointer.grabbed], p.x - pointer.grip.x, p.y - pointer.grip.y);
+    }
   }
 
   function up(p) {

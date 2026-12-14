@@ -81,3 +81,11 @@ test('resize during a drag leaves no blob stretched', () => {
   choir.move(slide(1, at(0), at(1)));
   expect(choir.blobs.every((b) => !b.grabbed)).toBe(true);
 });
+
+test('a grabbed blob does not jump to the finger', () => {
+  const { choir, at } = setup();
+  const edge = { x: at(0).x + choir.blobs[0].r * 0.8, y: at(0).y };
+  choir.down(press(1, edge));
+  choir.move(slide(1, edge, { x: edge.x + 2, y: edge.y }));
+  expect(choir.blobs[0].x).toBeCloseTo(at(0).x + 2);
+});
