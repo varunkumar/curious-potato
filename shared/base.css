@@ -15,10 +15,14 @@ body {
 
 .toy { overflow: hidden; }
 
+/* The canvas stays inside the safe area, so a notch cannot cover a toy. */
 .toy canvas {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
   display: block;
-  width: 100vw;
-  height: 100dvh;
+  width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -27,6 +31,7 @@ body {
 
 .button {
   position: fixed;
+  z-index: 1;
   top: calc(12px + env(safe-area-inset-top));
   display: grid;
   place-items: center;

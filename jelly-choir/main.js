@@ -29,7 +29,10 @@ const fit = fitCanvas(canvas, (width, height) => {
 
 mountButtons(sound);
 
-addEventListener('pointermove', (event) => spud.lookAt(event.clientX, event.clientY));
+addEventListener('pointermove', (event) => {
+  const box = canvas.getBoundingClientRect();
+  spud.lookAt(event.clientX - box.left, event.clientY - box.top);
+});
 attachPointers(canvas, {
   down(p) {
     // A touch can come before the first frame, while the layout still has the old size.

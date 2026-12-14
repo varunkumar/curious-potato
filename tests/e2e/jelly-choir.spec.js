@@ -57,3 +57,16 @@ test('loads only its own code', async ({ page }) => {
   expect(scripts.some((url) => url.includes('/assets/jelly-choir-'))).toBe(true);
   expect(scripts.some((url) => url.includes('/assets/home-'))).toBe(false);
 });
+
+test('the toy stays out of the notch area', async ({ page, isMobile, browserName }) => {
+  // Only Chromium can emulate safe-area insets.
+  test.skip(browserName !== 'chromium' || isMobile);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 47, right: 47, bottom: 21 } });
+  await open(page);
+  expect(await page.locator('canvas').boundingBox()).toEqual({ x: 47, y: 0, width: 750, height: 369 });
+  const first = layout(750, 369).blobs[0];
+  await page.mouse.click(47 + first.x, first.y);
+  await expect.poll(() => starts(page)).toBeGreaterThan(0);
+});
