@@ -82,3 +82,46 @@ test('the happy mouth is outlined as a closed shape', () => {
   );
   expect(names.lastIndexOf('closePath')).toBeLessThan(names.lastIndexOf('stroke'));
 });
+
+// Records the name and arguments of every canvas call.
+function recordingContext() {
+  const calls = [];
+  const gradient = { addColorStop() {} };
+  const ctx = new Proxy({}, {
+    get: (target, key) => (key in target ? target[key] : (...args) => { calls.push([key, ...args]); return gradient; }),
+  });
+  const named = (name) => calls.filter(([key]) => key === name);
+  return { ctx, named };
+}
+
+test('draws the 3D picture of the current pose when there is one', () => {
+  const picture = {};
+  const poses = [];
+  const s = createSpud({ calm: true, body: { render: (pose, side) => { poses.push({ ...pose, side }); return picture; } } });
+  s.lookAt(10000, 0);
+  s.react();
+  s.update(0.001);
+  const { ctx, named } = recordingContext();
+  s.draw(ctx, at);
+
+  const pose = poses.at(-1);
+  expect(pose.eyeX).toBeGreaterThan(0.9);
+  expect(pose.happy).toBeGreaterThan(0.9);
+  const [, image, left, top, width, height] = named('drawImage')[0];
+  expect(image).toBe(picture);
+  expect(width).toBe(pose.side);
+  expect(height).toBe(width);
+  expect(left).toBeCloseTo(-width / 2);
+  // The square is wider than Spud, and sits a little high to make room for the leaf.
+  expect(width).toBeGreaterThan(at.r * 2.5);
+  expect(top).toBeLessThan(-height / 2);
+  expect(named('bezierCurveTo')).toHaveLength(0);
+});
+
+test('draws the flat Spud when the 3D picture is not available', () => {
+  const s = createSpud({ body: { render: () => null } });
+  const { ctx, named } = recordingContext();
+  s.draw(ctx, at);
+  expect(named('bezierCurveTo').length).toBeGreaterThan(0);
+  expect(named('drawImage')).toHaveLength(0);
+});

@@ -1,10 +1,11 @@
 import { colors } from './colors.js';
+import { createBody, PICTURE } from './spud-3d.js';
 
 const TAU = Math.PI * 2;
 const BLINK = 0.16;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function createSpud({ random = Math.random, calm = false } = {}) {
+export function createSpud({ random = Math.random, calm = false, body = createBody() } = {}) {
   const state = { eyeX: 0, eyeY: 0, blink: 0, bounce: 0 };
   let target = null;
   let time = 0;
@@ -48,17 +49,25 @@ export function createSpud({ random = Math.random, calm = false } = {}) {
 
     ctx.save();
     ctx.translate(x, y + bob - hop);
-    ctx.scale(1 + state.bounce * 0.05, 1 - state.bounce * 0.05);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    drawArms(ctx, r, state.bounce);
-    drawBody(ctx, r);
-    drawLeaf(ctx, r, state.bounce);
-    drawFace(ctx, r, state);
+    const side = PICTURE.side * r;
+    const picture = body?.render({ ...state, happy: Math.abs(state.bounce) }, side);
+    if (picture) ctx.drawImage(picture, -side / 2, PICTURE.top * r, side, side);
+    else drawFlat(ctx, r, state);
     ctx.restore();
   }
 
   return { lookAt, react, update, draw, state };
+}
+
+// The 2D Spud, for a browser that cannot show the 3D one.
+function drawFlat(ctx, r, state) {
+  ctx.scale(1 + state.bounce * 0.05, 1 - state.bounce * 0.05);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  drawArms(ctx, r, state.bounce);
+  drawBody(ctx, r);
+  drawLeaf(ctx, r, state.bounce);
+  drawFace(ctx, r, state);
 }
 
 function ellipse(ctx, x, y, rx, ry, color, angle = 0) {
