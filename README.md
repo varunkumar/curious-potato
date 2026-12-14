@@ -1,0 +1,43 @@
+# Curious Potato
+
+A website of small toys for touch and mouse. Spud, a curious potato, is the mascot.
+The toys have sound, and no text on the screen.
+
+Toys:
+
+- **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
+
+The design is in `docs/superpowers/specs/`.
+
+## Scripts
+
+Install with `npm install`. Use Node 24.
+
+| Script | Result |
+| --- | --- |
+| `npm run dev` | Starts the development server. |
+| `npm run build` | Builds the site into `dist/`. |
+| `npm test` | Runs the unit tests. |
+| `npm run e2e` | Builds the site and runs the browser tests on port 8791. |
+
+Before the first browser test, run `npx playwright install chromium webkit`.
+
+## Add a toy
+
+1. Make a folder with the name of the toy. Add `index.html` and `main.js`.
+2. Add the page to `build.rolldownOptions.input` in `vite.config.js`.
+3. Add a link to the toy in the home page, `index.html`.
+4. Add the full URL of the toy to `public/sitemap.xml`.
+
+Put code that two or more toys use in `shared/`.
+
+## Deploy
+
+The site is a Cloudflare Worker with static assets. The settings are in `wrangler.jsonc`.
+
+1. Run `npx wrangler login` one time.
+2. Run `npm run build`.
+3. Run `npx wrangler deploy`.
+
+The address is `https://curious-potato.varunkumar.dev`.
+After a deploy, make sure that `/robots.txt` is plain text and `/sitemap.xml` is XML.
