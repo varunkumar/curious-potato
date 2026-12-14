@@ -1,0 +1,68 @@
+import { test, expect } from 'vitest';
+import { createSpud } from '../../shared/spud.js';
+
+// Accepts every call and property, and records each call to translate().
+function stubContext() {
+  const calls = [];
+  const gradient = { addColorStop() {} };
+  const ctx = new Proxy({}, {
+    get: (target, key) => {
+      if (key === 'calls') return calls;
+      if (key in target) return target[key];
+      return (...args) => { if (key === 'translate') calls.push(args); return gradient; };
+    },
+  });
+  return ctx;
+}
+const at = { x: 0, y: 0, r: 50 };
+const run = (spud, seconds, each) => {
+  for (let t = 0; t < seconds; t += 0.016) { spud.update(0.016); each?.(); }
+};
+
+test('eyes stay in range and follow the pointer', () => {
+  const s = createSpud();
+  s.lookAt(10000, 0);
+  s.draw(stubContext(), at);
+  expect(s.state.eyeX).toBeGreaterThan(0.9);
+  expect(s.state.eyeX).toBeLessThanOrEqual(1);
+  s.lookAt(0, -10000);
+  s.draw(stubContext(), at);
+  expect(s.state.eyeY).toBeLessThan(-0.9);
+});
+
+test('blinks within 6 seconds and opens again', () => {
+  const s = createSpud();
+  let closed = false;
+  let opened = false;
+  run(s, 6, () => {
+    if (s.state.blink > 0.9) closed = true;
+    if (closed && s.state.blink === 0) opened = true;
+  });
+  expect(closed).toBe(true);
+  expect(opened).toBe(true);
+});
+
+test('a reaction fades out', () => {
+  const s = createSpud();
+  s.react();
+  expect(s.state.bounce).toBeGreaterThan(0);
+  run(s, 2);
+  expect(Math.abs(s.state.bounce)).toBeLessThan(0.01);
+});
+
+test('calm Spud does not bob while idle', () => {
+  const positions = (calm) => {
+    const s = createSpud({ calm });
+    const ctx = stubContext();
+    s.draw(ctx, at);
+    const first = JSON.stringify(ctx.calls);
+    ctx.calls.length = 0;
+    run(s, 0.7);
+    s.draw(ctx, at);
+    return [first, JSON.stringify(ctx.calls)];
+  };
+  const [a, b] = positions(true);
+  expect(a).toBe(b);
+  const [c, d] = positions(false);
+  expect(c).not.toBe(d);
+});

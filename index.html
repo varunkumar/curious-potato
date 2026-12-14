@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/shared/base.css">
   <style>
     main { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; }
+    canvas { width: min(18rem, 70vw); height: min(18rem, 70vw); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); }
     ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
     li a { display: grid; place-items: center; min-width: 12rem; min-height: 8rem; border-radius: 2rem; background: #35c4d7; color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
@@ -20,10 +21,12 @@
 </head>
 <body>
   <main>
+    <canvas role="img" aria-label="Spud, a round brown potato with a leaf on top"></canvas>
     <h1>Curious Potato</h1>
     <ul role="list">
       <li><a href="/jelly-choir/">Jelly Choir</a></li>
     </ul>
   </main>
+  <script type="module" src="/home/main.js"></script>
 </body>
 </html>
