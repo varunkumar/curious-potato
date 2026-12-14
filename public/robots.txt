@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://curious-potato.varunkumar.dev/sitemap.xml

@@ -1,0 +1,18 @@
+{
+  "name": "curious-potato",
+  "version": "0.0.0",
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "dev": "vite",
+    "build": "vite build",
+    "e2e": "playwright test"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "vite": "8.4.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}
