@@ -48,7 +48,7 @@ test('any 8 Tamil letters in a row from the bag give many short words', () => {
     }
   }
   expect(least).toBeGreaterThanOrEqual(READY);
-});
+}, 60000); // it scans a list of 100000 words 1000 times, so a slow build machine needs more than 5 seconds
 
 test('a Tamil round: a consonant gives all its forms, and a vowel must be caught', () => {
   const round = createRound({ words: new Set(['அம்மா', 'மா', 'ஆடு']), letters: new Set(['அ', 'ம']), lang: 'ta', now: 0 });
