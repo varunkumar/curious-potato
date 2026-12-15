@@ -5,6 +5,8 @@ The toys have sound, and use very little text on the screen.
 
 Toys:
 
+- **Key Garden** (`/key-garden/`) lets you play 61 keys with touch, a mouse, or MIDI.
+  A microphone can detect one note at a time.
 - **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
   Compose a tune on the lines, choose an instrument, seek, and save it as notes or WAV audio.
   Switch the chords and the beat on or off.

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Key Garden | Curious Potato</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="./garden.css">
+</head>
+<body>
+  <canvas id="night" aria-hidden="true"></canvas>
+  <h1>Key Garden</h1>
+  <main>
+    <section>
+      <canvas width="320" height="320" aria-label="Spud"></canvas>
+      <output></output>
+      <div id="flowers"></div>
+    </section>
+
+      <nav>
+        <button id="lower" aria-label="Lower octave"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div id="range" aria-hidden="true"></div>
+        <button id="higher" aria-label="Higher octave"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <select aria-label="Instrument"><option>Piano</option><option>Bell</option><option>Organ</option><option>Flute</option><option>Reed</option></select>
+        <button id="hold" aria-label="Sustain" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18h4V6h4v12h10M15 6v7m4-7v7"/></svg></button>
+        <button id="midi" aria-label="Yamaha MIDI" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6 13v1m3-6v1m6-1v1m3 4v1m-6-7v1m0 10v4"/></svg></button>
+        <button id="mic" aria-label="Casio microphone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg></button>
+      </nav>
+    <div id="stage">
+      <article>
+        <div class="deck">
+          <div class="panel">
+            <i></i><b>Key Garden</b><div class="screen">01 Piano</div><div class="pads">
+              <button aria-label="C major">C</button>
+              <button aria-label="G major">G</button>
+              <button aria-label="A minor">Am</button>
+              <button aria-label="F major">F</button>
+            </div><i></i>
+          </div>
+          <div id="keys"></div>
+        </div>
+        <div class="front"></div>
+        <div class="rear"><span>● ●  ▬</span> KEY GARDEN <span>● ▰ ●</span></div>
+        <div class="side left"></div><div class="side right"></div>
+        <div class="base"><div>KEY GARDEN</div></div>
+      </article>
+    </div>
+    <aside>
+      <button id="record" aria-label="Record loop" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#ff526b" stroke="none"/></svg></button>
+      <button id="repeat" aria-label="Play loop" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3"/></svg></button>
+      <button id="erase" aria-label="Clear loop" disabled><svg viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></svg></button>
+      <button id="orbit" aria-label="Rotate keyboard" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9C-4 20 28 20 20 9M4 4v5h5M12 2v20"/></svg></button>
+      <button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3zM7 13v4m5-4v4m5-4v4"/></svg></button>
+    </aside>
+    <footer role="status"></footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
