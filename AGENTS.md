@@ -28,7 +28,8 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 - Keep toy logic pure, with no DOM, so that unit tests can use it.
 - Each toy loads only its own code and `shared/`.
 - Make all art and sound in code. All names, art and sound must be original.
-  Third-party data must be public domain (example: the word list of Marble Rain).
+  Third-party data must be public domain or CC0 (example: the word lists of Marble Rain).
+  `node scripts/tamil-words.js` makes the Tamil list. Add words to `scripts/tamil-common.txt`.
 - A toy has no accounts or saved scores. Buttons are icons with an `aria-label`.
 - Instructions are only in the help panel (`shared/help.js`), behind the help button.
   Each toy has a `help.js`. Update it when a control changes.

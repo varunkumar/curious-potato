@@ -184,6 +184,7 @@ export function createWorld({ width, height, notes = 7 }) {
     get lines() { return lines; },
     drop, addLine, lineAt, step, resize, catchInto,
     removeLine(line) { lines = lines.filter((other) => other !== line); },
+    clearMarbles() { marbles = []; },
     clear() {
       marbles = [];
       lines = [];

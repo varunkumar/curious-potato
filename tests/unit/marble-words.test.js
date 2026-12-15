@@ -29,7 +29,7 @@ test('countShort counts only words of 3 and 4 letters, and a letter can repeat',
 });
 
 test('a longer word and a rare letter give more stars, up to 5', () => {
-  expect(['cat', 'cart', 'crate', 'jab', 'quizzes'].map(stars)).toEqual([1, 2, 3, 2, 5]);
+  expect(['cat', 'cart', 'crate', 'jab', 'quizzes'].map((word) => stars(word))).toEqual([1, 2, 3, 2, 5]);
 });
 
 test('a round takes each good word once, until the time ends', () => {

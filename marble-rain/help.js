@@ -9,6 +9,7 @@ const BASKET = '<path d="M3 10h18l-2.500 9h-13zM8 10l4-6 4 6"/>';
 const STAR = '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/>';
 const SEND = '<path d="M5 13l5 5 9-11"/>';
 const FLAG = '<path d="M6 21V4m0 1h11l-2.5 4L17 13H6"/>';
+const TAMIL = '<text class="solid" x="12" y="18" text-anchor="middle" font-size="18" font-weight="800">அ</text>';
 
 export const HELP = {
   title: 'How to play Marble Rain',
@@ -30,6 +31,14 @@ export const HELP = {
         [SEND, `Make words of 3 to ${LONGEST} letters in ${SECONDS} seconds. You can use a letter again. Tap the check mark to send a word.`],
         [STAR, 'Longer words and rare letters give more stars.'],
         [FLAG, 'End the round. A round that ends empties the basket. If you close it early, you keep your letters.'],
+      ],
+    },
+    {
+      heading: 'Tamil words',
+      items: [
+        [TAMIL, 'Tap அ to change between Tamil and English. Each language has its own basket.'],
+        [BASKET, 'A Tamil marble has a vowel or a consonant.'],
+        [SEND, `Tap a consonant, then tap one of its forms (க் க கா கி). Make words of 2 to ${LONGEST} letters.`],
       ],
     },
   ],

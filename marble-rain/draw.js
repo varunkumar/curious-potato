@@ -76,7 +76,7 @@ export function drawLetter(ctx, { x, y, r, letter, age = 1 }) {
   ctx.font = `800 ${r}px ui-rounded, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(letter.toUpperCase(), x, y + r * 0.06);
+  ctx.fillText(letter.toUpperCase(), x, y + r * 0.06, r * 1.2);
   ctx.restore();
 }
 
