@@ -39,3 +39,18 @@ export function pitch(samples, rate) {
 
 // Keep each chord in one octave.
 export const chords = [[0, 4, 7], [2, 7, 11], [0, 4, 9], [0, 5, 9]];
+
+// Physical positions on a US keyboard. Shift selects the upper registers.
+const numbers = '1234567890-=';
+const middle = 'AWSEDFTGYHUJ';
+const symbols = { '-': 'Minus', '=': 'Equal', ',': 'Comma', '.': 'Period',
+  '/': 'Slash', ';': 'Semicolon', "'": 'Quote' };
+export const shortcuts = [...numbers + "ZXCVBNM,./;'" + middle + middle + numbers + 'K'].map((key, i) => ({
+  key, note: i + 36, shift: i >= 36,
+  code: symbols[key] || (/\d/.test(key) ? 'Digit' : 'Key') + key,
+}));
+
+export function keyboardNote(code, shift) {
+  if (code === 'KeyK' && !shift) return 72;
+  return shortcuts.find(s => s.code === code && s.shift === shift)?.note;
+}

@@ -4,8 +4,9 @@ import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
 import { createSpud } from '../shared/spud.js';
 import { sections } from './help.js';
-import { label, layout, chords } from './music.js';
+import { label, layout, chords, shortcuts, keyboardNote } from './music.js';
 import { play, sound } from './audio.js';
+import { mountTips } from './tips.js';
 import { devices } from './devices.js';
 
 const get = selector => document.querySelector(selector);
@@ -26,7 +27,8 @@ let rotating = false;
 let tilt = 12, angle = 0, drag;
 let guide;
 const loop = looper({ record: get('#record'), repeat: get('#repeat'), erase: get('#erase'), press, end, lights });
-const octaves = () => narrow.matches ? 1 : innerWidth < 1024 ? 2 : 3;
+const full = () => innerWidth >= 960;
+const octaves = () => full() ? 5 : narrow.matches ? 1 : 2;
 
 function drawSpud(note = 60) {
   spud.lookAt(160 + (note - 60) * 10, 310);
@@ -44,11 +46,20 @@ function drawKeys(container, first, count) {
     key.style.width = width * 100 + '%';
     key.style.setProperty('--tone', tone(note));
     if (container === range) {
-      if (rotating || (note >= start && note <= start + octaves() * 12)) key.classList.add('visible');
+      if (rotating || full() || (note >= start && note <= start + octaves() * 12)) key.classList.add('visible');
     } else {
       key.ariaLabel = label(note);
       key.disabled = rotating;
-      if (!black) key.textContent = label(note);
+      const { shift, key: letter } = shortcuts[note - 36];
+      const binding = (shift ? 'Shift+' : '') + letter;
+      key.setAttribute('aria-keyshortcuts', binding);
+      key.dataset.tip = label(note) + ' · ' + binding + (note === 72 ? ' or K' : '');
+      if (!rotating) {
+        if (!black) key.textContent = label(note);
+        const badge = document.createElement('kbd');
+        badge.textContent = (shift ? '⇧' : '') + letter;
+        key.append(badge);
+      }
       key.onclick = event => {
         if (event.detail === 0) {
           press('focus', note);
@@ -61,12 +72,12 @@ function drawKeys(container, first, count) {
 }
 
 function render() {
-  start = Math.min(start, 96 - 12 * octaves());
+  if (!full()) start = Math.min(start, 96 - 12 * octaves());
   get('#lower').disabled = rotating || start === 36;
   get('#higher').disabled = rotating || start + 12 * octaves() === 96;
   for (const pad of document.querySelectorAll('.pads button')) pad.disabled = rotating;
   drawKeys(range, 36, 5);
-  drawKeys(keys, rotating ? 36 : start, rotating ? 5 : octaves());
+  drawKeys(keys, rotating || full() ? 36 : start, rotating ? 5 : octaves());
   transform();
   lights();
 }
@@ -109,7 +120,7 @@ function press(id, note, velocity = .8, channel = '', timbre = instrument.value)
   const fade = bloom(get('#flowers'), note, tone(note), calm.matches);
   if (channel !== 'loop') loop.log(id, note, velocity, timbre);
   const release = id === 'mic' ? null : play(note, timbre, velocity);
-  voices.set(id, { note, channel, release, fade });
+  voices.set(id, { note, channel, release, fade, velocity });
   lights();
 }
 
@@ -146,6 +157,18 @@ hold.onclick = () => {
 };
 instrument.onchange = () => {
   instrument.blur();
+  loop.changeInstrument(instrument.value);
+  let changed = false;
+  for (const voice of voices.values()) {
+    if (!voice.release) continue;
+    voice.release();
+    voice.release = play(voice.note, instrument.value, voice.velocity);
+    changed = true;
+  }
+  if (!changed && !get('#mic').matches('[aria-pressed=true]')) {
+    const release = play(60, instrument.value, .65);
+    setTimeout(release, 500);
+  }
   get('.screen').textContent = '0' + (instrument.selectedIndex + 1) + ' ' + instrument.value;
 };
 get('#lower').onclick = () => { start -= 12; render(); };
@@ -188,7 +211,7 @@ for (const [index, pad] of document.querySelectorAll('.pads button').entries()) 
   function chord(id, down) {
     for (const offset of chords[index]) {
       const key = 'pad/' + index + '/' + id + '/' + offset;
-      if (down) press(key, start + offset, .62);
+      if (down) press(key, (full() ? 60 : start) + offset, .62);
       else lift(key);
     }
   }
@@ -222,7 +245,7 @@ function releaseFinger(pointer) {
 }
 
 function slide(event) {
-  const key = document.elementFromPoint(event.clientX, event.clientY);
+  const key = document.elementFromPoint(event.clientX, event.clientY)?.closest('.key');
   const note = keys.contains(key) ? key?.dataset.note : undefined;
   const pointer = event.pointerId;
   const id = 'key/' + pointer + '/' + note;
@@ -247,11 +270,13 @@ stage.onlostpointercapture = event => {
   if (drag?.id === event.pointerId) drag = null;
 };
 
-const letters = 'awsedftgyhujk';
+
 addEventListener('keydown', event => {
   if (event.repeat || event.metaKey || event.altKey || event.ctrlKey || event.target === instrument) return;
-  const index = letters.indexOf(event.key.toLowerCase());
-  if (index >= 0) press(event.code, start + index);
+  const note = keyboardNote(event.code, event.shiftKey);
+  if (note === undefined || guide.isOpen) return;
+  event.preventDefault();
+  press(event.code, note);
 });
 addEventListener('keyup', event => lift(event.code));
 addEventListener('blur', clear);
@@ -259,5 +284,6 @@ landscape(get('#night'));
 addEventListener('resize', () => { landscape(get('#night')); render(); });
 mountButtons(sound);
 const disconnect = devices({ press, lift, pedal, clear, status: get('footer') });
+mountTips();
 guide = mountHelp({ title: 'How to play Key Garden', sections, onOpen: () => disconnect() });
 render();

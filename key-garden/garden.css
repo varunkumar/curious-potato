@@ -155,3 +155,22 @@ button:active { translate:0 2px }
   .pads { height:80% }
 }
 body:not(.spin) .deck { pointer-events:auto }
+#garden-tip { position:fixed; z-index:10; padding:7px 11px; border-radius:10px; color:white; background:#201638; box-shadow:0 4px 14px #130f2977; font:600 14px system-ui; pointer-events:none; width:max-content; max-width:calc(100vw - 10px) }
+.key { flex-direction:column; align-items:center; justify-content:flex-end; gap:6px }
+.key kbd { display:none; color:#6f5273; font:bold 12px monospace }
+.black kbd { color:white; font-size:10px }
+.black.lit kbd { color:#211830 }
+@media (hover:hover) and (min-width:701px) {
+  .key kbd { display:block }
+}
+@media(min-width:960px) {
+  #lower,#higher,#range { display:none }
+  nav { width:fit-content }
+  main { width:min(94vw,1680px) }
+  .key { font-size:clamp(11px,1vw,16px) }
+  .black { border-radius:0 0 4px 4px; padding-inline:0 }
+  .black kbd { font-size:clamp(9px,.92vw,13px); letter-spacing:-1px }
+}
+@media(max-height:520px) {
+  .key { gap:1px; padding-bottom:5px }
+}

@@ -21,3 +21,9 @@ test('detects single notes across the keyboard and ignores silence', () => {
     }
   }
 });
+
+test('every key has a unique shortcut', async () => {
+  const { shortcuts, keyboardNote } = await import('../../key-garden/music.js');
+  expect(shortcuts.map(({ code, shift }) => keyboardNote(code, shift)))
+    .toEqual(Array.from({ length: 61 }, (_, i) => 36 + i));
+});

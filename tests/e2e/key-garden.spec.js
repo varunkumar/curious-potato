@@ -17,8 +17,15 @@ test('plays, holds, and releases keys on the screen', async ({ page, isMobile })
   await page.keyboard.up('d');
   await page.click('#hold');
   await expect(note).toBeEmpty();
-  await page.click('#lower');
-  await expect(page.locator('#keys button').first()).toHaveAccessibleName('C3');
+  if (isMobile) {
+    await page.click('#lower');
+    await expect(page.locator('#keys button').first()).toHaveAccessibleName('C3');
+  } else {
+    await expect(page.locator('#keys button')).toHaveCount(61);
+    await expect(page.locator('#lower')).toBeHidden();
+    await expect(page.locator('#keys button').first()).toHaveAccessibleName('C2');
+    await expect(page.locator('#keys button').last()).toHaveAccessibleName('C7');
+  }
 });
 
 test('rotates the whole instrument and resets the view', async ({ page }) => {
@@ -102,7 +109,7 @@ test('a chord pad plays three notes together', async ({ page }) => {
 
 test('a sustained slide keeps both notes until release', async ({ page }) => {
   await page.click('#hold');
-  const rect = await page.locator('#keys button').first().boundingBox();
+  const rect = await page.locator('#keys [data-note="60"]').boundingBox();
   const y = rect.y + rect.height * .82;
   await page.mouse.move(rect.x + rect.width * .5, y);
   await page.mouse.down();
@@ -111,4 +118,66 @@ test('a sustained slide keeps both notes until release', async ({ page }) => {
   await expect(page.locator('output')).toHaveText('C4 D4');
   await page.click('#hold');
   await expect(page.locator('output')).toBeEmpty();
+});
+
+test('shortcuts cover the extremes and tooltips identify controls', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 1024, height: 820 });
+  await page.keyboard.down('1');
+  await expect(page.locator('output')).toHaveText('C2');
+  await page.keyboard.up('1');
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('k');
+  await expect(page.locator('output')).toHaveText('C7');
+  await page.keyboard.up('k');
+  await page.keyboard.up('Shift');
+  await expect(page.locator('#keys [aria-keyshortcuts]')).toHaveCount(61);
+  await page.locator('#reset').hover();
+  await expect(page.getByRole('tooltip')).toContainText('Reset view');
+  await page.locator('#erase').hover();
+  await expect(page.getByRole('tooltip')).toContainText('Clear loop');
+  await page.locator('#keys button').last().focus();
+  await expect(page.getByRole('tooltip')).toContainText('Shift+K');
+});
+
+test('a sound change previews the voice and changes a held note', async ({ page }) => {
+  await page.evaluate(() => {
+    window.tones = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      window.tones.push([this.type, Math.round(this.frequency.value)]);
+      return start.apply(this, args);
+    };
+  });
+  await page.selectOption('select', 'Reed');
+  await expect.poll(() => page.evaluate(() => window.tones[0])).toEqual(['sawtooth', 262]);
+  await page.keyboard.down('a');
+  await page.evaluate(() => { window.tones = []; });
+  await page.selectOption('select', 'Organ');
+  await expect.poll(() => page.evaluate(() => window.tones[0])).toEqual(['sine', 131]);
+  await expect(page.locator('.screen')).toHaveText('03 Organ');
+  await page.keyboard.up('a');
+});
+
+test('a recorded loop uses the new instrument on the next pass', async ({ page }) => {
+  await page.click('#record');
+  await page.keyboard.press('d');
+  await page.click('#record');
+  await page.selectOption('select', 'Reed');
+  await page.evaluate(() => {
+    window.repeatTones = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      if (this.type === 'sawtooth') window.repeatTones.push(Math.round(this.frequency.value));
+      return start.apply(this, args);
+    };
+  });
+  await expect.poll(() => page.evaluate(() => window.repeatTones)).toContain(330);
+});
+
+test('clicking a shortcut label plays the key under it', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await page.addStyleTag({ content: '.key kbd { display: block }' });
+  await page.click('#hold');
+  await page.locator('#keys [data-note="60"] kbd').click();
+  await expect(page.locator('output')).toHaveText('C4');
 });

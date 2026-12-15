@@ -1,7 +1,10 @@
 # Key Garden
 
-Play C2 to C7. The small keyboard shows all 61 keys. On a phone, the large keys
-show one octave. The arrows move the range. Each note makes a flower grow.
+Play C2 to C7. At a width of 960 pixels or more, show all 61 keys.
+On smaller screens, show one or two octaves and arrows to move the range.
+Each note has a keyboard shortcut and makes a flower grow.
+When the player selects an instrument, change the held notes and the loop.
+If no note is active, play middle C unless the microphone is on.
 
 Use CSS for the six faces of the case. In the full view, a horizontal drag turns
 the keyboard. A vertical drag changes the tilt. The play view keeps the keys

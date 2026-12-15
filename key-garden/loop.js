@@ -67,6 +67,9 @@ export function looper({ record, repeat, erase, press, end, lights }) {
       if (recording()) length = Math.max(400, performance.now() - origin);
       stop();
     },
+    changeInstrument(instrument) {
+      for (const event of events) event.instrument = instrument;
+    },
     log(id, note, velocity, instrument) {
       if (!recording() || id === 'mic') return;
       if (origin === null) {
