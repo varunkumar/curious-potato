@@ -2,7 +2,7 @@
 import {
   AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, Color, DataTexture, DirectionalLight, DoubleSide, FloatType,
   Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PerspectiveCamera,
-  PlaneGeometry, RedFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, WebGLRenderer,
+  PlaneGeometry, RedFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { PALETTES } from './palette.js';
 
@@ -15,17 +15,56 @@ const RINGS = [ // petals of a flower: count, length, width, open tilt, closed t
 const PAPER = [0xe2674f, 0xf0d58a, 0x5f9fc2]; // coral, butter and sky blue paper
 const DECOR = [[0.07, 0.1, 0.7], [0.36, 0.1, 0.55], [0.95, 0.46, 0.8], [0.62, 0.92, 0.7], [0.08, 0.9, 0.6], [0.93, 0.94, 0.55], [0.03, 0.42, 0.5]]; // still pads: x, y, size
 
-// The water. It reflects a sky that is low and warm at the far side and higher and cooler near the viewer.
-// The grid of heights gives the slope of the water. Crests that face the sun glow, and the sun leaves a column of sparkle.
+const PITCH = (22 * Math.PI) / 180; // the camera looks down at this angle, so the far water meets the sky
+const FOV = 55;
+const NEAR_NDC = -0.94; // where the near edge of the pond is on the screen (-1 is the bottom)
+const FAR_NDC = 0.2; // where the far edge of the pond is on the screen
+const SUN_HEIGHT = 0.07; // how high the sun is above the horizon
+
+// The sky, as a function of the direction of a ray. The sun is a small disc with a glow.
+const SKY = `uniform vec3 zenith, mid, horizon, sunColor, sunDir;
+  vec3 skyColor(vec3 d) {
+    float t = max(d.z, 0.0);
+    vec3 c = mix(horizon, mid, smoothstep(0.0, 0.22, t));
+    c = mix(c, zenith, smoothstep(0.12, 0.8, t));
+    float s = max(dot(d, sunDir), 0.0);
+    return c + sunColor * (pow(s, 900.0) * 4.0 + pow(s, 50.0) * 0.4 + pow(s, 6.0) * 0.1);
+  }`;
+
+// The sky behind the water: one quad that fills the view.
+const BACKDROP = {
+  glslVersion: '300 es',
+  vertexShader: `uniform mat4 invProj, camWorld;
+    out vec3 vDir;
+    void main() {
+      vec4 p = invProj * vec4(position.xy, 1.0, 1.0);
+      vDir = mat3(camWorld) * (p.xyz / p.w);
+      gl_Position = vec4(position.xy, 1.0, 1.0);
+    }`,
+  fragmentShader: `precision highp float;
+    ${SKY}
+    in vec3 vDir;
+    out vec4 color;
+    void main() { color = vec4(skyColor(normalize(vDir)), 1.0); }`,
+};
+
+// The water. It reflects the sky, and the grid of heights bends the reflection.
+// A crest that faces the sun glows, and the sun leaves a path of sparkle.
 const WATER = {
   glslVersion: '300 es',
-  vertexShader: `out vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  vertexShader: `out vec3 vWorld;
+    void main() {
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      vWorld = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
   fragmentShader: `precision highp float;
     uniform highp sampler2D tHeight;
-    uniform float cells, time, sunX, aspect;
-    uniform vec3 zenith, mid, horizon, sunColor, deep, shallow;
-    in vec2 vUv;
+    uniform float cells, time;
+    uniform vec2 pond;
+    uniform vec3 deep, shallow, eye;
+    ${SKY}
+    in vec3 vWorld;
     out vec4 color;
     float cell(vec2 i) { return texelFetch(tHeight, ivec2(clamp(i, vec2(0.0), vec2(cells - 1.0))), 0).r; }
     float height(vec2 uv) {
@@ -40,39 +79,29 @@ const WATER = {
       f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
     }
-    vec3 sky(vec2 s) {
-      vec3 c = mix(horizon, mid, smoothstep(0.0, 0.42, s.y));
-      c = mix(c, zenith, smoothstep(0.3, 1.1, s.y));
-      float d = length(vec2((s.x - sunX) * aspect, s.y + 0.06));
-      c += sunColor * (exp(-d * d * 7.0) * 0.6 + exp(-d * 2.2) * 0.3);
-      return c;
-    }
     void main() {
-      vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-      vec2 world = uv * vec2(aspect, 1.0);
+      vec2 uv = vec2(vWorld.x / pond.x, 1.0 - vWorld.y / pond.y);
+      float inside = smoothstep(0.0, 0.05, uv.x) * smoothstep(1.0, 0.95, uv.x) * smoothstep(0.0, 0.05, uv.y) * smoothstep(1.0, 0.95, uv.y);
       float e = 1.0 / (cells - 1.0);
-      float h = height(uv);
-      vec2 grad = vec2(height(uv + vec2(e, 0)) - height(uv - vec2(e, 0)), height(uv + vec2(0, e)) - height(uv - vec2(0, e)));
+      float h = height(uv) * inside;
+      vec2 grad = vec2(height(uv + vec2(e, 0)) - height(uv - vec2(e, 0)), height(uv + vec2(0, e)) - height(uv - vec2(0, e))) * inside;
+      vec3 V = normalize(eye - vWorld);
       // Small waves that never stop, unless time stands still (reduced motion).
-      vec2 drift = vec2(noise(world * 7.0 + vec2(time * 0.25, time * 0.15)), noise(world * 7.0 + vec2(5.2 - time * 0.2, 1.3 + time * 0.2))) - 0.5;
-      vec3 n = normalize(vec3(-grad.x * 7.0 + drift.x * 0.05, grad.y * 7.0 + drift.y * 0.05, 1.0));
-      vec2 toSun = normalize(vec2((sunX - uv.x) * aspect, 1.0 - uv.y + 0.4));
-      float facing = dot(n.xy, toSun);
-
-      vec3 body = mix(shallow, deep, smoothstep(0.0, 1.0, uv.y * 0.7 + length(uv - 0.5) * 0.5));
-      vec3 reflected = sky(vec2(uv.x + n.x * 0.25, uv.y + n.y * 0.25));
-      float fresnel = 0.3 + 0.3 * (1.0 - uv.y) + 0.4 * (1.0 - n.z);
-      vec3 rgb = mix(body, reflected, clamp(fresnel, 0.0, 0.7));
-
-      float column = exp(-pow((uv.x - sunX) * aspect * 6.5, 2.0)) * (0.15 + 0.85 * pow(1.0 - uv.y, 1.3));
-      float dash = noise(vec2(world.x * 150.0, world.y * 480.0) + vec2(time * 0.7, -time * 0.5) + n.xy * 30.0); // short, flat flecks
-      rgb += sunColor * column * (smoothstep(0.78, 0.94, dash) * 0.85 + 0.05);
-      rgb += sunColor * max(facing, 0.0) * length(n.xy) * 1.1;            // a crest that faces the sun
-      rgb -= vec3(0.05, 0.07, 0.08) * max(-facing, 0.0) * length(n.xy) * 2.0; // a crest that faces away
-      rgb += vec3(0.05) * smoothstep(0.02, 0.2, abs(h));                // foam on a high wave
-
-      float edge = smoothstep(0.35, 0.85, length((uv - 0.5) * vec2(0.9, 1.05)));
-      rgb *= 1.0 - 0.4 * edge;                                          // the dark banks
+      vec2 q = vWorld.xy / pond.x * 26.0;
+      vec2 drift = vec2(noise(q + vec2(time * 0.3, time * 0.2)), noise(q * 1.3 + vec2(7.2 - time * 0.25, 1.3 + time * 0.3))) - 0.5;
+      vec3 n = normalize(vec3(-grad.x * 9.0 + drift.x * 0.11, grad.y * 9.0 + drift.y * 0.11, 1.0));
+      vec3 R = reflect(-V, n);
+      R.z = abs(R.z);
+      float c = max(dot(n, V), 0.0);
+      float fresnel = clamp(0.04 + 0.96 * pow(1.0 - c, 5.0) + 0.12, 0.0, 1.0);
+      vec3 body = mix(deep, shallow, 0.2 + 0.8 * (1.0 - c));
+      vec3 rgb = mix(body, skyColor(R), fresnel);
+      float glint = pow(max(dot(R, sunDir), 0.0), 140.0);
+      rgb += sunColor * glint * 1.4 * smoothstep(0.35, 0.8, noise(q * 5.0 + time * 0.6));
+      float facing = dot(n.xy, normalize(sunDir.xy));
+      rgb += sunColor * max(facing, 0.0) * length(n.xy) * 0.9;
+      rgb -= vec3(0.05, 0.07, 0.08) * max(-facing, 0.0) * length(n.xy) * 1.5;
+      rgb += vec3(0.05) * smoothstep(0.02, 0.2, abs(h));
       color = vec4(rgb, 1.0);
     }`,
 };
@@ -260,27 +289,49 @@ function petalGeometry({ length, width, pink }) {
 }
 
 export function createScene(canvas, { size, mood = 'set' }) {
-  const palette = PALETTES[mood] ?? PALETTES.set;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
   const scene = new Scene();
-  const camera = new PerspectiveCamera(30, 1, 1, 10000); // it looks straight down, so the water fills the view
-  const sun = new DirectionalLight(palette.light, 2.6);
-  scene.add(sun, sun.target, new HemisphereLight(palette.sky, 0x1c3550, 1.7), new AmbientLight(0xffffff, 0.75));
+  const camera = new PerspectiveCamera(FOV, 1, 1, 1000);
+  camera.up.set(0, 0, 1); // the world: x to the right, y to the far water, z up
+  const sun = new DirectionalLight(0xffffff, 2.6);
+  const hemisphere = new HemisphereLight(0xffffff, 0x1c3550, 1.7);
+  scene.add(sun, sun.target, hemisphere, new AmbientLight(0xffffff, 0.75));
 
   const heights = new DataTexture(new Float32Array(size * size), size, size, RedFormat, FloatType);
   heights.minFilter = NearestFilter;
   heights.magFilter = NearestFilter;
   heights.needsUpdate = true;
-  const sunX = 0.3 + Math.random() * 0.4;
+  const sky = {
+    zenith: { value: new Color() }, mid: { value: new Color() }, horizon: { value: new Color() }, sunColor: { value: new Color() },
+    sunDir: { value: new Vector3(Math.random() * 0.8 - 0.4, 1, SUN_HEIGHT).normalize() },
+  };
   const water = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
     ...WATER,
     uniforms: {
-      tHeight: { value: heights }, cells: { value: size }, time: { value: 0 }, sunX: { value: sunX }, aspect: { value: 1 },
-      zenith: { value: new Color(...palette.zenith) }, mid: { value: new Color(...palette.mid) }, horizon: { value: new Color(...palette.horizon) },
-      sunColor: { value: new Color(...palette.sun) }, deep: { value: new Color(...palette.deep) }, shallow: { value: new Color(...palette.shallow) },
+      ...sky, tHeight: { value: heights }, cells: { value: size }, time: { value: 0 }, pond: { value: [1, 1] },
+      deep: { value: new Color() }, shallow: { value: new Color() }, eye: { value: new Vector3() },
     },
   }));
-  scene.add(water);
+  const backdrop = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+    ...BACKDROP,
+    uniforms: { ...sky, invProj: { value: camera.projectionMatrixInverse }, camWorld: { value: camera.matrixWorld } },
+    depthTest: false,
+    depthWrite: false,
+  }));
+  backdrop.renderOrder = -1;
+  backdrop.frustumCulled = false;
+  scene.add(backdrop, water);
+
+  function setMood(name) {
+    const palette = PALETTES[name] ?? PALETTES.set;
+    for (const key of ['zenith', 'mid', 'horizon']) sky[key].value.setRGB(...palette[key]);
+    sky.sunColor.value.setRGB(...palette.sun);
+    water.material.uniforms.deep.value.setRGB(...palette.deep);
+    water.material.uniforms.shallow.value.setRGB(...palette.shallow);
+    sun.color.set(palette.light);
+    hemisphere.color.set(palette.sky);
+  }
+  setMood(mood);
 
   const textures = [padTexture(), blobTexture(), paperTexture()];
   const [padMap, blobMap, grain] = textures;
@@ -371,23 +422,57 @@ export function createScene(canvas, { size, mood = 'set' }) {
 
   let width = 1;
   let height = 1;
+  let screen = { w: 1, h: 1 };
+  const ndc = new Vector3();
+  // The camera shows the near edge of the pond across the bottom of the screen.
+  // The pond is as wide as the screen, up to a limit on wide screens, and it ends near the horizon.
   function resize(w, h) {
-    width = w;
-    height = h;
+    screen = { w, h };
     renderer.setSize(w, h, false);
-    const distance = h * 1.7;
-    camera.fov = (2 * Math.atan(h / 2 / distance) * 180) / Math.PI;
     camera.aspect = w / h;
-    camera.position.set(w / 2, h / 2, distance);
     camera.updateProjectionMatrix();
-    water.scale.set(w, h, 1);
-    water.position.set(w / 2, h / 2, 0);
-    water.material.uniforms.aspect.value = w / h;
-    sun.position.set(sunX * w, h * 1.4, h * 0.55); // low and far, at the top of the view
-    sun.target.position.set(w / 2, h * 0.4, 0);
-    DECOR.forEach(([sx, sy], i) => decor[i]?.node.position.set(sx * w, h - sy * h, 1));
-    const unit = Math.min(w, h);
+    const half = Math.tan((FOV * Math.PI) / 360); // tan of half the vertical view angle
+    const aspect = Math.min(w / h, 0.75);
+    const pw = Math.max(1, Math.min(w, h * 0.75)); // the world is in pixels
+    const nearAngle = PITCH + Math.atan(-NEAR_NDC * half); // the angle below the horizon of the near edge
+    const farAngle = PITCH - Math.atan(FAR_NDC * half);
+    const depth = pw / (2 * half * aspect * 0.98); // distance along the view of the near edge
+    const z = (depth * Math.sin(nearAngle)) / Math.cos(Math.atan(-NEAR_NDC * half));
+    const near = z / Math.tan(nearAngle);
+    const far = z / Math.tan(farAngle);
+    const ph = far - near;
+    camera.position.set(pw / 2, -near, z);
+    camera.lookAt(pw / 2, -near + Math.cos(PITCH), z - Math.sin(PITCH));
+    camera.near = z * 0.05;
+    camera.far = z * 300;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    width = pw;
+    height = ph;
+    water.scale.set(pw * 200, pw * 200, 1);
+    water.position.set(pw / 2, pw * 90, 0);
+    water.material.uniforms.pond.value = [pw, ph];
+    const light = sky.sunDir.value;
+    sun.position.set(pw / 2 + light.x * pw * 3, ph / 2 + light.y * pw * 3, light.z * pw * 3 + pw * 0.2);
+    sun.target.position.set(pw / 2, ph / 2, 0);
+    DECOR.forEach(([sx, sy], i) => decor[i]?.node.position.set(sx * pw, ph - sy * ph, 1));
+    const unit = Math.min(pw, ph);
     decor.forEach(({ node }) => node.scale.setScalar(unit * 0.05 * node.userData.scale));
+    return { width: pw, height: ph };
+  }
+  // A point of the screen, in pond coordinates. It is null above the horizon.
+  function toPond(px, py) {
+    ndc.set((px / screen.w) * 2 - 1, 1 - (py / screen.h) * 2, 0.5).unproject(camera).sub(camera.position);
+    if (ndc.z >= -1e-6) return null;
+    const t = -camera.position.z / ndc.z;
+    const x = camera.position.x + ndc.x * t;
+    const y = camera.position.y + ndc.y * t;
+    return { x: Math.max(0, Math.min(width, x)), y: Math.max(0, Math.min(height, height - y)) };
+  }
+  // A point of the pond, on the screen.
+  function toScreen(x, y, z = 0) {
+    ndc.set(x, height - y, z).project(camera);
+    return { x: ((ndc.x + 1) / 2) * screen.w, y: ((1 - ndc.y) / 2) * screen.h };
   }
   resize(canvas.clientWidth || 1, canvas.clientHeight || 1);
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
@@ -395,11 +480,12 @@ export function createScene(canvas, { size, mood = 'set' }) {
   function render({ ripples, boats: boatList, lilies: lilyList, time = 0 }) {
     if (boats.length !== boatList.length || lilies.length !== lilyList.length) {
       fill(boatList, lilyList);
-      resize(width, height);
+      resize(screen.w, screen.h);
     }
     heights.image.data.set(ripples.height);
     heights.needsUpdate = true;
     water.material.uniforms.time.value = time;
+    water.material.uniforms.eye.value.copy(camera.position);
     boatList.forEach((b, i) => {
       const { node, turn, blob } = boats[i];
       const u = b.x / width;
@@ -428,12 +514,15 @@ export function createScene(canvas, { size, mood = 'set' }) {
   return {
     resize,
     render,
+    setMood,
+    toPond,
+    toScreen,
     setPixelRatio: (ratio) => renderer.setPixelRatio(ratio),
     dispose() {
       clear();
       for (const t of textures) t.dispose();
       for (const m of padMaterials) m.dispose();
-      for (const g of [geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.pads, ...geometries.petals]) g.dispose();
+      for (const g of [backdrop.geometry, water.geometry, geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.pads, ...geometries.petals]) g.dispose();
       renderer.dispose();
       heights.dispose();
     },

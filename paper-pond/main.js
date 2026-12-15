@@ -7,7 +7,7 @@ import { mountHelp } from '../shared/help.js';
 import { HELP } from './help.js';
 import { createRipples } from './ripples.js';
 import { createBoats } from './boats.js';
-import { drawFlat, drawSpud } from './flat.js';
+import { drawFlat } from './flat.js';
 import { pickMood } from './palette.js';
 
 const TAP = 1; // strength of a tap drop
@@ -26,12 +26,13 @@ const sound = createSound();
 const spud = createSpud({ calm });
 const ripples = createRipples({ size: matchMedia('(pointer: coarse)').matches ? 128 : 256 });
 let size = { width: 0, height: 0 };
+let pondSize = size; // the pond is the whole screen when flat, and the water of the 3D view when 3D
 let pond;
 let scene = null; // the 3D view, when it works
 let ratio = Math.min(devicePixelRatio || 1, 2);
 let slow = 0;
 let time = 0; // seconds, and it stands still when the pond is calm
-const mood = pickMood(location.search);
+let mood = pickMood(location.search);
 
 // Show the 3D view, or the flat one. The flat pond works with no WebGL2, and while the context is lost.
 function showView(view) {
@@ -44,7 +45,8 @@ async function startScene() {
     const { createScene } = await import('./scene.js');
     scene = createScene(glCanvas, { size: ripples.size, mood });
     scene.setPixelRatio(ratio);
-    scene.resize(size.width, size.height);
+    pondSize = scene.resize(size.width, size.height);
+    pond.resize(pondSize.width, pondSize.height);
     showView('gl');
   } catch {
     scene = null; // no 3D here: the flat pond stays
@@ -54,32 +56,56 @@ glCanvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   scene?.dispose();
   scene = null;
+  pondSize = size;
+  pond.resize(size.width, size.height);
   showView('flat');
 });
 glCanvas.addEventListener('webglcontextrestored', startScene);
 
 fitCanvas(canvas, (width, height) => {
   size = { width, height };
-  scene?.resize(width, height);
-  if (pond) pond.resize(width, height);
-  else pond = createBoats({ width, height, ripples, calm });
+  pondSize = scene ? scene.resize(width, height) : size;
+  if (pond) pond.resize(pondSize.width, pondSize.height);
+  else pond = createBoats({ ...pondSize, ripples, calm });
 });
 
 mountButtons(sound);
+const sunButton = document.createElement('button');
+sunButton.type = 'button';
+sunButton.className = 'button sun';
+sunButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0"/><path class="up" d="M12 10V4M12 4 9.500 6.500M12 4l2.500 2.500"/><path class="down" d="M12 4v6M12 10 9.500 7.500M12 10l2.500-2.500"/></svg>';
+function showMood() {
+  sunButton.setAttribute('aria-label', mood === 'set' ? 'Show sunrise' : 'Show sunset');
+  sunButton.dataset.mood = mood;
+}
+sunButton.addEventListener('click', () => {
+  mood = mood === 'set' ? 'rise' : 'set';
+  scene?.setMood(mood);
+  showMood();
+});
+showMood();
+document.body.append(sunButton);
 const help = mountHelp({ ...HELP });
 
-const share = (p) => [p.x / size.width, p.y / size.height];
+// A point of the screen, as a share of the pond. It is null when the point is in the sky.
+const share = (p) => {
+  const q = scene ? scene.toPond(p.x, p.y) : p;
+  return q && [q.x / pondSize.width, q.y / pondSize.height];
+};
 
 attachPointers(canvas, {
   down(p) {
-    ripples.drop(...share(p), TAP);
+    const at = share(p);
+    if (at) ripples.drop(...at, TAP);
     sound.playNote(SCALE[0] / 2, { instrument: 'bansuri' });
     spud.lookAt(p.x, p.y);
     spud.react();
   },
   move(p) {
     const length = Math.hypot(p.x - p.prevX, p.y - p.prevY);
-    ripples.wake(...share({ x: p.prevX, y: p.prevY }), ...share(p), Math.min(WAKE, length / 60));
+    const from = share({ x: p.prevX, y: p.prevY });
+    const to = share(p);
+    if (from && to) ripples.wake(...from, ...to, Math.min(WAKE, length / 60 * (scene ? 0.5 : 1)));
     spud.lookAt(p.x, p.y);
   },
 });
@@ -95,7 +121,7 @@ startLoop((dt) => {
     ripples.step(calm ? dt * FAST : dt);
     for (const { lily } of pond.step(dt)) {
       sound.playNote(lily.note, { instrument: 'bell' });
-      ripples.drop(lily.x / size.width, lily.y / size.height, RING);
+      ripples.drop(lily.x / pondSize.width, lily.y / pondSize.height, RING);
     }
     spud.update(dt);
     if (!calm) time += dt;
@@ -104,7 +130,10 @@ startLoop((dt) => {
   if (scene) {
     scene.render(view);
     ctx.clearRect(0, 0, size.width, size.height); // the 2D canvas has only Spud on it
-    drawSpud(ctx, view);
+    const boat = pond.boats.find((b) => b.spud);
+    const base = scene.toScreen(boat.x, boat.y, boat.r * 0.5);
+    const side = scene.toScreen(boat.x + boat.r, boat.y, boat.r * 0.5);
+    spud.draw(ctx, { x: base.x, y: base.y - (side.x - base.x) * 0.5, r: (side.x - base.x) * 0.5 });
     slow = dt * 1000 > SLOW_MS ? slow + dt : 0;
     if (slow > SLOW_FOR && ratio > 1) {
       ratio = Math.max(1, ratio - SHARP_STEP);

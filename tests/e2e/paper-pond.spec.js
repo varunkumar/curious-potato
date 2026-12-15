@@ -47,20 +47,20 @@ test('the pond works without WebGL2', async ({ page }) => {
 test('a still pond with reduced motion does not move', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  // A picture of the empty boat at 30% and 35% of the pond. Spud blinks in the other boat, so it is not in the clip.
+  // A picture of open water behind the pond, where no boat floats. Spud blinks in a boat, so no boat is in the clip.
   const { width, height } = page.viewportSize();
-  const clip = { x: width * 0.3 - 70, y: height * 0.35 - 70, width: 140, height: 140 };
-  // A slow phone fades the first ripple in more time, so wait until two pictures match. Then the pond must stay still.
+  const clip = { x: width * 0.5 - 70, y: height * 0.22 - 70, width: 140, height: 140 };
+  // A slow phone fades the first ripple in more time, and it can step the picture size down. So wait until
+  // three pictures in a row match. Then the pond is still. It fails if the pond never stops moving.
   let last = await page.screenshot({ clip });
+  let same = 0;
   await expect.poll(async () => {
     await page.waitForTimeout(700);
     const next = await page.screenshot({ clip });
-    const same = next.equals(last);
+    same = next.equals(last) ? same + 1 : 0;
     last = next;
-    return same;
-  }, { timeout: 20000 }).toBe(true);
-  await page.waitForTimeout(700);
-  expect((await page.screenshot({ clip })).equals(last)).toBe(true);
+    return same >= 3;
+  }, { timeout: 30000 }).toBe(true);
 });
 
 test('the 3D view draws the pond', async ({ page }) => {
@@ -89,5 +89,29 @@ test('a lost context gives the flat view, and a restored one gives 3D again', as
   await expect.poll(() => starts(page)).toBeGreaterThan(0);
   await page.evaluate(() => window.__lose.restoreContext());
   await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  expect(errors).toEqual([]);
+});
+
+test('the sun button switches between sunset and sunrise, in 3D and flat', async ({ page }) => {
+  for (const noGl of [false, true]) {
+    const errors = await open(page, { noGl });
+    const sun = page.getByRole('button', { name: /show sunrise|show sunset/i });
+    await expect(sun).toBeVisible();
+    const first = await sun.getAttribute('aria-label');
+    await sun.click();
+    const second = await sun.getAttribute('aria-label');
+    expect(second).not.toBe(first);
+    await sun.click();
+    await expect(sun).toHaveAttribute('aria-label', first);
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+  }
+});
+
+test('a tap on the sky makes no ripple and no error', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForTimeout(500);
+  await page.mouse.click(page.viewportSize().width / 2, 20);
+  await page.waitForTimeout(300);
   expect(errors).toEqual([]);
 });

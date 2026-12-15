@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/shared/base.css">
   <style>
     canvas[aria-hidden] { pointer-events: none; }
+    .button.sun { top: calc(132px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+    .button.sun[data-mood="set"] .down, .button.sun[data-mood="rise"] .up { display: none; }
     body[data-view="flat"] canvas[data-layer="gl"] { visibility: hidden; }
   </style>
 </head>

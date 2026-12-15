@@ -44,7 +44,13 @@ The pond slowly plays a tune that the user shapes with ripples.
 - With reduced motion, the boats and the lilies do not move by themselves.
   Ripples still answer a touch, and they fade fast.
 - A resize keeps the boats and lilies at the same relative places.
-- The mute button is the shared button. There is no other button, except help.
+- The mute button is the shared button. The other buttons are help and the sun button.
+- The sun button switches the sky between sunrise and sunset at once. A visit starts with a random sky.
+  `?sun=rise` or `?sun=set` sets the first sky.
+- The 3D view looks across the pond with a low camera. The horizon, the sky and the sun are in view.
+  The pond is the part of the water near the camera, and the water goes on to the horizon.
+- A touch on the sky makes no ripple. A touch on the water makes a ripple at that point.
+- The flat view looks straight down at the whole screen. It has the same sky colors for the water.
 
 ## How it works
 - `paper-pond/index.html` and `paper-pond/main.js` are the page and the loop.
