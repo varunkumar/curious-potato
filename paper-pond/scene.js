@@ -614,7 +614,7 @@ export function createScene(canvas, { cols, rows, mood = 'set' }) {
       ky[r] = kx[r] * Math.min(flat * flat, 1.6);
       const sum = kx[r] + ky[r];
       if (sum > 0.45) { kx[r] *= 0.45 / sum; ky[r] *= 0.45 / sum; }
-      rx[r] = Math.max(0.8, 2.5 * Math.pow(slow, 0.7));
+      rx[r] = Math.max(0.8, 1.2 * Math.pow(slow, 0.7));
       ry[r] = Math.max(0.8, Math.min(14, rx[r] * flat));
     });
     return { kx, ky, rx, ry };

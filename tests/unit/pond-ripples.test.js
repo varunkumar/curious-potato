@@ -7,9 +7,9 @@ const run = (r, seconds) => { for (let i = 0; i < seconds * 60; i++) r.step(1 / 
 test('a drop makes a wave that spreads', () => {
   const r = pond();
   r.drop(0.5, 0.5, 1);
-  run(r, 1);
-  expect(r.at(0.5, 0.5)).not.toBe(0);
-  expect(r.at(0.7, 0.5)).not.toBe(0);
+  let far = 0;
+  for (let i = 0; i < 60; i++) { r.step(1 / 60); far = Math.max(far, Math.abs(r.at(0.7, 0.5))); }
+  expect(far).toBeGreaterThan(0.03); // the wave goes by 12 cells away, and then it is gone
 });
 
 test('a wave fades', () => {
@@ -116,4 +116,10 @@ test('a row profile makes a ripple flatter in one direction, and smaller where t
   small.setProfile({ kx: new Float32Array(rows).fill(0.25), ky: new Float32Array(rows).fill(0.25), rx: new Float32Array(rows).fill(1), ry: new Float32Array(rows).fill(1) });
   small.drop(0.5, 0.5, 1);
   expect(Math.abs(small.at(0.5 + 4 / 63, 0.5))).toBeLessThan(0.02);
+});
+
+test('a drop starts small: it is flat three cells from its centre', () => {
+  const r = createRipples({ size: 64 });
+  r.drop(0.5, 0.5, 1);
+  expect(Math.abs(r.at(0.5 + 3 / 63, 0.5))).toBeLessThan(0.1);
 });

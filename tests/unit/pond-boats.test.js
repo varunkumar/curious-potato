@@ -127,3 +127,38 @@ test('a boat comes to rest after a push', () => {
   run(30);
   for (const b of pond.boats) expect([b.vx, b.vy]).toEqual([0, 0]);
 });
+
+test('two boats that meet do not stay on top of each other', () => {
+  const { pond, run } = make();
+  park(pond);
+  const [a, b] = pond.boats;
+  a.x = 200; a.y = 700; b.x = 205; b.y = 700; a.vx = b.vx = a.vy = b.vy = 0;
+  run(0.5);
+  expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual((a.r + b.r) * 0.95);
+});
+
+test('a boat that runs into another one gives it some of its speed', () => {
+  const { pond, run } = make();
+  park(pond);
+  const [a, b] = pond.boats;
+  a.x = 150; a.y = 700; b.x = 150 + a.r + b.r + 2; b.y = 700; a.vx = 80; b.vx = 0; a.vy = b.vy = 0;
+  run(0.3);
+  expect(b.vx).toBeGreaterThan(5);
+  expect(a.vx).toBeLessThan(80);
+});
+
+test('a boat nudges the pad it touches, and the pad floats back', () => {
+  const { pond, run } = make();
+  park(pond);
+  const lily = pond.lilies[4];
+  const home = { x: lily.x, y: lily.y };
+  const boat = pond.boats[0];
+  boat.x = lily.x - lily.r; boat.y = lily.y; boat.vx = 40; boat.vy = 0;
+  run(0.4);
+  const moved = Math.hypot(lily.x - home.x, lily.y - home.y);
+  expect(moved).toBeGreaterThan(1);
+  expect(moved).toBeLessThan(lily.r * 2);
+  boat.x = boat.r; boat.y = H - boat.r; boat.vx = boat.vy = 0;
+  run(8);
+  expect(Math.hypot(lily.x - home.x, lily.y - home.y)).toBeLessThan(moved * 0.2);
+});

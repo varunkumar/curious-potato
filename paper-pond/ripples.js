@@ -7,7 +7,7 @@ const FADE = 0.985; // each substep keeps this share of the motion
 const LEAK = 0.997; // the water level sinks back to flat, so a drop leaves no lasting hill
 const REST = 0.0005; // a wave this small stops, so the pond can be still
 const LIMIT = 3; // no cell goes above this height
-const RADIUS = 2.5; // cells, the width of a drop
+const RADIUS = 1.2; // cells, the width of a drop
 const CROWD = 0.7; // the 25th drop in a short time fades the grid by this share
 const WINDOW = 3; // seconds in which MAX_DROPS drops are the most
 
