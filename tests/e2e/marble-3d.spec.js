@@ -33,7 +33,7 @@ test('the marbles and lines are 3D, and turn flat while the context is lost', as
     const y = canvas.clientHeight * 0.42 + rise / 2;
     return canvas.getContext('2d').getImageData(x * scale, y * scale, 1, 1).data[3];
   });
-  expect(await onToy()).toBe(0);
+  await expect.poll(onToy).toBe(0); // a marble can pass this place
 
   await page.evaluate(() => {
     window.loser = window.layer.getExtension('WEBGL_lose_context');

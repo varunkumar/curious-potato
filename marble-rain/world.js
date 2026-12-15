@@ -49,7 +49,7 @@ export function createWorld({ width, height, notes = 7 }) {
   let lines = [];
   let dropped = 0;
 
-  const radius = () => clamp(Math.min(size.width, size.height) * 0.03, 8, 14);
+  const radius = () => clamp(Math.min(size.width, size.height) * 0.042, 14, 20);
 
   function drop(x, y, vx = 0, vy = 0) {
     const marble = { x, y, vx, vy, r: radius(), age: 0, color: dropped++ % notes, rang: new Map() };
@@ -171,10 +171,18 @@ export function createWorld({ width, height, notes = 7 }) {
     for (const marble of marbles) marble.r = radius();
   }
 
+  // Takes out the marbles that fall into the box, and returns them.
+  function catchInto({ left, right, top, bottom }) {
+    const inside = (m) => m.vy > 0 && m.x >= left && m.x <= right && m.y >= top && m.y <= bottom;
+    const caught = marbles.filter(inside);
+    if (caught.length) marbles = marbles.filter((m) => !inside(m));
+    return caught;
+  }
+
   return {
     get marbles() { return marbles; },
     get lines() { return lines; },
-    drop, addLine, lineAt, step, resize,
+    drop, addLine, lineAt, step, resize, catchInto,
     removeLine(line) { lines = lines.filter((other) => other !== line); },
     clear() {
       marbles = [];

@@ -18,7 +18,7 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 
 - `index.html`, `home/`: the home page.
 - `<toy>/`: one folder and one page for each toy.
-- `shared/`: code that two or more toys use (Spud, sound, input, canvas, buttons, colors).
+- `shared/`: code that two or more toys use (Spud, sound, input, canvas, buttons, help, colors).
 - `public/`: `robots.txt`, `sitemap.xml`, 404 page and icon.
 - `docs/superpowers/`: designs and plans.
 
@@ -28,7 +28,11 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 - Keep toy logic pure, with no DOM, so that unit tests can use it.
 - Each toy loads only its own code and `shared/`.
 - Make all art and sound in code. All names, art and sound must be original.
-- A toy has no accounts, scores or text instructions. Buttons are icons with an `aria-label`.
+  Third-party data must be public domain (example: the word list of Marble Rain).
+- A toy has no accounts or saved scores. Buttons are icons with an `aria-label`.
+- Instructions are only in the help panel (`shared/help.js`), behind the help button.
+  Each toy has a `help.js`. Update it when a control changes.
+  Marble Rain shows stars for one round only.
 - A toy must work with touch and mouse, and must not stutter on a phone.
 - A WebGL toy must have a fallback for no WebGL2 and for a lost context.
 - With reduced motion, stop idle motion.
@@ -37,7 +41,8 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 
 - Use ASD-STE100 Simplified Technical English in docs, comments, commits and PR descriptions.
 - Do not use em dashes.
-- Keep each doc at 200 lines or less.
+- Keep each doc at 200 lines or less. `scripts/check-docs.js` enforces this in `npm test`,
+  in a git pre-commit hook (`npm install` adds it) and in a Claude Code hook.
 
 ## Deploy
 

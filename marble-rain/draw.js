@@ -63,3 +63,72 @@ export function drawCloud(ctx, x, y, r) {
   ctx.fillStyle = '#fff6ea';
   ctx.fill();
 }
+
+// The letter on a marble, on a white dot so that it is easy to read.
+export function drawLetter(ctx, { x, y, r, letter, age = 1 }) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, age * 8);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.68, 0, TAU);
+  ctx.fillStyle = 'rgb(255 255 255 / 0.92)';
+  ctx.fill();
+  ctx.fillStyle = '#3a2340';
+  ctx.font = `800 ${r}px ui-rounded, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(letter.toUpperCase(), x, y + r * 0.06);
+  ctx.restore();
+}
+
+// A woven basket. (x, y) is the middle of its rim. `marbles` are the last ones that it caught.
+export function drawBasket(ctx, { x, y, width, height }, marbles, count) {
+  const half = width / 2;
+  const r = width / 11;
+  marbles.forEach((marble, i) => {
+    const column = i % 5;
+    const spot = { x: x + (column - 2) * r * 1.9, y: y - 2 - Math.floor(i / 5) * r * 1.5, r };
+    drawMarble(ctx, { ...spot, color: marble.color, age: 1 });
+    drawLetter(ctx, { ...spot, letter: marble.letter });
+  });
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x - half, y);
+  ctx.lineTo(x + half, y);
+  ctx.lineTo(x + half * 0.74, y + height);
+  ctx.lineTo(x - half * 0.74, y + height);
+  ctx.closePath();
+  ctx.fillStyle = '#c98a4b';
+  ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = 'rgb(90 52 24 / 0.55)';
+  ctx.lineWidth = 3;
+  for (let at = -half; at <= half + height; at += 14) {
+    ctx.beginPath();
+    ctx.moveTo(x + at, y);
+    ctx.lineTo(x + at - height, y + height);
+    ctx.moveTo(x + at - height, y);
+    ctx.lineTo(x + at, y + height);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#e8b06a';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(x - half, y);
+  ctx.lineTo(x + half, y);
+  ctx.stroke();
+  if (count) {
+    ctx.beginPath();
+    ctx.arc(x, y + height * 0.56, 13, 0, TAU);
+    ctx.fillStyle = '#fff6ea';
+    ctx.fill();
+    ctx.fillStyle = '#3a2340';
+    ctx.font = '800 14px ui-rounded, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(count), x, y + height * 0.58);
+  }
+  ctx.restore();
+}

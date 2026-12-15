@@ -4,13 +4,33 @@
       {
         "matcher": "Bash|Grep",
         "hooks": [
-          { "type": "command", "command": "! command -v graphify >/dev/null || graphify hook-guard search", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "! command -v graphify >/dev/null || graphify hook-guard search",
+            "timeout": 10
+          }
         ]
       },
       {
         "matcher": "Read|Glob",
         "hooks": [
-          { "type": "command", "command": "! command -v graphify >/dev/null || graphify hook-guard read", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "! command -v graphify >/dev/null || graphify hook-guard read",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-docs.js\" --hook",
+            "timeout": 10
+          }
         ]
       }
     ]

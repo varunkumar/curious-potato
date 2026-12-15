@@ -4,6 +4,8 @@ import { createSpud } from '../shared/spud.js';
 import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
+import { mountHelp } from '../shared/help.js';
+import { HELP } from './help.js';
 import { createChoir, NOTES } from './choir.js';
 import { drawBlob } from './draw.js';
 import { createNotes } from './notes.js';
@@ -142,6 +144,8 @@ const fit = fitCanvas(canvas, (width, height) => {
 });
 
 mountButtons(sound);
+// The tune stops while the player reads.
+mountHelp({ ...HELP, onOpen: () => composer.stop() });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) composer.stop();
 });

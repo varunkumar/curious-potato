@@ -57,3 +57,30 @@ body {
 .button .cross { display: none; }
 .button[aria-pressed='true'] .cross { display: inline; }
 .button[aria-pressed='true'] .waves { display: none; }
+
+/* The help button is below the mute button. The top row has no more space on a phone. */
+.button.help { top: calc(72px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+
+.guide {
+  width: min(400px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+}
+.guide[open] { display: flex; flex-direction: column; }
+.guide:modal { overscroll-behavior: contain; }
+.guide::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(20 14 46 / 0.75); }
+.guide header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.guide h1 { font-size: 1.3rem; }
+.guide .button { position: static; flex: none; background: #efeaff; box-shadow: none; }
+.guide .pages { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
+.guide h2 { margin: 8px 0; font-size: 1rem; }
+.guide ul { display: grid; gap: 10px; padding: 0; list-style: none; }
+.guide li { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 12px; line-height: 1.35; }
+.guide li svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.guide li svg .solid { fill: currentColor; stroke: none; }

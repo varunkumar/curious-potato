@@ -5,7 +5,8 @@
     "test": "vitest run --passWithNoTests",
     "dev": "vite",
     "build": "vite build",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "prepare": "node scripts/check-docs.js --install"
   },
   "type": "module",
   "private": true,

@@ -10,6 +10,9 @@ Toys:
   Switch the chords and the beat on or off.
 - **Marble Rain** (`/marble-rain/`): draw lines. Spud drops marbles from a cloud, and they ring the lines.
   A long line has a low note. Drag the cloud to aim. Tap a line to remove it.
+  Catch the letter marbles in the basket. Then press the star and make words in 60 seconds.
+
+In each toy, the **?** button opens the instructions.
 
 The designs are in `docs/superpowers/specs/`. Rules for agents are in `AGENTS.md`.
 

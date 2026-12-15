@@ -4,16 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Marble Rain | Curious Potato</title>
-  <meta name="description" content="Draw lines and hear marbles from a cloud ring on them.">
+  <meta name="description" content="Catch letter marbles in a basket and make words from them.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/base.css">
   <style>
     canvas[aria-hidden] { pointer-events: none; }
-    .button.clear { top: auto; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .button.clear { right: calc(72px + env(safe-area-inset-right)); }
+    .button.play { left: calc(72px + env(safe-area-inset-left)); background: #ffd76a; }
+    .button:disabled { opacity: 0.4; cursor: default; }
+    .button.play:enabled { animation: ready 1.4s ease-in-out infinite; }
+    @keyframes ready { 50% { box-shadow: 0 0 0 8px rgb(255 215 106 / 0.45); } }
+
+    .words {
+      width: min(440px, 100vw - 16px);
+      height: min(720px, 100dvh - 16px);
+      max-width: none;
+      max-height: none;
+      margin: auto;
+      padding: 12px;
+      border: 0;
+      border-radius: 24px;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+    }
+    .words[open] { display: flex; flex-direction: column; gap: 10px; }
+    .words:modal { overscroll-behavior: contain; }
+    .words::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(20 14 46 / 0.75); }
+    .words .button { position: static; flex: none; }
+    .words header { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; font-size: 1.6rem; font-weight: 800; }
+    .words header .shut { justify-self: start; }
+    .words .total { justify-self: end; color: #ffd76a; }
+    .words progress { width: 100%; height: 8px; accent-color: #ffd76a; }
+    .found { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 6px; padding: 0; list-style: none; }
+    .found li { display: flex; flex-direction: column; padding: 4px 12px; border-radius: 12px; background: var(--glow); text-transform: uppercase; }
+    .found span { color: #ffd76a; }
+    .entry { flex: none; min-height: 56px; border-bottom: 3px solid var(--tinge); font-size: 2.2rem; font-weight: 800; letter-spacing: 0.12em; }
+    .entry.bad { color: #ff9a9a; animation: shake 0.3s; }
+    @keyframes shake { 25% { translate: -8px; } 75% { translate: 8px; } }
+    .keys { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .key { height: 48px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgb(58 35 64 / 0.35); font: 800 1.3rem ui-rounded, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+    .words footer { display: flex; justify-content: space-between; }
+    .words .send { width: 96px; border-radius: 24px; background: #ffd76a; }
+    .words .again, .words.over :is(.keys, .entry, progress, .time, footer .button) { display: none; }
+    .words.over footer { justify-content: center; }
+    .words.over footer .again { display: grid; }
+    .words.over .total { grid-column: 2; justify-self: center; font-size: 2.6rem; }
+    @media (prefers-reduced-motion: reduce) { .button.play:enabled, .entry.bad { animation: none; } }
   </style>
 </head>
 <body class="toy">
-  <main><canvas role="img" aria-label="A cloud that drops marbles, and lines that you draw"></canvas></main>
+  <main><canvas role="img" aria-label="A cloud that drops marbles with letters, lines that you draw, and a basket"></canvas></main>
   <script type="module" src="/marble-rain/main.js"></script>
 </body>
 </html>
