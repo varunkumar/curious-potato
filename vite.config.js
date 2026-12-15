@@ -11,6 +11,7 @@ export default defineConfig({
         'jelly-choir': resolve(import.meta.dirname, 'jelly-choir/index.html'),
         'marble-rain': resolve(import.meta.dirname, 'marble-rain/index.html'),
         'paper-pond': resolve(import.meta.dirname, 'paper-pond/index.html'),
+        'yarn-planet': resolve(import.meta.dirname, 'yarn-planet/index.html'),
       },
     },
   },

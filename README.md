@@ -17,6 +17,7 @@ Toys:
 - **Paper Pond** (`/paper-pond/`): tap or drag the water to make ripples. The ripples push 3 paper boats.
   When a boat touches a lily, the lily opens and rings a soft note. Spud rides in one boat.
   The pond uses Three.js. Without WebGL2, a flat pond takes its place.
+- **Yarn Planet** (`/yarn-planet/`): swipe to spin the work. A small crochet toy grows, stitch by stitch.
 
 In each toy, the **?** button opens the instructions.
 

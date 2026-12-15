@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yarn Planet | Curious Potato</title>
+  <meta name="description" content="Swipe to spin, and watch a small crochet toy grow, stitch by stitch.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/base.css">
+  <style>
+    :root { --bg: #fff; --glow: #fff; --tinge: #fff; }
+    html, body { background: #fff; }
+    canvas[aria-hidden] { pointer-events: none; }
+    body[data-view="flat"] canvas[data-layer="gl"] { visibility: hidden; }
+    .button.finish { left: calc(12px + env(safe-area-inset-left)); top: calc(132px + env(safe-area-inset-top)); background: #ffd76a; }
+    .button:disabled { display: none; }
+    .button.auto { top: calc(72px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); }
+    .button.auto[aria-pressed='true'] { background: #ffd76a; }
+    .name {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      width: min(82vw, 330px, 54vh);
+      pointer-events: none;
+      overflow: visible;
+    }
+    .name text {
+      font: 900 39px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+      stroke: color-mix(in srgb, var(--wool) 48%, #23182d);
+      stroke-width: 3;
+      stroke-linejoin: round;
+      paint-order: stroke;
+      filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--wool) 32%, #23182d));
+    }
+    @media (max-width: 707px) {
+      .name { bottom: calc(110px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 385px), (max-height: 460px) {
+      .pick { flex-wrap: nowrap !important; justify-content: start !important; overflow-x: auto; padding: 5px; }
+      .pick button { flex: none; touch-action: pan-x; }
+      .name { bottom: 65px; }
+    }
+    @media (max-height: 460px) {
+      .name { bottom: auto; top: 4px; }
+    }
+    .pick {
+      position: fixed;
+      z-index: 1;
+      left: calc(12px + env(safe-area-inset-left));
+      right: calc(12px + env(safe-area-inset-right));
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pick button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 3px 0 rgb(58 35 64 / 0.2);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .pick button[aria-pressed='true'] { background: #ffd76a; scale: 1.1; }
+    .pick svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body class="toy" data-view="flat">
+  <main>
+    <canvas data-layer="2d" role="img" aria-label="A small crochet toy that grows as you swipe, with Spud inside"></canvas>
+    <canvas data-layer="gl" aria-hidden="true"></canvas>
+    <svg class="name" viewBox="0 0 330 62" aria-live="polite">
+      <defs>
+        <pattern id="wool" width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="color-mix(in srgb, var(--wool) 68%, #24132d)"/>
+          <path d="M0 0Q0 3 3 5Q6 3 6 0" fill="none" stroke="var(--wool)" stroke-width="2.6"/>
+          <path d="M1 1L2 3M5 1L4 3" stroke="color-mix(in srgb, var(--wool) 57%, white)" stroke-linecap="round"/>
+        </pattern>
+      </defs>
+      <text x="165" y="45" text-anchor="middle" fill="url(#wool)"></text>
+    </svg>
+  </main>
+  <script type="module" src="/yarn-planet/main.js"></script>
+</body>
+</html>
