@@ -8,6 +8,8 @@ Toys:
 - **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
   Compose a tune on the lines, choose an instrument, seek, and save it as notes or WAV audio.
   Switch the chords and the beat on or off.
+- **Marble Rain** (`/marble-rain/`): draw lines. Spud drops marbles from a cloud, and they ring the lines.
+  A long line has a low note. Drag the cloud to aim. Tap a line to remove it.
 
 The design is in `docs/superpowers/specs/`.
 

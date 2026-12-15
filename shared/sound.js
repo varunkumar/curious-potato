@@ -52,6 +52,9 @@ const UNDER = {
 };
 export const BACKING = Object.keys(UNDER);
 
+// C major pentatonic, from C4 to D5. All the toys use this scale, so any mix of notes sounds good.
+export const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
 const spec = (instrument) => VOICES[instrument] ?? UNDER[instrument] ?? VOICES.voice;
 
 // One second of noise for each context, for the drums.

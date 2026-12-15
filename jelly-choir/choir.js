@@ -1,8 +1,8 @@
 import { createBlob, pokeBlob, dragBlob, releaseBlob, stepBlob } from './blob.js';
 import { layout } from './layout.js';
+import { SCALE } from '../shared/sound.js';
 
-// C major pentatonic, from C4 to D5.
-export const NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+export const NOTES = SCALE;
 
 const inside = (blob, x, y) => Math.hypot(x - blob.x, y - blob.y) < blob.r;
 
