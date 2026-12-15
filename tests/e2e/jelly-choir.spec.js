@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { layout } from '../../jelly-choir/layout.js';
+import { composeLayout } from '../../jelly-choir/staff.js';
 
 // Count oscillator starts to know that a note played.
 async function open(page) {
@@ -16,7 +17,7 @@ async function open(page) {
 const starts = (page) => page.evaluate(() => window.__starts);
 const spots = (page) => {
   const { width, height } = page.viewportSize();
-  return layout(width, height).blobs;
+  return layout(width, composeLayout(width, height).stage).blobs;
 };
 const tap = (page, isMobile, { x, y }) =>
   (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
@@ -44,7 +45,8 @@ test('the page shows no text, has a home link and has no errors', async ({ page,
   for (const spot of spots(page)) await tap(page, isMobile, spot);
   await expect.poll(() => starts(page)).toBeGreaterThanOrEqual(14);
   expect(errors).toEqual([]);
-  expect((await page.locator('body').innerText()).trim()).toBe('');
+  // The only words on the page are times.
+  expect(await page.locator('body').innerText()).toMatch(/^[\d:/\s]*$/);
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL(/:8791\/$/);
 });
@@ -66,7 +68,28 @@ test('the toy stays out of the notch area', async ({ page, isMobile, browserName
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 47, right: 47, bottom: 21 } });
   await open(page);
   expect(await page.locator('canvas').boundingBox()).toEqual({ x: 47, y: 0, width: 750, height: 369 });
-  const first = layout(750, 369).blobs[0];
+  const first = layout(750, composeLayout(750, 369).stage).blobs[0];
   await page.mouse.click(47 + first.x, first.y);
   await expect.poll(() => starts(page)).toBeGreaterThan(0);
+});
+
+test('a note in the colour of the blob flies up from a tap', async ({ page, isMobile }) => {
+  await open(page);
+  const spot = spots(page)[0];
+  // Count pixels with the colour of the first blob in a band well above it.
+  const above = () => page.evaluate(({ x, y, r }) => {
+    const canvas = document.querySelector('canvas');
+    const scale = canvas.width / canvas.clientWidth;
+    const { data } = canvas.getContext('2d').getImageData(
+      (x - r) * scale, (y - r * 2.6) * scale, r * 2 * scale, r * 1.2 * scale);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 40 && Math.abs(data[i] - 255) < 8 && Math.abs(data[i + 1] - 93) < 8 && Math.abs(data[i + 2] - 115) < 8) count++;
+    }
+    return count;
+  }, spot);
+  expect(await above()).toBe(0);
+  await tap(page, isMobile, spot);
+  await expect.poll(above, { intervals: [50] }).toBeGreaterThan(20);
+  await expect.poll(above).toBe(0);
 });

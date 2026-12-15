@@ -1,15 +1,20 @@
 :root {
-  --bg: #fff1dc;
-  --ink: #3a2340;
-  color-scheme: light;
+  --bg: #221a47;
+  --glow: #4a3a86;
+  --tinge: #9a90c8; /* the whitish center */
+  --ink: #3a2340; /* on buttons and tiles */
+  --text: #fff6ea; /* on the page */
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; }
 
+html { background: var(--bg); }
+
 body {
   min-height: 100dvh;
-  background: var(--bg);
-  color: var(--ink);
+  background: radial-gradient(110% 80% at 50% 50%, var(--tinge), var(--glow) 50%, var(--bg));
+  color: var(--text);
   font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
 

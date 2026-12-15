@@ -13,7 +13,7 @@ export function attachPointers(el, { down, move, up }) {
     if (!last.has(event.pointerId)) return;
     const p = read(event);
     last.delete(event.pointerId);
-    up?.(p);
+    up?.({ ...p, cancelled: event.type === 'pointercancel' });
   }
 
   const listeners = {

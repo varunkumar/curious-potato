@@ -3,5 +3,7 @@
   "name": "curious-potato",
   "compatibility_date": "2026-12-14",
   "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Cloudflare runs `wrangler preview` for branches other than main. It needs this block.
+  "previews": {},
   "routes": [{ "pattern": "curious-potato.varunkumar.dev", "custom_domain": true }]
 }
