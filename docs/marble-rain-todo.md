@@ -1,5 +1,7 @@
 # Marble Rain: to do
 
+[Back to the master list](todo.md)
+
 Ideas for later. Do them after the work on the other toys.
 Each idea must follow `AGENTS.md`: original art and sound, no accounts, icon buttons with an `aria-label`, and help text in `marble-rain/help.js`.
 

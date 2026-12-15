@@ -15,7 +15,7 @@ Toys:
 
 In each toy, the **?** button opens the instructions.
 
-The designs are in `docs/superpowers/specs/`. Rules for agents are in `AGENTS.md`.
+The designs are in `docs/superpowers/specs/`. Ideas for later are in `docs/todo.md`. Rules for agents are in `AGENTS.md`.
 
 ## Scripts
 

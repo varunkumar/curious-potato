@@ -1,0 +1,14 @@
+# To do
+
+This is the master list. Each toy has its own list.
+
+| Toy | List |
+| --- | --- |
+| Marble Rain | [marble-rain-todo.md](marble-rain-todo.md) |
+| Jelly Choir | [jelly-choir-todo.md](jelly-choir-todo.md) |
+
+## Rules
+
+- A new toy gets its own `<toy>-todo.md` in `docs/`.
+- Add the new list to the table above.
+- Remove an idea from a toy list when it is done.
