@@ -75,6 +75,8 @@ export function createChoir({ width, height, onSing, calm = false }) {
     get blobs() { return blobs; },
     get spud() { return spud; },
     resize, down, move, up,
+    // A wobble with no sound of its own, for the replay.
+    poke(index) { pokeBlob(blobs[index], blobs[index].x, blobs[index].y + blobs[index].r); },
     step(dt) { for (const blob of blobs) stepBlob(blob, dt); },
   };
 }

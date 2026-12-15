@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { createSound } from '../../shared/sound.js';
+import { createSound, INSTRUMENTS } from '../../shared/sound.js';
 
 function param() {
   return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} };
@@ -80,14 +80,14 @@ test('muted plays nothing and the setting persists', () => {
   expect(make(storage).isMuted()).toBe(true);
 });
 
-test('caps live voices at 12, and an ended voice frees its place', () => {
+test('caps live voices at 24, and an ended voice frees its place', () => {
   const s = make();
   s.unlock();
-  for (let i = 0; i < 30; i++) s.playNote(440);
-  expect(Fake.last.voices).toBe(12);
+  for (let i = 0; i < 40; i++) s.playNote(440);
+  expect(Fake.last.voices).toBe(24);
   Fake.last.oscillators.forEach((o) => o.onended?.());
   s.playNote(440);
-  expect(Fake.last.voices).toBe(13);
+  expect(Fake.last.voices).toBe(25);
 });
 
 test('works without Web Audio', () => {
@@ -100,4 +100,45 @@ test('works when storage throws', () => {
   const s = createSound({ AudioContextClass: Fake, storage: broken });
   s.setMuted(true);
   expect(s.isMuted()).toBe(true);
+});
+
+test('every instrument plays, and an unknown one plays the voice', () => {
+  const made = (instrument) => {
+    const s = make();
+    s.unlock();
+    s.playNote(440, { instrument });
+    return Fake.last.oscillators;
+  };
+  const shape = (list) => JSON.stringify(list.map((o) => [o.type, o.frequency.value]));
+  const all = INSTRUMENTS.map((id) => made(id));
+  expect(INSTRUMENTS).toEqual(['voice', 'piano', 'xylophone', 'bell', 'sitar', 'bansuri', 'tabla', 'harmonium', 'flute']);
+  for (const list of all) expect(list.length).toBeGreaterThan(0);
+  expect(new Set(all.map(shape)).size).toBe(INSTRUMENTS.length);
+  expect(shape(made('kazoo'))).toBe(shape(made('voice')));
+});
+
+test('a delayed note starts later on the audio clock', () => {
+  const s = make();
+  s.unlock();
+  Fake.last.currentTime = 5;
+  const at = [];
+  const create = Fake.last.createOscillator.bind(Fake.last);
+  Fake.last.createOscillator = () => Object.assign(create(), { start: (t) => at.push(t) });
+  s.playNote(440, { delay: 0.1 });
+  expect(at[0]).toBeCloseTo(5.1);
+});
+
+test('a held note sounds for longer', () => {
+  const stopAt = (options) => {
+    const s = make();
+    s.unlock();
+    const at = [];
+    const create = Fake.last.createOscillator.bind(Fake.last);
+    Fake.last.createOscillator = () => Object.assign(create(), { stop: (t) => at.push(t) });
+    s.playNote(440, options);
+    return at[0];
+  };
+  for (const instrument of INSTRUMENTS) {
+    expect(stopAt({ instrument, extra: 0.8 })).toBeCloseTo(stopAt({ instrument }) + 0.8);
+  }
 });

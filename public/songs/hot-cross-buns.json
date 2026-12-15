@@ -1,0 +1,23 @@
+{
+  "app": "curious-potato",
+  "version": 1,
+  "notes": [
+    {"t":0,"note":2,"inst":"xylophone"},
+    {"t":0.4,"note":1,"inst":"xylophone"},
+    {"t":0.8,"note":0,"inst":"xylophone","beats":2},
+    {"t":1.6,"note":2,"inst":"xylophone"},
+    {"t":2,"note":1,"inst":"xylophone"},
+    {"t":2.4,"note":0,"inst":"xylophone","beats":2},
+    {"t":3.2,"note":0,"inst":"xylophone"},
+    {"t":3.4,"note":0,"inst":"xylophone"},
+    {"t":3.6,"note":0,"inst":"xylophone"},
+    {"t":3.8,"note":0,"inst":"xylophone"},
+    {"t":4,"note":1,"inst":"xylophone"},
+    {"t":4.2,"note":1,"inst":"xylophone"},
+    {"t":4.4,"note":1,"inst":"xylophone"},
+    {"t":4.6,"note":1,"inst":"xylophone"},
+    {"t":4.8,"note":2,"inst":"xylophone"},
+    {"t":5.2,"note":1,"inst":"xylophone"},
+    {"t":5.6,"note":0,"inst":"xylophone","beats":2}
+  ]
+}

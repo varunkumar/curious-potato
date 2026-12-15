@@ -1,11 +1,12 @@
 # Curious Potato
 
 A website of small toys for touch and mouse. Spud, a curious potato, is the mascot.
-The toys have sound, and no text on the screen.
+The toys have sound, and use very little text on the screen.
 
 Toys:
 
 - **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
+  Compose a tune on the lines, choose an instrument, seek, and save it as notes or WAV audio.
 
 The design is in `docs/superpowers/specs/`.
 
