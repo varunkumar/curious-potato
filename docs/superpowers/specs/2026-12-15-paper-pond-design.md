@@ -30,7 +30,7 @@ The pond slowly plays a tune that the user shapes with ripples.
 
 ## Behaviour
 - The pond fills the screen. It has 3 paper boats and 5 lilies, in fixed start places.
-- Spud rides in one boat. The other 2 boats are empty. Spud looks around and blinks.
+- Spud rides in one boat. The other 2 boats are empty. Spud sits with his back to you. He turns round for a short time when you touch the water.
 - A tap makes a drop and a ring that spreads.
 - A drag makes a long, soft wake. A slow drag makes a gentle wake. A fast drag makes a stronger one.
 - Ripples push boats. A boat also turns by itself, a little, and drifts slowly.
@@ -48,7 +48,8 @@ The pond slowly plays a tune that the user shapes with ripples.
 - The sun button switches the sky between sunrise and sunset at once. A visit starts with a random sky.
   `?sun=rise` or `?sun=set` sets the first sky.
 - The 3D view looks across the pond with a low camera. The horizon, the sky and the sun are in view.
-  The pond is the part of the water near the camera, and the water goes on to the horizon.
+  All the water on the screen, from the horizon down, answers a touch. The boats and lilies stay in the near part.
+  Reeds, lily pads and buds stand all over the water, and the far ones are a little larger to stay in view.
 - A touch on the sky makes no ripple. A touch on the water makes a ripple at that point.
 - The flat view looks straight down at the whole screen. It has the same sky colors for the water.
 
@@ -72,7 +73,8 @@ The pond slowly plays a tune that the user shapes with ripples.
 
 ## Limits
 - At most 24 ripples at one time. The oldest fades first.
-- The height grid is 128 by 128 on a phone and 256 by 256 on a desktop.
+- The height grid lies on the screen: 72 columns on a phone and 128 on a desktop, with 1.5 rows for each column.
+  In the 3D view, each row has its own wave speed and drop size, so ripples are flat and slow far away.
 - The page lowers the pixel ratio when the frame time is high.
 
 ## Tests

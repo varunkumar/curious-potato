@@ -20,17 +20,19 @@ const LONGEST = 1 / 20; // the longest step in seconds
 const BOAT_SPOTS = [[0.3, 0.35], [0.65, 0.6], [0.4, 0.78]];
 const LILY_SPOTS = [[0.2, 0.2], [0.8, 0.2], [0.86, 0.72], [0.14, 0.62], [0.52, 0.47]];
 const SPUD_BOAT = 1;
+export const NEAR_ZONE = 0.4; // the far 40% of the deep water is empty: boats and lilies stay in the near part
+const zone = (sy) => NEAR_ZONE + sy * (1 - NEAR_ZONE);
 
 export function createBoats({ width, height, ripples, calm = false, random = Math.random }) {
   let w = width;
   let h = height;
   const unit = () => Math.min(w, h);
   const boats = BOAT_SPOTS.map(([sx, sy], i) => ({
-    x: sx * w, y: sy * h, angle: (random() - 0.5) * 0.6, vx: 0, vy: 0, r: unit() * 0.07,
+    x: sx * w, y: zone(sy) * h, angle: (random() - 0.5) * 0.6, vx: 0, vy: 0, r: unit() * 0.07,
     spud: i === SPUD_BOAT, heading: random() * Math.PI * 2,
   }));
   const lilies = LILY_SPOTS.map(([sx, sy], i) => ({
-    x: sx * w, y: sy * h, r: unit() * 0.05, open: 0, note: LILY_NOTES[i], wait: 0, hold: 0,
+    x: sx * w, y: zone(sy) * h, r: unit() * 0.05, open: 0, note: LILY_NOTES[i], wait: 0, hold: 0,
   }));
 
   function resize(width2, height2) {
@@ -61,7 +63,7 @@ export function createBoats({ width, height, ripples, calm = false, random = Mat
     boat.y += boat.vy * dt;
     if (boat.x < boat.r) { boat.x = boat.r; boat.vx = Math.abs(boat.vx) * BOUNCE; }
     if (boat.x > w - boat.r) { boat.x = w - boat.r; boat.vx = -Math.abs(boat.vx) * BOUNCE; }
-    if (boat.y < boat.r) { boat.y = boat.r; boat.vy = Math.abs(boat.vy) * BOUNCE; }
+    if (boat.y < h * NEAR_ZONE + boat.r) { boat.y = h * NEAR_ZONE + boat.r; boat.vy = Math.abs(boat.vy) * BOUNCE; }
     if (boat.y > h - boat.r) { boat.y = h - boat.r; boat.vy = -Math.abs(boat.vy) * BOUNCE; }
     if (Math.hypot(boat.vx, boat.vy) > 3) {
       const turn = Math.atan2(boat.vy, boat.vx) - boat.angle;

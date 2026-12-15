@@ -1,10 +1,11 @@
 // The 3D pond. This is the only file that imports Three.js.
 import {
-  AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, Color, DataTexture, DirectionalLight, DoubleSide, FloatType,
+  AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, ConeGeometry, CylinderGeometry, Color, DataTexture, DirectionalLight, DoubleSide, FloatType,
   Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PerspectiveCamera,
   PlaneGeometry, RedFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { PALETTES } from './palette.js';
+import { NEAR_ZONE } from './boats.js';
 
 const TAU = Math.PI * 2;
 const RINGS = [ // petals of a flower: count, length, width, open tilt, closed tilt (radians above flat), pink at the tip
@@ -13,12 +14,15 @@ const RINGS = [ // petals of a flower: count, length, width, open tilt, closed t
   { count: 6, length: 0.44, width: 0.22, open: 0.85, closed: 1.35, pink: 0.18 },
 ];
 const PAPER = [0xe2674f, 0xf0d58a, 0x5f9fc2]; // coral, butter and sky blue paper
-const DECOR = [[0.07, 0.1, 0.7], [0.36, 0.1, 0.55], [0.95, 0.46, 0.8], [0.62, 0.92, 0.7], [0.08, 0.9, 0.6], [0.93, 0.94, 0.55], [0.03, 0.42, 0.5]]; // still pads: x, y, size
+const DECOR = [[0.1, 0.93, 0.7], [0.4, 0.66, 0.55], [0.9, 0.8, 0.8], [0.66, 0.9, 0.7], [0.2, 0.74, 0.6], [0.82, 0.58, 0.55], [0.05, 0.52, 0.5], [0.58, 0.45, 0.6], [0.3, 0.38, 0.5], [0.78, 0.33, 0.55], [0.5, 0.25, 0.5], [0.13, 0.27, 0.45]]; // still pads: share of the screen width, share of the water on the screen (0 is the horizon), size
+
+const REEDS = [[0.03, 0.95, 1.7], [0.97, 0.9, 1.8], [0.02, 0.72, 1.2], [0.98, 0.66, 1.3], [0.04, 0.5, 1], [0.95, 0.46, 1], [0.03, 0.33, 0.9], [0.97, 0.3, 0.9], [0.16, 0.2, 0.8], [0.86, 0.18, 0.8], [0.5, 0.14, 0.8], [0.32, 0.11, 0.7], [0.7, 0.1, 0.7]]; // x, y (as for the pads), size
+const BUDS = [0, 2, 3, 5, 7, 9]; // the still pads that carry a closed bud
 
 const PITCH = (22 * Math.PI) / 180; // the camera looks down at this angle, so the far water meets the sky
 const FOV = 55;
 const NEAR_NDC = -0.94; // where the near edge of the pond is on the screen (-1 is the bottom)
-const FAR_NDC = 0.2; // where the far edge of the pond is on the screen
+const FAR_NDC = 0.3; // where the far edge of the pond is on the screen
 const SUN_HEIGHT = 0.07; // how high the sun is above the horizon
 
 // The sky, as a function of the direction of a ray. The sun is a small disc with a glow.
@@ -45,7 +49,15 @@ const BACKDROP = {
     ${SKY}
     in vec3 vDir;
     out vec4 color;
-    void main() { color = vec4(skyColor(normalize(vDir)), 1.0); }`,
+    // A far shore of trees as a dark, hazy band on the horizon.
+    void main() {
+      vec3 d = normalize(vDir);
+      float a = atan(d.x, d.y);
+      float shore = 0.02 + 0.016 * sin(a * 5.0 + 1.3) + 0.01 * sin(a * 13.0 + 0.4) + 0.006 * sin(a * 37.0) + 0.004 * sin(a * 91.0 + 2.0);
+      float mask = (1.0 - smoothstep(shore - 0.0015, shore, d.z)) * step(-0.05, d.z);
+      vec3 trees = mix(horizon, vec3(0.04, 0.05, 0.09), 0.82);
+      color = vec4(mix(skyColor(d), trees, mask), 1.0);
+    }`,
 };
 
 // The water. It reflects the sky, and the grid of heights bends the reflection.
@@ -53,20 +65,25 @@ const BACKDROP = {
 const WATER = {
   glslVersion: '300 es',
   vertexShader: `out vec3 vWorld;
+    out vec4 vClip;
     void main() {
       vec4 w = modelMatrix * vec4(position, 1.0);
       vWorld = w.xyz;
       gl_Position = projectionMatrix * viewMatrix * w;
+      vClip = gl_Position;
     }`,
   fragmentShader: `precision highp float;
     uniform highp sampler2D tHeight;
-    uniform float cells, time;
+    uniform vec2 cells;
+    uniform float time;
     uniform vec2 pond;
+    uniform float horizonRow;
     uniform vec3 deep, shallow, eye;
     ${SKY}
     in vec3 vWorld;
+    in vec4 vClip;
     out vec4 color;
-    float cell(vec2 i) { return texelFetch(tHeight, ivec2(clamp(i, vec2(0.0), vec2(cells - 1.0))), 0).r; }
+    float cell(vec2 i) { return texelFetch(tHeight, ivec2(clamp(i, vec2(0.0), cells - 1.0)), 0).r; }
     float height(vec2 uv) {
       vec2 p = uv * (cells - 1.0);
       vec2 i = floor(p);
@@ -80,11 +97,13 @@ const WATER = {
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
     }
     void main() {
-      vec2 uv = vec2(vWorld.x / pond.x, 1.0 - vWorld.y / pond.y);
-      float inside = smoothstep(0.0, 0.05, uv.x) * smoothstep(1.0, 0.95, uv.x) * smoothstep(0.0, 0.05, uv.y) * smoothstep(1.0, 0.95, uv.y);
-      float e = 1.0 / (cells - 1.0);
+      // The grid of heights covers the whole water on the screen, from the horizon down.
+      vec2 ndc = vClip.xy / vClip.w;
+      vec2 uv = vec2(ndc.x * 0.5 + 0.5, clamp((horizonRow - ndc.y) / (horizonRow + 1.0), 0.0, 1.0));
+      float inside = smoothstep(0.0, 0.02, uv.y);
+      vec2 e = 1.0 / (cells - 1.0);
       float h = height(uv) * inside;
-      vec2 grad = vec2(height(uv + vec2(e, 0)) - height(uv - vec2(e, 0)), height(uv + vec2(0, e)) - height(uv - vec2(0, e))) * inside;
+      vec2 grad = vec2(height(uv + vec2(e.x, 0)) - height(uv - vec2(e.x, 0)), height(uv + vec2(0, e.y)) - height(uv - vec2(0, e.y))) * inside;
       vec3 V = normalize(eye - vWorld);
       // Small waves that never stop, unless time stands still (reduced motion).
       vec2 q = vWorld.xy / pond.x * 26.0;
@@ -224,6 +243,51 @@ function paperTexture() {
   });
 }
 
+// A clump of reeds of unit height: bent blades, and a few tall stems for the brown cattail heads.
+function reedGeometry(seed) {
+  let state = seed * 9301 + 49297;
+  const random = () => { state = (state * 9301 + 49297) % 233280; return state / 233280; };
+  const positions = [];
+  const colors = [];
+  const indices = [];
+  const blades = 11;
+  for (let b = 0; b < blades; b++) {
+    const angle = random() * Math.PI * 2;
+    const reach = random() * 0.09;
+    const bx = Math.cos(angle) * reach;
+    const by = Math.sin(angle) * reach;
+    const tall = b < 3;
+    const top = tall ? 1.15 + random() * 0.25 : 0.55 + random() * 0.5;
+    const lean = random() * Math.PI * 2;
+    const bend = (tall ? 0.08 : 0.16) + random() * 0.14;
+    const width = tall ? 0.012 : 0.03 + random() * 0.015;
+    const side = [Math.cos(lean + Math.PI / 2), Math.sin(lean + Math.PI / 2)];
+    const straw = random() < 0.2;
+    const first = positions.length / 3;
+    for (let k = 0; k <= 4; k++) {
+      const t = k / 4;
+      const cx = bx + Math.cos(lean) * bend * t * t;
+      const cy = by + Math.sin(lean) * bend * t * t;
+      const w = width * (1 - t * 0.85);
+      for (const sign of [-1, 1]) {
+        positions.push(cx + side[0] * w * sign, cy + side[1] * w * sign, top * t);
+        const shade = 0.55 + t * 0.45;
+        colors.push(...(straw ? [0.5 * shade, 0.45 * shade, 0.18 * shade] : [0.14 * shade, 0.26 * shade, 0.09 * shade]));
+      }
+      if (k > 0) {
+        const i = first + k * 2;
+        indices.push(i - 2, i - 1, i, i - 1, i + 1, i);
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 // A paper boat of unit size. It points along +x. A hull with a flat floor and two raised ends, and a folded sail on the middle line.
 function boatGeometry() {
   const rim = 0.4;
@@ -288,7 +352,7 @@ function petalGeometry({ length, width, pink }) {
   return geometry;
 }
 
-export function createScene(canvas, { size, mood = 'set' }) {
+export function createScene(canvas, { cols, rows, mood = 'set' }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 1, 1000);
@@ -297,7 +361,7 @@ export function createScene(canvas, { size, mood = 'set' }) {
   const hemisphere = new HemisphereLight(0xffffff, 0x1c3550, 1.7);
   scene.add(sun, sun.target, hemisphere, new AmbientLight(0xffffff, 0.75));
 
-  const heights = new DataTexture(new Float32Array(size * size), size, size, RedFormat, FloatType);
+  const heights = new DataTexture(new Float32Array(cols * rows), cols, rows, RedFormat, FloatType);
   heights.minFilter = NearestFilter;
   heights.magFilter = NearestFilter;
   heights.needsUpdate = true;
@@ -308,7 +372,7 @@ export function createScene(canvas, { size, mood = 'set' }) {
   const water = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
     ...WATER,
     uniforms: {
-      ...sky, tHeight: { value: heights }, cells: { value: size }, time: { value: 0 }, pond: { value: [1, 1] },
+      ...sky, tHeight: { value: heights }, cells: { value: [cols, rows] }, time: { value: 0 }, pond: { value: [1, 1] }, horizonRow: { value: 0.8 },
       deep: { value: new Color() }, shallow: { value: new Color() }, eye: { value: new Vector3() },
     },
   }));
@@ -341,16 +405,18 @@ export function createScene(canvas, { size, mood = 'set' }) {
   const petalMaterial = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.5 });
   const geometries = {
     disc: new CircleGeometry(1, 48), pads: [1, 2.7, 4.4].map(padGeometry), blob: new PlaneGeometry(1, 1), hull: boatGeometry(), dot: new SphereGeometry(1, 8, 6),
-    petals: RINGS.map(petalGeometry),
+    petals: RINGS.map(petalGeometry), head: new CylinderGeometry(0.035, 0.035, 0.24, 8), bud: new ConeGeometry(0.11, 0.3, 10),
   };
 
   let boats = [];
   let lilies = [];
   let decor = [];
+  let reeds = [];
+  let buds = [];
   const dispose = [];
 
   function clear() {
-    for (const item of [...boats, ...lilies, ...decor]) scene.remove(item.node, item.blob);
+    for (const item of [...boats, ...lilies, ...decor, ...reeds, ...buds]) scene.remove(item.node, item.blob);
     for (const item of dispose.splice(0)) item.dispose();
   }
 
@@ -418,8 +484,40 @@ export function createScene(canvas, { size, mood = 'set' }) {
       scene.add(node);
       return { node };
     });
+    const reedMaterial = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.9 });
+    const headMaterial = new MeshStandardMaterial({ color: 0x5a3320, roughness: 0.85 });
+    dispose.push(reedMaterial, headMaterial);
+    reeds = REEDS.map(([, , scale], i) => {
+      const geometry = reedGeometry(i + 3);
+      dispose.push(geometry);
+      const node = new Group();
+      node.add(new Mesh(geometry, reedMaterial));
+      for (let h = 0; h < 2; h++) {
+        const head = new Mesh(geometries.head, headMaterial);
+        head.rotation.x = Math.PI / 2;
+        head.position.set((h ? 0.05 : -0.04) + i * 0.002, h ? 0.03 : -0.02, 1.02 + h * 0.18);
+        node.add(head);
+      }
+      node.userData.scale = scale;
+      scene.add(node);
+      return { node };
+    });
+    const budMaterial = new MeshStandardMaterial({ color: 0xf0a6bd, emissive: 0x7a2040, emissiveIntensity: 0.25, roughness: 0.55 });
+    dispose.push(budMaterial);
+    buds = BUDS.map((index) => {
+      const node = new Group();
+      const bud = new Mesh(geometries.bud, budMaterial);
+      bud.rotation.x = Math.PI / 2;
+      bud.position.set(0.15, 0.1, 0.3);
+      node.add(bud);
+      node.userData.pad = index;
+      scene.add(node);
+      return { node };
+    });
   }
 
+  let horizon = 0.8;
+  let dNear = 1;
   let width = 1;
   let height = 1;
   let screen = { w: 1, h: 1 };
@@ -455,19 +553,71 @@ export function createScene(canvas, { size, mood = 'set' }) {
     const light = sky.sunDir.value;
     sun.position.set(pw / 2 + light.x * pw * 3, ph / 2 + light.y * pw * 3, light.z * pw * 3 + pw * 0.2);
     sun.target.position.set(pw / 2, ph / 2, 0);
-    DECOR.forEach(([sx, sy], i) => decor[i]?.node.position.set(sx * pw, ph - sy * ph, 1));
+    horizon = Math.tan(PITCH) / half;
+    water.material.uniforms.horizonRow.value = horizon;
+    dNear = near * Math.cos(PITCH) + z * Math.sin(PITCH);
     const unit = Math.min(pw, ph);
-    decor.forEach(({ node }) => node.scale.setScalar(unit * 0.05 * node.userData.scale));
+    // Plants stand on the water that shows on the screen. The far ones are drawn a little larger, to keep them in view.
+    const stand = (node, [su, sv, size], lift, scale) => {
+      const spot = screenToWorld(su * w, gridTop() + sv * (h - gridTop()));
+      if (!spot) return;
+      node.position.set(spot.x, spot.y, lift);
+      node.scale.setScalar(unit * scale * size * Math.sqrt(spot.depth / dNear));
+    };
+    decor.forEach(({ node }, i) => stand(node, DECOR[i], 1, 0.05));
+    reeds.forEach(({ node }, i) => stand(node, REEDS[i], 0, 0.17));
+    buds.forEach(({ node }) => stand(node, DECOR[node.userData.pad], 1, 0.05));
     return { width: pw, height: ph };
   }
-  // A point of the screen, in pond coordinates. It is null above the horizon.
-  function toPond(px, py) {
+  // The screen row of the horizon. The grid of heights runs from there to the bottom of the screen.
+  const gridTop = () => ((1 - horizon) / 2) * screen.h;
+  // A point of the screen, as a share of the grid. A point in the sky gives the far row.
+  function toGrid(px, py) {
+    const top = gridTop();
+    return [Math.max(0, Math.min(1, px / screen.w)), Math.max(0, Math.min(1, (py - top) / (screen.h - top)))];
+  }
+  // A point of the pond, as a share of the grid.
+  function worldToGrid(x, y) {
+    const p = toScreen(x, y);
+    return toGrid(p.x, p.y);
+  }
+  // The water under a point of the screen, in world coordinates. It is null above the horizon.
+  function screenToWorld(px, py) {
     ndc.set((px / screen.w) * 2 - 1, 1 - (py / screen.h) * 2, 0.5).unproject(camera).sub(camera.position);
     if (ndc.z >= -1e-6) return null;
     const t = -camera.position.z / ndc.z;
-    const x = camera.position.x + ndc.x * t;
     const y = camera.position.y + ndc.y * t;
-    return { x: Math.max(0, Math.min(width, x)), y: Math.max(0, Math.min(height, height - y)) };
+    return { x: camera.position.x + ndc.x * t, y, depth: (y + camera.position.y * -1) * Math.cos(PITCH) + camera.position.z * Math.sin(PITCH) };
+  }
+  // How the waves run in each row of a grid of this size. Rows far away are flatter and slower, like water in perspective.
+  function rowProfile(cols, rows) {
+    const top = gridTop();
+    const cw = screen.w / cols;
+    const ch = (screen.h - top) / rows;
+    const at = (row, dx) => screenToWorld(screen.w / 2 + dx, top + (row + 0.5) * ch);
+    const kx = new Float32Array(rows), ky = new Float32Array(rows), rx = new Float32Array(rows), ry = new Float32Array(rows);
+    let nearDx = 0;
+    const rowsInfo = [];
+    for (let r = 0; r < rows; r++) {
+      const a = at(r, 0), b = at(r, cw), c = at(r - 0.5, 0), d = at(r + 0.5, 0);
+      if (!a || !b || !c || !d) { rowsInfo.push(null); continue; }
+      const dx = (b.x - a.x) / cw; // world distance of one pixel, across
+      const dy = Math.abs(c.y - d.y) / ch; // and along the water
+      rowsInfo.push([dx, dy]);
+      nearDx = dx; // the last row is the nearest
+    }
+    rowsInfo.forEach((info, r) => {
+      const [dx, dy] = info || rowsInfo.find(Boolean);
+      const slow = Math.min(1, nearDx / dx);
+      const flat = (dx * cw) / (dy * ch); // how much flatter than round a ripple looks here
+      kx[r] = 0.25 * slow;
+      ky[r] = kx[r] * Math.min(flat * flat, 1.6);
+      const sum = kx[r] + ky[r];
+      if (sum > 0.45) { kx[r] *= 0.45 / sum; ky[r] *= 0.45 / sum; }
+      rx[r] = Math.max(0.8, 2.5 * Math.pow(slow, 0.7));
+      ry[r] = Math.max(0.8, Math.min(14, rx[r] * flat));
+    });
+    return { kx, ky, rx, ry };
   }
   // A point of the pond, on the screen.
   function toScreen(x, y, z = 0) {
@@ -488,11 +638,10 @@ export function createScene(canvas, { size, mood = 'set' }) {
     water.material.uniforms.eye.value.copy(camera.position);
     boatList.forEach((b, i) => {
       const { node, turn, blob } = boats[i];
-      const u = b.x / width;
-      const v = b.y / height;
+      const [u, v] = worldToGrid(b.x, b.y);
       const slope = ripples.slope(u, v);
       node.position.set(b.x, height - b.y, 2 + ripples.at(u, v) * b.r * 0.5);
-      node.rotation.set(Math.max(-0.4, Math.min(0.4, slope.y * 7)), Math.max(-0.4, Math.min(0.4, slope.x * 7)), 0);
+      node.rotation.set(Math.max(-0.4, Math.min(0.4, slope.y * 2.5)), Math.max(-0.4, Math.min(0.4, slope.x * 2.5)), 0);
       node.scale.setScalar(b.r * 1.25);
       turn.rotation.z = -b.angle;
       blob.position.set(b.x + b.r * 0.15, height - b.y - b.r * 0.6, 1.2);
@@ -508,6 +657,10 @@ export function createScene(canvas, { size, mood = 'set' }) {
         for (const pivot of pivots) pivot.rotation.y = -tilt;
       });
     });
+    reeds.forEach(({ node }, i) => {
+      node.rotation.x = Math.sin(time * 0.7 + i * 1.7) * 0.025;
+      node.rotation.y = Math.sin(time * 0.5 + i * 2.3) * 0.025;
+    });
     renderer.render(scene, camera);
   }
 
@@ -515,14 +668,16 @@ export function createScene(canvas, { size, mood = 'set' }) {
     resize,
     render,
     setMood,
-    toPond,
+    toGrid,
+    worldToGrid,
+    rowProfile,
     toScreen,
     setPixelRatio: (ratio) => renderer.setPixelRatio(ratio),
     dispose() {
       clear();
       for (const t of textures) t.dispose();
       for (const m of padMaterials) m.dispose();
-      for (const g of [backdrop.geometry, water.geometry, geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.pads, ...geometries.petals]) g.dispose();
+      for (const g of [backdrop.geometry, water.geometry, geometries.disc, geometries.blob, geometries.hull, geometries.dot, geometries.head, geometries.bud, ...geometries.pads, ...geometries.petals]) g.dispose();
       renderer.dispose();
       heights.dispose();
     },

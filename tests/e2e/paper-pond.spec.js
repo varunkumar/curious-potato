@@ -108,10 +108,44 @@ test('the sun button switches between sunset and sunrise, in 3D and flat', async
   }
 });
 
-test('a tap on the sky makes no ripple and no error', async ({ page }) => {
-  const errors = await open(page);
-  await page.waitForTimeout(500);
-  await page.mouse.click(page.viewportSize().width / 2, 20);
-  await page.waitForTimeout(300);
-  expect(errors).toEqual([]);
+// With reduced motion the pond is still. A ripple then changes the picture of the water.
+// Each clip is far from Spud, who turns round on a touch. A tap on the sky or the far water ripples the far edge of the pond.
+const TOUCHES = [
+  ['the sky', 0.03, { y: 0.1, h: 0.25 }],
+  ['the far water', 0.3, { y: 0.3, h: 0.2 }],
+  ['the near water', 0.95, { y: 0.8, h: 0.2 }],
+];
+for (const [name, y, area] of TOUCHES) {
+  test(`a tap on ${name} makes a ripple that shows`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await open(page);
+    await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+    const { width, height } = page.viewportSize();
+    const clip = { x: 0, y: height * area.y, width, height: height * area.h };
+    let last = await page.screenshot({ clip });
+    let same = 0;
+    await expect.poll(async () => {
+      await page.waitForTimeout(500);
+      const next = await page.screenshot({ clip });
+      same = next.equals(last) ? same + 1 : 0;
+      last = next;
+      return same >= 3;
+    }, { timeout: 30000 }).toBe(true);
+    await page.mouse.click(width * 0.5, height * y);
+    await expect.poll(async () => !(await page.screenshot({ clip })).equals(last), { timeout: 5000 }).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Spud shows his back, and turns round when the pond is touched', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  const { width, height } = page.viewportSize();
+  await page.waitForTimeout(800);
+  await page.mouse.click(width * 0.5, height * 0.9);
+  await page.waitForTimeout(600);
+  const front = await page.screenshot();
+  await page.waitForTimeout(4500);
+  const back = await page.screenshot();
+  expect(back.equals(front)).toBe(false);
 });

@@ -85,3 +85,35 @@ test('a quiet pond is exactly still', () => {
   run(r, 30);
   expect(r.energy()).toBe(0);
 });
+
+test('a grid that is taller than wide spreads a drop the same way in both directions', () => {
+  const tall = createRipples({ cols: 32, rows: 96 });
+  expect([tall.cols, tall.rows]).toEqual([32, 96]);
+  tall.drop(0.5, 0.5, 1);
+  for (let i = 0; i < 20; i++) tall.step(1 / 60);
+  for (const cells of [3, 6, 9]) {
+    const across = tall.at(0.5 + cells / 31, 0.5);
+    const along = tall.at(0.5, 0.5 + cells / 95);
+    expect(along).toBeCloseTo(across, 5);
+  }
+});
+
+test('a square grid still comes from size', () => {
+  const square = createRipples({ size: 40 });
+  expect([square.cols, square.rows]).toEqual([40, 40]);
+});
+
+test('a row profile makes a ripple flatter in one direction, and smaller where the radius is small', () => {
+  const rows = 64;
+  const flat = createRipples({ cols: 64, rows });
+  flat.setProfile({ kx: new Float32Array(rows).fill(0.25), ky: new Float32Array(rows).fill(0.04), rx: new Float32Array(rows).fill(3), ry: new Float32Array(rows).fill(1.5) });
+  flat.drop(0.5, 0.5, 1);
+  for (let i = 0; i < 25; i++) flat.step(1 / 60);
+  const across = Math.abs(flat.at(0.5 + 10 / 63, 0.5));
+  const along = Math.abs(flat.at(0.5, 0.5 + 10 / 63));
+  expect(across).toBeGreaterThan(along * 3);
+  const small = createRipples({ cols: 64, rows });
+  small.setProfile({ kx: new Float32Array(rows).fill(0.25), ky: new Float32Array(rows).fill(0.25), rx: new Float32Array(rows).fill(1), ry: new Float32Array(rows).fill(1) });
+  small.drop(0.5, 0.5, 1);
+  expect(Math.abs(small.at(0.5 + 4 / 63, 0.5))).toBeLessThan(0.02);
+});

@@ -5,8 +5,12 @@ const TAU = Math.PI * 2;
 const BLINK = 0.16;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function createSpud({ random = Math.random, calm = false, body = createBody() } = {}) {
-  const state = { eyeX: 0, eyeY: 0, blink: 0, bounce: 0 };
+const TURNED = 2.5; // seconds that a Spud who faces away looks round after a touch
+
+// With away: true, Spud shows his back. He turns round for a touch, then turns back.
+export function createSpud({ random = Math.random, calm = false, body = createBody(), away = false } = {}) {
+  const state = { eyeX: 0, eyeY: 0, blink: 0, bounce: 0, away: away ? 1 : 0 };
+  let turned = 0;
   let target = null;
   let time = 0;
   let nextBlink = 2 + random() * 3;
@@ -18,12 +22,15 @@ export function createSpud({ random = Math.random, calm = false, body = createBo
   function react(strength = 1) {
     power = clamp(strength, 0, 1);
     since = 0;
+    turned = TURNED;
     state.bounce = power;
   }
 
   function update(dt) {
     time += dt;
     since += dt;
+    turned = Math.max(0, turned - dt);
+    if (away) state.away += ((turned > 0 ? 0 : 1) - state.away) * Math.min(1, dt * 6);
     state.bounce = power * Math.cos(since * 13) * Math.exp(-3.5 * since);
 
     const t = time - nextBlink;
@@ -67,7 +74,7 @@ function drawFlat(ctx, r, state) {
   drawArms(ctx, r, state.bounce);
   drawBody(ctx, r);
   drawLeaf(ctx, r, state.bounce);
-  drawFace(ctx, r, state);
+  if (state.away < 0.5) drawFace(ctx, r, state);
 }
 
 function ellipse(ctx, x, y, rx, ry, color, angle = 0) {

@@ -23,8 +23,10 @@ const glCanvas = document.querySelector('canvas[data-layer="gl"]');
 const ctx = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = createSound();
-const spud = createSpud({ calm });
-const ripples = createRipples({ size: matchMedia('(pointer: coarse)').matches ? 128 : 256 });
+const spud = createSpud({ calm, away: true });
+// The grid of heights lies on the screen, from the horizon down. The 3D view bends the waves to fit the perspective.
+const GRID_COLS = matchMedia('(pointer: coarse)').matches ? 72 : 128;
+const ripples = createRipples({ cols: GRID_COLS, rows: Math.round(GRID_COLS * 1.5) });
 let size = { width: 0, height: 0 };
 let pondSize = size; // the pond is the whole screen when flat, and the water of the 3D view when 3D
 let pond;
@@ -43,9 +45,10 @@ async function startScene() {
   if (typeof WebGL2RenderingContext === 'undefined') return;
   try {
     const { createScene } = await import('./scene.js');
-    scene = createScene(glCanvas, { size: ripples.size, mood });
+    scene = createScene(glCanvas, { cols: ripples.cols, rows: ripples.rows, mood });
     scene.setPixelRatio(ratio);
     pondSize = scene.resize(size.width, size.height);
+    ripples.setProfile(scene.rowProfile(ripples.cols, ripples.rows));
     pond.resize(pondSize.width, pondSize.height);
     showView('gl');
   } catch {
@@ -62,11 +65,22 @@ glCanvas.addEventListener('webglcontextlost', (event) => {
 });
 glCanvas.addEventListener('webglcontextrestored', startScene);
 
+// A point of the screen, as a share of the grid. All the water on the screen answers a touch.
+const share = (p) => (scene ? scene.toGrid(p.x, p.y) : [p.x / size.width, p.y / size.height]);
+// A point of the pond (x and y as shares of the pond), as a share of the grid.
+const gridOf = (x, y) => (scene ? scene.worldToGrid(x * pondSize.width, y * pondSize.height) : [x, y]);
+// The boats and lilies read the waves with shares of the pond.
+const water = {
+  at: (x, y) => ripples.at(...gridOf(x, y)),
+  slope: (x, y) => ripples.slope(...gridOf(x, y)),
+};
+
 fitCanvas(canvas, (width, height) => {
   size = { width, height };
   pondSize = scene ? scene.resize(width, height) : size;
+  if (scene) ripples.setProfile(scene.rowProfile(ripples.cols, ripples.rows));
   if (pond) pond.resize(pondSize.width, pondSize.height);
-  else pond = createBoats({ ...pondSize, ripples, calm });
+  else pond = createBoats({ ...pondSize, ripples: water, calm });
 });
 
 mountButtons(sound);
@@ -87,16 +101,9 @@ showMood();
 document.body.append(sunButton);
 const help = mountHelp({ ...HELP });
 
-// A point of the screen, as a share of the pond. It is null when the point is in the sky.
-const share = (p) => {
-  const q = scene ? scene.toPond(p.x, p.y) : p;
-  return q && [q.x / pondSize.width, q.y / pondSize.height];
-};
-
 attachPointers(canvas, {
   down(p) {
-    const at = share(p);
-    if (at) ripples.drop(...at, TAP);
+    ripples.drop(...share(p), TAP);
     sound.playNote(SCALE[0] / 2, { instrument: 'bansuri' });
     spud.lookAt(p.x, p.y);
     spud.react();
@@ -105,7 +112,7 @@ attachPointers(canvas, {
     const length = Math.hypot(p.x - p.prevX, p.y - p.prevY);
     const from = share({ x: p.prevX, y: p.prevY });
     const to = share(p);
-    if (from && to) ripples.wake(...from, ...to, Math.min(WAKE, length / 60 * (scene ? 0.5 : 1)));
+    ripples.wake(...from, ...to, Math.min(WAKE, length / 60 * (scene ? 0.5 : 1)));
     spud.lookAt(p.x, p.y);
   },
 });
@@ -121,7 +128,7 @@ startLoop((dt) => {
     ripples.step(calm ? dt * FAST : dt);
     for (const { lily } of pond.step(dt)) {
       sound.playNote(lily.note, { instrument: 'bell' });
-      ripples.drop(lily.x / pondSize.width, lily.y / pondSize.height, RING);
+      ripples.drop(...gridOf(lily.x / pondSize.width, lily.y / pondSize.height), RING);
     }
     spud.update(dt);
     if (!calm) time += dt;
