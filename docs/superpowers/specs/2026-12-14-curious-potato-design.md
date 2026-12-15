@@ -52,7 +52,7 @@ It blinks, looks at the pointer and reacts to the user.
 | Lantern Breath | Hold, then release | Lantern fills, glows and floats at a calm breathing pace | Holds the string | Canvas 2D |
 | Gear Garden | Drag gears onto pegs | Connected gears turn, flowers bloom, soft clicks | Turns the first crank | Canvas 2D |
 | Stride Trail | Add steps | A path grows trees and landmarks | Walks the path | Separate design |
-| Keyboard (working name) | Play a full-feature keyboard | To design | To design | 3D |
+| [Key Garden](2026-12-15-key-garden-design.md) | Play 61 keys | Record a loop | Spud moves with the notes | 3D |
 | Song Split (working name) | Give it a song | The notes of the song, split out | To design | To design |
 
 ## Order
