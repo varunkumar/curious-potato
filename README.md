@@ -11,7 +11,7 @@ Toys:
 - **Marble Rain** (`/marble-rain/`): draw lines. Spud drops marbles from a cloud, and they ring the lines.
   A long line has a low note. Drag the cloud to aim. Tap a line to remove it.
 
-The design is in `docs/superpowers/specs/`.
+The designs are in `docs/superpowers/specs/`. Rules for agents are in `AGENTS.md`.
 
 ## Scripts
 
@@ -26,6 +26,15 @@ Install with `npm install`. Use Node 24.
 
 Before the first browser test, run `npx playwright install chromium webkit`.
 
+## Graphify
+
+Graphify makes a knowledge graph of the code, for agents and people.
+
+1. Install it with `uv tool install graphifyy` or `pipx install graphifyy`.
+2. Run `graphify update .` to make the graph in `graphify-out/`.
+3. Run `graphify hook install` to make the graph again after each commit and checkout.
+4. Run `graphify query "<question>"` to ask about the code.
+
 ## Add a toy
 
 1. Make a folder with the name of the toy. Add `index.html` and `main.js`.
@@ -38,6 +47,7 @@ Put code that two or more toys use in `shared/`.
 ## Deploy
 
 The site is a Cloudflare Worker with static assets. The settings are in `wrangler.jsonc`.
+A push to `main` deploys the site with Cloudflare Workers Builds. For a manual deploy:
 
 1. Run `npx wrangler login` one time.
 2. Run `npm run build`.

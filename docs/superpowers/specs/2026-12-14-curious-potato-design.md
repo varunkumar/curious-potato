@@ -46,7 +46,7 @@ It blinks, looks at the pointer and reacts to the user.
 | Toy | User action | Result | Spud | Draws with |
 |---|---|---|---|---|
 | Jelly Choir | Poke or drag 7 jelly blobs | Blobs wobble, open their mouths and each sings one note | Conducts, bounces to the notes | Canvas 2D |
-| Marble Rain | Draw lines | Marbles fall, roll on the lines, ring on each hit | Drops marbles from a cloud | Canvas 2D |
+| Marble Rain | Draw lines | Marbles fall, roll on the lines, ring on each hit | Drops marbles from a cloud | Canvas 2D and WebGL2 |
 | Paper Pond | Tap or swipe water | Ripples push paper boats, lilies open | Rides in a boat | Three.js (WebGL) |
 | Yarn Planet | Swipe to spin a ball | Colored thread wraps and makes patterns | Is the ball under the yarn | Three.js (WebGL) |
 | Lantern Breath | Hold, then release | Lantern fills, glows and floats at a calm breathing pace | Holds the string | Canvas 2D |
