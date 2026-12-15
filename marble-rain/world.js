@@ -3,7 +3,7 @@
 export const MAX_MARBLES = 24;
 export const MAX_LINES = 40;
 export const MARBLE_LIFE = 20; // seconds
-export const HALF = 4; // half of the width of a line
+export const HALF = 5.5; // half of the width of a line
 
 const GRAVITY = 900;
 const MAX_SPEED = 1400;

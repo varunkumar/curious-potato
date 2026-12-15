@@ -20,7 +20,10 @@ Draw a line. Marbles fall on it, roll and ring.
 - A tap on an empty place drops a marble there.
 - A line has a colour and a note from its length. A long line has a low note.
 - A marble rings a line when it hits it. A marble that rolls does not ring.
-- A hit line shakes.
+- A hit line shakes and shines.
+- A marble looks like a glass ball. A ribbon inside turns as it rolls.
+- A line looks like a glossy candy stick with a soft shadow.
+- WebGL2 draws the marbles and lines, on a canvas under the toy. Without WebGL2 they are flat.
 - Two lines are on the screen at the start, so that the toy moves and rings with no action.
 - The clear button removes all lines and marbles.
 - Limits: 24 marbles and 40 lines. The oldest goes first. A marble goes after 20 s.

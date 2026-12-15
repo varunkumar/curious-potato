@@ -34,7 +34,7 @@ export function drawMarble(ctx, { x, y, r, color, age }) {
   ctx.globalAlpha = Math.min(1, age * 8);
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, TAU);
-  ctx.fillStyle = colors.blobs[color];
+  ctx.fillStyle = color;
   ctx.fill();
   ctx.rotate(x / r);
   ctx.beginPath();

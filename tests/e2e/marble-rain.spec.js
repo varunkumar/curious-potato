@@ -14,19 +14,11 @@ async function open(page) {
 }
 const starts = (page) => page.evaluate(() => window.__starts);
 
-// Pixels with the colour of a marble or a line, in the part below the cloud.
-const painted = (page) => page.evaluate((blobs) => {
-  const canvas = document.querySelector('canvas');
-  const top = Math.round(canvas.height * 0.3);
-  const { data } = canvas.getContext('2d').getImageData(0, top, canvas.width, canvas.height - top);
-  let count = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] > 250 && blobs.some(([r, g, b]) =>
-      Math.abs(data[i] - r) < 3 && Math.abs(data[i + 1] - g) < 3 && Math.abs(data[i + 2] - b) < 3)) count++;
-  }
-  return count;
-}, ['ff5d73', 'ffa02e', 'ffe14d', '72e65a', '3fe8d2', '74c4ff', 'dc9cff']
-  .map((hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))));
+// A picture of a small place on the left, away from the rain of the cloud.
+const spot = (page) => {
+  const { width, height } = page.viewportSize();
+  return page.screenshot({ clip: { x: width * 0.15, y: height * 0.8 - 12, width: 24, height: 24 } });
+};
 
 // Draw with the pointer events that the toy listens to. They work for mouse and touch.
 async function draw(page, from, to) {
@@ -54,11 +46,11 @@ test('a drag draws a line, and clear removes all lines', async ({ page }) => {
   const { width, height } = page.viewportSize();
   const y = height * 0.8;
   await page.waitForTimeout(100);
-  const before = await painted(page);
+  const empty = await spot(page);
   await draw(page, { x: width * 0.1, y }, { x: width * 0.6, y });
-  await expect.poll(() => painted(page)).toBeGreaterThan(before + width);
+  await expect.poll(async () => (await spot(page)).equals(empty)).toBe(false);
   await page.getByRole('button', { name: 'Clear' }).click();
-  await expect.poll(() => painted(page)).toBeLessThan(width);
+  await expect.poll(async () => (await spot(page)).equals(empty)).toBe(true);
 });
 
 test('loads only its own code, and the home button goes back', async ({ page }) => {

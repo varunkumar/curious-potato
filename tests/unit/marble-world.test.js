@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { createWorld, MARBLE_LIFE, MAX_LINES, MAX_MARBLES } from '../../marble-rain/world.js';
+import { createWorld, HALF, MARBLE_LIFE, MAX_LINES, MAX_MARBLES } from '../../marble-rain/world.js';
 
 const world = (options) => createWorld({ width: 400, height: 800, ...options });
 const run = (w, seconds) => {
@@ -25,7 +25,7 @@ test('a marble rings a line, bounces, comes to rest and stops ringing', () => {
   const hits = run(w, 4);
   expect(hits[0].line).toBe(line);
   expect(hits.length).toBeGreaterThan(1);
-  expect(w.marbles[0].y).toBeCloseTo(500 - w.marbles[0].r - 4, 0);
+  expect(w.marbles[0].y).toBeCloseTo(500 - w.marbles[0].r - HALF, 0);
   expect(run(w, 2)).toEqual([]);
 });
 

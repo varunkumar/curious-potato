@@ -6,14 +6,17 @@ import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { createWorld } from './world.js';
 import { drawCloud, drawLine, drawMarble } from './draw.js';
+import { createLayer } from './gl.js';
 
 const RAIN = 1.1; // seconds between two drops
 const DRAG = 8; // pixels before a touch is a drag
 const SPACING = 12; // pixels between two points of a drawn line
+const PREVIEW = '#d9d3ea'; // a line that a finger still draws
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const layer = createLayer(canvas); // the 3D marbles and lines, where the device can draw them
 const sound = createSound();
 const spud = createSpud({ calm });
 const touches = new Map(); // each finger draws a line or holds the cloud
@@ -42,8 +45,12 @@ const fit = fitCanvas(canvas, (width, height) => {
   touches.clear();
   if (world) return world.resize(width, height);
   world = createWorld({ width, height });
-  starters(size);
 });
+// A slow page runs this code before the styles apply, and the canvas is still 300 by 150.
+addEventListener('load', () => {
+  fit();
+  starters(size);
+}, { once: true });
 
 function drop(x, y) {
   world.drop(x + (Math.random() - 0.5) * 6, y, (Math.random() - 0.5) * 30);
@@ -121,14 +128,22 @@ startLoop((dt) => {
   spud.update(dt);
 
   ctx.clearRect(0, 0, size.width, size.height);
-  for (const line of world.lines) {
-    const shake = calm ? 0 : Math.sin(time * 60) * line.ring * 2.5;
-    drawLine(ctx, line.points, colors.blobs[line.note], line.ring, shake);
-  }
+  const scene = {
+    lines: world.lines.map((line) => ({
+      points: line.points,
+      color: colors.blobs[line.note],
+      ring: line.ring,
+      shake: calm ? 0 : Math.sin(time * 60) * line.ring * 2.5,
+    })),
+    marbles: world.marbles.map((marble) => ({ ...marble, color: colors.blobs[marble.color] })),
+  };
   for (const { points } of touches.values()) {
-    if (points?.length > 1) drawLine(ctx, points, 'rgb(255 246 234 / 0.7)');
+    if (points?.length > 1) scene.lines.push({ points, color: PREVIEW });
   }
-  for (const marble of world.marbles) drawMarble(ctx, marble);
+  if (!layer?.draw(scene, size.width, size.height)) {
+    for (const { points, color, ring, shake } of scene.lines) drawLine(ctx, points, color, ring, shake);
+    for (const marble of scene.marbles) drawMarble(ctx, marble);
+  }
   const bob = calm ? 0 : Math.sin(time * 1.6) * 3;
   spud.draw(ctx, { x: cloud.x, y: cloud.y - cloud.r * 1.35 + bob, r: cloud.r });
   drawCloud(ctx, cloud.x, cloud.y + bob, cloud.r);
