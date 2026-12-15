@@ -52,12 +52,15 @@ It blinks, looks at the pointer and reacts to the user.
 | Lantern Breath | Hold, then release | Lantern fills, glows and floats at a calm breathing pace | Holds the string | Canvas 2D |
 | Gear Garden | Drag gears onto pegs | Connected gears turn, flowers bloom, soft clicks | Turns the first crank | Canvas 2D |
 | Stride Trail | Add steps | A path grows trees and landmarks | Walks the path | Separate design |
+| Keyboard (working name) | Play a full-feature keyboard | To design | To design | 3D |
+| Song Split (working name) | Give it a song | The notes of the song, split out | To design | To design |
 
 ## Order
 1. Base site, Spud and Jelly Choir.
 2. Marble Rain and Paper Pond.
 3. Yarn Planet, Lantern Breath and Gear Garden.
 4. Stride Trail, after its own design (source of step data is open).
+5. Keyboard and Song Split, each after its own design. Added 2026-12-15. Order open.
 
 The first plan covers step 1 only.
 
