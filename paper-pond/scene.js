@@ -12,7 +12,7 @@ const RINGS = [ // petals of a flower: count, length, width, open tilt, closed t
   { count: 7, length: 0.62, width: 0.27, open: 0.42, closed: 1.25, pink: 0.35 },
   { count: 6, length: 0.44, width: 0.22, open: 0.85, closed: 1.35, pink: 0.18 },
 ];
-const PAPER = [0xe9a89b, 0xf6ecd9, 0xa9c5d8]; // rose, cream, pale blue
+const PAPER = [0xe2674f, 0xf0d58a, 0x5f9fc2]; // coral, butter and sky blue paper
 const DECOR = [[0.07, 0.1, 0.7], [0.36, 0.1, 0.55], [0.95, 0.46, 0.8], [0.62, 0.92, 0.7], [0.08, 0.9, 0.6], [0.93, 0.94, 0.55], [0.03, 0.42, 0.5]]; // still pads: x, y, size
 
 // The water. It reflects a sky that is low and warm at the far side and higher and cooler near the viewer.
@@ -87,39 +87,88 @@ function canvasTexture(size, paint) {
   return texture;
 }
 
-// A pad: green with light at the center, dark at the rim, veins, and a notch that points along +x.
+// A pad: dark green, a lighter center, pale veins that fork, a reddish rim and a few spots. The slit points along +x.
 function padTexture() {
   return canvasTexture(256, (ctx, s) => {
     const c = s / 2;
-    const fill = ctx.createRadialGradient(c * 0.85, c, 0, c, c, c);
-    fill.addColorStop(0, '#9bd36e');
-    fill.addColorStop(0.6, '#5fae52');
-    fill.addColorStop(1, '#2f7d44');
+    const fill = ctx.createRadialGradient(c * 0.9, c, 0, c, c, c);
+    fill.addColorStop(0, '#7fae4e');
+    fill.addColorStop(0.55, '#4f8c3d');
+    fill.addColorStop(0.92, '#2f6a35');
+    fill.addColorStop(1, '#5a4a2c');
     ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.arc(c, c, c - 2, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = 'rgb(20 70 40 / 0.35)';
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < 22; i++) {
-      const a = 0.3 + (i / 22) * (TAU - 0.6);
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 260; i++) { // soft patches
+      const x = Math.random() * s;
+      const y = Math.random() * s;
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgb(190 220 120 / 0.07)' : 'rgb(10 50 30 / 0.09)';
+      ctx.beginPath();
+      ctx.arc(x, y, 3 + Math.random() * 12, 0, TAU);
+      ctx.fill();
+    }
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 18; i++) { // veins, each with a few forks
+      const a = 0.25 + (i / 18) * (TAU - 0.5) + (Math.random() - 0.5) * 0.12;
+      const len = c * (0.86 + Math.random() * 0.08);
+      ctx.strokeStyle = 'rgb(205 225 140 / 0.55)';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(c, c);
-      ctx.quadraticCurveTo(c + Math.cos(a + 0.12) * c * 0.5, c + Math.sin(a + 0.12) * c * 0.5, c + Math.cos(a) * (c - 4), c + Math.sin(a) * (c - 4));
+      ctx.lineTo(c + Math.cos(a) * len, c + Math.sin(a) * len);
       ctx.stroke();
+      ctx.lineWidth = 1;
+      for (const t of [0.45, 0.65]) {
+        for (const d of [-0.22, 0.22]) {
+          ctx.beginPath();
+          ctx.moveTo(c + Math.cos(a) * len * t, c + Math.sin(a) * len * t);
+          ctx.lineTo(c + Math.cos(a + d) * len * (t + 0.28), c + Math.sin(a + d) * len * (t + 0.28));
+          ctx.stroke();
+        }
+      }
     }
-    ctx.strokeStyle = 'rgb(190 230 140 / 0.5)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(c, c, c - 4, 0.3, TAU - 0.3);
-    ctx.stroke();
-    ctx.globalCompositeOperation = 'destination-out'; // the notch
-    ctx.beginPath();
-    ctx.moveTo(c, c);
-    ctx.arc(c, c, c + 4, -0.17, 0.17);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillStyle = 'rgb(240 250 235 / 0.35)'; // a drop of water or two
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(c + (Math.random() - 0.5) * c, c + (Math.random() - 0.5) * c, 2 + Math.random() * 3, 0, TAU);
+      ctx.fill();
+    }
   });
+}
+
+// A pad of unit radius: a wavy outline, a rim that lifts, and a thin slit along +x.
+function padGeometry(seed) {
+  const RINGS_N = 7;
+  const SEGS = 44;
+  const slit = 0.1;
+  const position = [];
+  const uv = [];
+  const index = [];
+  for (let r = 0; r <= RINGS_N; r++) {
+    const t = r / RINGS_N;
+    for (let k = 0; k <= SEGS; k++) {
+      const a = slit / 2 + (k / SEGS) * (TAU - slit);
+      const wob = 1 + 0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2.3) + 0.02 * Math.sin(9 * a + seed * 4.1);
+      const rad = t * wob;
+      const x = Math.cos(a) * rad;
+      const y = Math.sin(a) * rad;
+      const ripple = 0.012 * Math.sin(7 * a + seed) * t; // the edge is a little wavy
+      position.push(x, y, 0.5 * 0.1 * t ** 3 + ripple);
+      uv.push(x * 0.5 + 0.5, y * 0.5 + 0.5);
+    }
+  }
+  const row = SEGS + 1;
+  for (let r = 0; r < RINGS_N; r++) {
+    for (let k = 0; k < SEGS; k++) {
+      const i = r * row + k;
+      index.push(i, i + 1, i + row, i + 1, i + row + 1, i + row);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 function blobTexture() {
@@ -146,28 +195,30 @@ function paperTexture() {
   });
 }
 
-// A paper boat of unit size. It points along +x. An open hull, and a sail that stands up in the middle.
+// A paper boat of unit size. It points along +x. A hull with a flat floor and two raised ends, and a folded sail on the middle line.
 function boatGeometry() {
   const rim = 0.4;
   const P = {
-    bow: [1.2, 0, rim + 0.04], stern: [-1.2, 0, rim + 0.04],
-    r1: [0.55, 0.48, rim - 0.03], r2: [-0.55, 0.48, rim - 0.03], l1: [0.55, -0.48, rim - 0.03], l2: [-0.55, -0.48, rim - 0.03],
-    k1: [0.5, 0.15, 0], k2: [-0.5, 0.15, 0], k3: [-0.5, -0.15, 0], k4: [0.5, -0.15, 0],
-    sailA: [-0.62, 0.16, 0.3], sailB: [0.62, 0.16, 0.3], sailC: [-0.62, -0.16, 0.3], sailD: [0.62, -0.16, 0.3], top: [0, 0, 1.0],
+    bow: [1.3, 0, 0.72], stern: [-1.3, 0, 0.72],
+    r1: [0.8, 0.46, rim], r2: [-0.8, 0.46, rim], l1: [0.8, -0.46, rim], l2: [-0.8, -0.46, rim],
+    k1: [0.62, 0.17, 0], k2: [-0.62, 0.17, 0], k3: [-0.62, -0.17, 0], k4: [0.62, -0.17, 0],
+    sa: [-0.75, 0.05, rim], sb: [0.75, 0.05, rim], sc: [-0.75, -0.05, rim], sd: [0.75, -0.05, rim],
+    topA: [0, 0.3, 1.25], topB: [0, -0.3, 1.25],
   };
   const faces = [
     ['r1', 'r2', 'k2'], ['r1', 'k2', 'k1'], ['l1', 'k4', 'k3'], ['l1', 'k3', 'l2'], ['k1', 'k2', 'k3'], ['k1', 'k3', 'k4'],
-    ['bow', 'r1', 'k1'], ['bow', 'k1', 'k4'], ['bow', 'k4', 'l1'], ['stern', 'k2', 'r2'], ['stern', 'k3', 'k2'], ['stern', 'l2', 'k3'],
-    ['sailA', 'sailB', 'top'], ['sailC', 'top', 'sailD'],
+    ['bow', 'r1', 'k1'], ['bow', 'k1', 'k4'], ['bow', 'k4', 'l1'], ['stern', 'k2', 'r2'], ['stern', 'k3', 'k2'], ['stern', 'l2', 'k3'], 
+    ['sa', 'sb', 'topA'], ['sc', 'topB', 'sd'],
   ];
   const position = [];
   const colors = [];
   const uv = [];
   for (const face of faces) {
+    const sail = face.some((n) => n.startsWith('s') && n.length === 2 || n.startsWith('top'));
     for (const name of face) {
       const [x, y, z] = P[name];
       position.push(x, y, z);
-      const shade = 0.8 + 0.2 * Math.min(1, z / 0.4); // the hull is darker near the keel
+      const shade = sail ? 1.15 : 0.5 + 0.5 * Math.min(1, z / 0.4); // the floor is darker than the rim
       colors.push(shade, shade, shade);
       uv.push(x * 0.5 + 0.5, y * 0.5 + 0.5);
     }
@@ -233,12 +284,12 @@ export function createScene(canvas, { size, mood = 'set' }) {
 
   const textures = [padTexture(), blobTexture(), paperTexture()];
   const [padMap, blobMap, grain] = textures;
-  const padMaterial = new MeshStandardMaterial({ map: padMap, emissiveMap: padMap, emissive: 0xffffff, emissiveIntensity: 0.4, side: DoubleSide, alphaTest: 0.5, roughness: 0.55 });
+  const padMaterials = [0xffffff, 0xe8efc0, 0xf0d6b4].map((color) => new MeshStandardMaterial({ map: padMap, color, emissiveMap: padMap, emissive: 0xffffff, emissiveIntensity: 0.3, side: DoubleSide, roughness: 0.45 }));
   const blobMaterial = new MeshBasicMaterial({ map: blobMap, transparent: true, depthWrite: false });
   const stamen = new MeshStandardMaterial({ color: 0xf2c230, emissive: 0x8a5a00, emissiveIntensity: 0.5, roughness: 0.6 });
   const petalMaterial = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.5 });
   const geometries = {
-    disc: new CircleGeometry(1, 48), blob: new PlaneGeometry(1, 1), hull: boatGeometry(), dot: new SphereGeometry(1, 8, 6),
+    disc: new CircleGeometry(1, 48), pads: [1, 2.7, 4.4].map(padGeometry), blob: new PlaneGeometry(1, 1), hull: boatGeometry(), dot: new SphereGeometry(1, 8, 6),
     petals: RINGS.map(petalGeometry),
   };
 
@@ -267,7 +318,7 @@ export function createScene(canvas, { size, mood = 'set' }) {
     });
     lilies = lilyList.map((_, i) => {
       const node = new Group();
-      const pad = new Mesh(geometries.disc, padMaterial);
+      const pad = new Mesh(geometries.pads[i % 3], padMaterials[(i + 1) % 3]);
       pad.rotation.z = i * 1.7;
       pad.position.z = 0.04;
       const flower = new Group();
@@ -305,7 +356,7 @@ export function createScene(canvas, { size, mood = 'set' }) {
     });
     decor = DECOR.map(([, , scale], i) => {
       const node = new Group();
-      const pad = new Mesh(geometries.disc, padMaterial);
+      const pad = new Mesh(geometries.pads[(i + 1) % 3], padMaterials[i % 3]);
       pad.rotation.z = i * 2.3 + 1;
       pad.position.z = 0.04;
       const blob = new Mesh(geometries.blob, blobMaterial);
@@ -381,7 +432,8 @@ export function createScene(canvas, { size, mood = 'set' }) {
     dispose() {
       clear();
       for (const t of textures) t.dispose();
-      for (const g of [geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.petals]) g.dispose();
+      for (const m of padMaterials) m.dispose();
+      for (const g of [geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.pads, ...geometries.petals]) g.dispose();
       renderer.dispose();
       heights.dispose();
     },
