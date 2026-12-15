@@ -12,9 +12,13 @@
     canvas { width: min(18rem, 70vw); height: min(18rem, 70vw); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); }
     ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-    li a { display: grid; place-items: center; min-width: 12rem; min-height: 8rem; border-radius: 2rem; background: #35c4d7; color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
-    li:nth-child(2) a { background: #ffa02e; }
-    li:nth-child(3) a { background: #8ceac1; }
+    /* The tile colors repeat in a cycle of five, so a new toy always gets a color from the pattern. */
+    li a { display: grid; place-items: center; min-width: 12rem; min-height: 8rem; border-radius: 2rem; background: var(--tile); color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
+    li:nth-child(5n + 1) a { --tile: #35c4d7; }
+    li:nth-child(5n + 2) a { --tile: #ffa02e; }
+    li:nth-child(5n + 3) a { --tile: #8ceac1; }
+    li:nth-child(5n + 4) a { --tile: #ff8fa3; }
+    li:nth-child(5n + 5) a { --tile: #ffe14d; }
     @media (prefers-reduced-motion: no-preference) {
       li a { transition: scale 0.15s; }
       li a:hover { scale: 1.05; }
