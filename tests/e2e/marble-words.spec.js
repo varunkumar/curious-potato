@@ -28,7 +28,7 @@ test('caught letters make words, which get stars', async ({ page }) => {
   await panel.getByRole('button', { name: 'Submit word' }).click();
   await expect(panel.getByRole('listitem')).toContainText(word);
   await expect(panel.getByRole('status', { name: 'Stars' })).toHaveText(/★ [1-5]/);
-  await expect(panel.getByRole('status', { name: 'Seconds left' })).not.toHaveText('60');
+  await expect(panel.getByRole('status', { name: 'Seconds left' })).not.toHaveText('120');
 
   await panel.getByRole('button', { name: 'End round' }).click();
   await panel.getByRole('button', { name: 'Play again' }).click();
@@ -49,6 +49,6 @@ test('closing a round keeps the letters, and the timer ends a round', async ({ p
   await panel.getByRole('button', { name: 'Close' }).click();
   await expect(play).toBeEnabled();
   await play.click();
-  await page.clock.runFor(61_000);
+  await page.clock.runFor(121_000);
   await expect(panel.getByRole('button', { name: 'Play again' })).toBeVisible();
 });

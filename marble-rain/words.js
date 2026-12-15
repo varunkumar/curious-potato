@@ -3,7 +3,7 @@
 
 import { units } from './tamil.js';
 
-export const SECONDS = 60; // the length of a round
+export const SECONDS = 120; // the length of a round
 export const LONGEST = 7; // the longest word in the lists
 export const READY = 10; // short words that the basket must allow before a round
 

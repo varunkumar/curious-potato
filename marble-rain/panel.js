@@ -55,6 +55,17 @@ export function createPanel({ sound, onEnd }) {
     make('footer', {}, erase, stop, send, again));
   document.body.append(dialog);
 
+  // A fade shows that a scroll area has more above or below. Phones hide the scroll bar.
+  function mark(area) {
+    area.classList.toggle('more-up', area.scrollTop > 1);
+    area.classList.toggle('more-down', area.scrollTop + area.clientHeight < area.scrollHeight - 1);
+  }
+  const areas = new ResizeObserver((entries) => entries.forEach(({ target }) => mark(target)));
+  for (const area of [list, keys]) {
+    area.addEventListener('scroll', () => mark(area), { passive: true });
+    areas.observe(area);
+  }
+
   const parts = () => (lang === 'ta' ? units(word) ?? [] : [...word]);
   const shorter = () => parts().slice(0, -1).join('');
 
@@ -91,6 +102,8 @@ export function createPanel({ sound, onEnd }) {
     }
     list.prepend(make('li', {}, make('b', {}, word), make('span', { 'aria-label': `${result.stars} stars` }, starText(result.stars))));
     total.textContent = `★ ${round.total}`;
+    list.scrollTop = 0; // shows the new word
+    mark(list);
     for (let i = 0; i < result.stars; i++) {
       setTimeout(() => sound.playNote(523.25 * 1.19 ** i, { instrument: 'bell' }), i * 110);
     }
