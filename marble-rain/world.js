@@ -7,6 +7,7 @@ export const HALF = 5.5; // half of the width of a line
 
 const GRAVITY = 900;
 const MAX_SPEED = 1400;
+const LETTER_TURN = 1.6; // the fastest turn of a letter, in radians for each second
 const STEP = 1 / 240; // at MAX_SPEED a marble moves less than its radius in one step
 const BOUNCE = 0.62;
 const SOFT = 60; // a slower hit does not bounce, so a marble can rest
@@ -52,7 +53,7 @@ export function createWorld({ width, height, notes = 7 }) {
   const radius = () => clamp(Math.min(size.width, size.height) * 0.042, 14, 20);
 
   function drop(x, y, vx = 0, vy = 0) {
-    const marble = { x, y, vx, vy, angle: 0, spin: 0, roll: 0, r: radius(), age: 0, color: dropped++ % notes, rang: new Map() };
+    const marble = { x, y, vx, vy, angle: 0, spin: 0, roll: 0, tilt: 0, r: radius(), age: 0, color: dropped++ % notes, rang: new Map() };
     marbles.push(marble);
     if (marbles.length > MAX_MARBLES) marbles.shift();
     return marble;
@@ -149,6 +150,12 @@ export function createWorld({ width, height, notes = 7 }) {
         marble.y += marble.vy * dt;
         marble.spin += (marble.roll - marble.spin) * Math.min(1, 20 * dt); // eases, so the turn does not jump
         marble.angle += marble.spin * dt;
+        // The letter turns the same way, but slowly, so that it stays readable. It comes upright when the marble is slow.
+        marble.tilt += clamp(marble.spin, -LETTER_TURN, LETTER_TURN) * dt;
+        if (Math.abs(marble.spin) < LETTER_TURN) {
+          const upright = Math.round(marble.tilt / (2 * Math.PI)) * 2 * Math.PI;
+          marble.tilt += (upright - marble.tilt) * Math.min(1, 6 * dt);
+        }
       }
       for (let i = 0; i < marbles.length; i++) {
         for (let j = i + 1; j < marbles.length; j++) collideMarbles(marbles[i], marbles[j]);

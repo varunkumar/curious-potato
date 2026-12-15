@@ -161,3 +161,26 @@ test('the turn of a rolling marble is smooth: its spin does not jump from one fr
   }
   expect(worst).toBeLessThan(4); // a jump to the speed of the roll would be about 13
 });
+
+test('a letter turns with its marble, slowly, and is upright again when the marble rests', () => {
+  const w = world();
+  w.addLine([{ x: 60, y: 300 }, { x: 340, y: 420 }]);
+  const marble = w.drop(88, 200);
+  let last = 0;
+  let fastest = 0;
+  let turned = 0;
+  for (let i = 0; i < 150; i++) {
+    w.step(1 / 60);
+    fastest = Math.max(fastest, Math.abs(marble.tilt - last) * 60);
+    turned = Math.max(turned, Math.abs(marble.tilt));
+    last = marble.tilt;
+  }
+  expect(turned).toBeGreaterThan(0.5);
+  expect(fastest).toBeLessThan(2.2);
+  const rest = world();
+  rest.addLine(flat());
+  const still = rest.drop(200, 400);
+  still.tilt = 2.5;
+  run(rest, 3);
+  expect(Math.abs(Math.sin(still.tilt / 2))).toBeLessThan(0.05);
+});

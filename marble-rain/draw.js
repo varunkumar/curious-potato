@@ -2,7 +2,6 @@ import { colors } from '../shared/colors.js';
 import { HALF } from './world.js';
 
 const TAU = Math.PI * 2;
-const LEAN = 0.35; // the most that a letter leans, in radians
 
 function path(ctx, points) {
   ctx.beginPath();
@@ -66,11 +65,11 @@ export function drawCloud(ctx, x, y, r) {
 }
 
 // The letter on a marble, on a white dot so that it is easy to read.
-// It does not turn with the marble, because a fast turn makes it hard to read. It leans the way the marble rolls.
-export function drawLetter(ctx, { x, y, r, letter, age = 1, spin = 0 }) {
+// `tilt` is how far the letter has turned. The world keeps it slow, so that the letter is easy to read.
+export function drawLetter(ctx, { x, y, r, letter, age = 1, tilt = 0 }) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(Math.max(-LEAN, Math.min(LEAN, spin * 0.03)));
+  ctx.rotate(tilt);
   ctx.globalAlpha = Math.min(1, age * 8);
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.68, 0, TAU);
