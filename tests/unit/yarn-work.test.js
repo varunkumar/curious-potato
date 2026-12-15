@@ -12,6 +12,15 @@ for (const s of stitches) {
 }
 
 describe('createWork', () => {
+  it('can finish a partial round and stay complete', () => {
+    const work = createWork(stitches);
+    work.spin(TURN / 2, 1);
+    work.finish();
+    expect(work.done).toBe(true);
+    expect(work.laid).toBe(work.total);
+    expect(work.spin(TURN, 1)).toBe(0);
+  });
+
   it('lays one round for one turn', () => {
     const work = createWork(stitches);
     expect(work.total).toBe(stitches.length);

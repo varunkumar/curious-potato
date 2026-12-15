@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PATTERNS } from '../../yarn-planet/patterns.js';
-import { MAX_STITCHES, focusOf, layoutStitches } from '../../yarn-planet/stitches.js';
+import { MAX_STITCHES, dominantColor, focusOf, layoutStitches } from '../../yarn-planet/stitches.js';
 
 const pattern = (id) => PATTERNS.find((p) => p.id === id);
 const total = (p) => p.parts.reduce((sum, part) => sum + part.rounds.reduce((s, r) => s + r.n, 0), 0);
@@ -48,14 +48,33 @@ describe('layoutStitches', () => {
     expect(angle(second)).not.toBeCloseTo(0, 3);
   });
 
-  it('starts each heart lobe on the rim of the tip, on its own side', () => {
+  it('uses the main yarn color for T37 and keeps the stripes', () => {
+    const tiger = pattern('tiger');
+    expect(tiger.name).toBe('T37');
+    const stitches = layoutStitches(tiger);
+    expect(dominantColor(stitches)).toBe(tiger.parts[0].color);
+    expect(new Set(stitches.filter((s) => s.part === 'head').map((s) => s.color)).size).toBe(2);
+  });
+
+  it('keeps the notch below the two peaks and the base narrow', () => {
+    const stitches = layoutStitches(pattern('heart'));
+    const peak = Math.max(...stitches.map((s) => s.y));
+    const center = stitches.filter((s) => Math.abs(s.x) < 0.25);
+    expect(Math.max(...center.map((s) => s.y))).toBeLessThan(peak - 1);
+    expect(stitches.filter((s) => s.y < 0.4).every((s) => Math.abs(s.x) < 1)).toBe(true);
+    for (const id of ['lobeL', 'lobeR']) {
+      expect(center.some((s) => s.part === id && s.y > peak / 2)).toBe(true);
+    }
+  });
+
+  it('starts each heart lobe inside the base on its own side', () => {
     const p = pattern('heart');
     const stitches = layoutStitches(p);
     const tip = p.parts[0];
     for (const [id, side] of [['lobeL', 1], ['lobeR', -1]]) {
       const lobe = p.parts.find((part) => part.id === id);
       const top = tip.rounds[lobe.attach.round];
-      const origin = { x: side * top.r * lobe.attach.out, y: top.y, z: 0 };
+      const origin = { x: side * top.r * lobe.attach.out, y: top.y + lobe.rounds[0].y, z: 0 };
       const first = stitches.find((s) => s.part === id && s.round === 0 && s.index === 0);
       expect(dist(first, origin)).toBeCloseTo(lobe.rounds[0].r, 5);
     }

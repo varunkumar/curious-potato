@@ -54,10 +54,12 @@ test('an object button picks the object and starts clean', async ({ page }) => {
   await open(page);
   const canvas = page.locator('canvas[data-layer="2d"]');
   await expect(canvas).toHaveAttribute('data-object', 'strawberry');
+  await expect(page.locator('.name text')).toHaveText('Strawberry');
   await swipe(page);
   await expect.poll(() => laid(page)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Heart' }).click();
   await expect(canvas).toHaveAttribute('data-object', 'heart');
+  await expect(page.locator('.name text')).toHaveText('Heart');
   expect(await laid(page)).toBe(0);
   await swipe(page);
   await expect.poll(() => laid(page)).toBeGreaterThan(0);
@@ -92,14 +94,9 @@ test('with WebGL2 the toy shows the 3D view and the swipe draws yarn in it', asy
   expect(errors).toEqual([]);
 });
 
-// Swipe until the piece is finished. Work goes at a top speed, so a whole piece takes some seconds.
 async function finish(page) {
-  const canvas = page.locator('canvas[data-layer="2d"]');
-  for (let i = 0; i < 60 && (await canvas.getAttribute('data-done')) !== 'true'; i++) {
-    await swipe(page);
-    await page.waitForTimeout(250);
-  }
-  await expect(canvas).toHaveAttribute('data-done', 'true');
+  await page.getByRole('button', { name: 'Finish toy' }).click();
+  await expect(page.locator('canvas[data-layer="2d"]')).toHaveAttribute('data-done', 'true');
 }
 
 test('a finished piece plays the end tune', async ({ page }) => {
@@ -182,3 +179,37 @@ for (const [width, height] of [[320, 568], [568, 320]]) {
     expect(await changedPixels(page, before, await page.screenshot())).toBeGreaterThan(width * height * 0.01);
   });
 }
+
+test('the turn button makes stitches with no swipe, and turns off again', async ({ page }) => {
+  const errors = await open(page);
+  const button = page.getByRole('button', { name: 'Turn by itself' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => laid(page), { timeout: 15000 }).toBeGreaterThan(5);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(700); // the backlog winds off
+  const stopped = await laid(page);
+  await page.waitForTimeout(700);
+  expect(await laid(page)).toBe(stopped);
+  expect(errors).toEqual([]);
+});
+
+test('Finish stops automatic rotation and leaves T37 still', async ({ page }) => {
+  const errors = await open(page, { query: '?object=tiger' });
+  const canvas = page.locator('canvas[data-layer="2d"]');
+  await expect(page.locator('.name text')).toHaveText('T37');
+  await page.getByRole('button', { name: 'Turn by itself' }).click();
+  await expect.poll(() => laid(page)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Finish toy' }).click();
+  await expect(canvas).toHaveAttribute('data-done', 'true');
+  await expect(canvas).toHaveAttribute('data-auto', 'false');
+  const still = await page.screenshot();
+  await page.waitForTimeout(800);
+  expect((await page.screenshot()).equals(still)).toBe(true);
+  await page.getByRole('button', { name: 'Heart' }).click();
+  await expect(page.getByRole('button', { name: 'Finish toy' })).toBeEnabled();
+  expect(await laid(page)).toBe(0);
+  expect(errors).toEqual([]);
+});

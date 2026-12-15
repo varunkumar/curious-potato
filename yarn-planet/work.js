@@ -20,6 +20,11 @@ export function createWork(stitches) {
     total,
     get laid() { return Math.min(before + Math.floor(done), total); },
     get done() { return round >= sizes.length; },
+    finish() {
+      round = sizes.length;
+      before = total;
+      done = 0;
+    },
     // `radians` of spin in `dt` seconds. It returns the number of stitches that this call laid.
     spin(radians, dt) {
       if (!Number.isFinite(radians) || !Number.isFinite(dt) || dt <= 0 || round >= sizes.length) return 0;

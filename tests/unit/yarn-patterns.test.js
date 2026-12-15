@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PATTERNS, validatePattern } from '../../yarn-planet/patterns.js';
 
-const IDS = ['strawberry', 'mushroom', 'carrot', 'cupcake', 'pumpkin', 'bunny', 'doll', 'keychain', 'heart'];
+const IDS = ['strawberry', 'mushroom', 'carrot', 'cupcake', 'pumpkin', 'bunny', 'doll', 'keychain', 'heart', 'tiger', 'unicorn', 'dragon', 'owl', 'penguin', 'santa'];
 const part = (over = {}) => ({ id: 'a', color: '#ff0000', rounds: [{ n: 6, r: 1, y: 0 }, { n: 12, r: 2, y: 1 }], ...over });
 const make = (...parts) => ({ id: 'x', name: 'X', icon: 'M0 0', parts });
 
 describe('PATTERNS', () => {
-  it('has the nine objects in order', () => {
+  it('has all objects in order', () => {
     expect(PATTERNS.map((p) => p.id)).toEqual(IDS);
   });
   it.each(IDS)('%s is valid', (id) => {
