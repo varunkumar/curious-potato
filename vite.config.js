@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
         'jelly-choir': resolve(import.meta.dirname, 'jelly-choir/index.html'),
+        'marble-rain': resolve(import.meta.dirname, 'marble-rain/index.html'),
       },
     },
   },
