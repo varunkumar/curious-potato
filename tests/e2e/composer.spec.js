@@ -14,6 +14,9 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 async function open(page) {
   await page.addInitScript(() => {
+    // These tests count the sounds of the melody, so the layers are off.
+    localStorage.setItem('cp-chords', '0');
+    localStorage.setItem('cp-beat', '0');
     window.__starts = 0;
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {
@@ -116,11 +119,12 @@ test('clear needs a second tap, and the instrument stays after a reload', async 
   await expect(button(page, 'Tabla')).toHaveAttribute('aria-pressed', 'true');
 });
 
-for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) test(`all controls fit on a ${width} x ${height} screen`, async ({ page }) => {
+for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [900, 700], [1280, 800]]) test(`all controls fit on a ${width} x ${height} screen`, async ({ page }) => {
   await page.setViewportSize({ width, height });
   await open(page);
   const boxes = await page.locator('.tool, .seek').evaluateAll((list) => list.map((b) => b.getBoundingClientRect().toJSON()));
-  expect(boxes).toHaveLength(14);
+  expect(boxes).toHaveLength(16);
+  for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(23.9);
   const { staff, stage } = composeLayout(width, height);
   // The instruments stand apart from the other controls.
   const [picks, controls] = await page.locator('.toolbar .group').evaluateAll((list) => list.map((g) => g.getBoundingClientRect().toJSON()));

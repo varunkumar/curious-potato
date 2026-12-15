@@ -1,7 +1,9 @@
 // The tune: notes in time order, kept in the browser.
 import { INSTRUMENTS } from '../shared/sound.js';
+import { cleanBacking } from './backing.js';
 
 const KEY = 'cp-song';
+const CHART_KEY = 'cp-backing';
 export const MAX_SECONDS = 60;
 export const BEAT = 0.4; // seconds
 const MAX_NOTES = 300;
@@ -25,13 +27,14 @@ const clean = (list) => list.filter(valid).slice(0, MAX_NOTES).map(note).sort((a
 
 // A tune as a file, to keep or to share.
 const APP = 'curious-potato';
-export const tuneFile = (notes) => JSON.stringify({ app: APP, version: 1, notes });
+export const tuneFile = (notes, backing) =>
+  JSON.stringify({ app: APP, version: 1, notes, ...(backing && { backing }) });
 
 export function parseTune(text) {
   try {
-    const { app, notes } = JSON.parse(text);
+    const { app, notes, backing } = JSON.parse(text);
     const list = app === APP ? clean(notes) : [];
-    return list.length ? list : null;
+    return list.length ? { notes: list, backing: cleanBacking(backing) } : null;
   } catch {
     return null;
   }
@@ -42,13 +45,21 @@ export function createSong(storage) {
   try {
     notes = clean(JSON.parse(storage.getItem(KEY)));
   } catch { /* no storage, or nothing usable in it */ }
+  let backing = null; // the chart of a tune that was loaded
+  try {
+    backing = cleanBacking(JSON.parse(storage.getItem(CHART_KEY)));
+  } catch { /* no storage, or nothing usable in it */ }
 
   const save = () => {
-    try { storage.setItem(KEY, JSON.stringify(notes)); } catch { /* no storage */ }
+    try {
+      storage.setItem(KEY, JSON.stringify(notes));
+      storage.setItem(CHART_KEY, JSON.stringify(backing));
+    } catch { /* no storage */ }
   };
 
   return {
     get notes() { return notes; },
+    get backing() { return backing; },
     get end() { return notes.reduce((end, entry) => Math.max(end, entry.t + held(entry)), 0); },
     add(entry) {
       if (!valid(entry) || notes.length >= MAX_NOTES) return null;
@@ -58,8 +69,9 @@ export function createSong(storage) {
       save();
       return added;
     },
-    replace(list) {
+    replace(list, chart = null) {
       notes = clean(list);
+      backing = cleanBacking(chart);
       save();
     },
     // One beat more. A note that has 3 beats cannot get longer.
@@ -72,10 +84,12 @@ export function createSong(storage) {
     },
     remove(entry) {
       notes = notes.filter((n) => n !== entry);
+      if (!notes.length) backing = null;
       save();
     },
     clear() {
       notes = [];
+      backing = null;
       save();
     },
   };

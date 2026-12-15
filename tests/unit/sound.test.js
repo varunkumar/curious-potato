@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { createSound, INSTRUMENTS } from '../../shared/sound.js';
+import { createSound, INSTRUMENTS, BACKING } from '../../shared/sound.js';
 
 function param() {
   return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} };
@@ -25,6 +25,10 @@ class Fake {
   createGain() { return node({ gain: param() }); }
   createBiquadFilter() { this.voices++; return node({ frequency: param(), Q: param() }); }
   createDynamicsCompressor() { return node(); }
+  createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+  createBufferSource() {
+    return node({ buffer: null, start: () => { this.starts++; }, stop() {} });
+  }
   createOscillator() {
     const osc = node({
       frequency: param(),
@@ -141,4 +145,25 @@ test('a held note sounds for longer', () => {
   for (const instrument of INSTRUMENTS) {
     expect(stopAt({ instrument, extra: 0.8 })).toBeCloseTo(stopAt({ instrument }) + 0.8);
   }
+});
+
+test('each backing instrument plays, and is not in the melody picker', () => {
+  for (const instrument of BACKING) {
+    const s = make();
+    s.unlock();
+    s.playNote(110, { instrument, backing: true });
+    expect(Fake.last.voices).toBe(1);
+    expect(Fake.last.starts).toBeGreaterThan(0);
+    expect(INSTRUMENTS).not.toContain(instrument);
+  }
+  expect(BACKING).toEqual(['strings', 'guitar', 'bass', 'kick', 'snare', 'hat', 'tanpura']);
+});
+
+test('the backing has its own cap, so that it cannot take the place of a sung note', () => {
+  const s = make();
+  s.unlock();
+  for (let i = 0; i < 60; i++) s.playNote(110, { instrument: 'strings', backing: true });
+  const full = Fake.last.voices;
+  s.playNote(440);
+  expect(Fake.last.voices).toBe(full + 1);
 });

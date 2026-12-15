@@ -1,5 +1,6 @@
 const KEY = 'cp-muted';
 const MAX_VOICES = 24;
+const MAX_UNDER = 32; // the backing has its own places, so it cannot silence a sung note
 
 // How each instrument is made. `parts` are oscillators: [type, pitch ratio, level].
 // `filter` is a low-pass filter: pitch ratios at the start, at the peak and at the end.
@@ -30,6 +31,42 @@ const VOICES = {
 };
 export const INSTRUMENTS = Object.keys(VOICES);
 
+// The instruments under a tune. The player cannot sing with these.
+// `noise` adds a burst of noise. `type` changes the filter.
+const UNDER = {
+  strings: { parts: [['sawtooth', 1, 0.6], ['sawtooth', 1.006, 0.6]], level: 0.045,
+    attack: 0.08, length: 0.55, hold: 0.8, filter: [3, 4, 3], q: 0.7 },
+  guitar: { parts: [['sawtooth', 1, 0.5], ['triangle', 2, 0.5]], level: 0.05,
+    attack: 0.004, length: 0.45, filter: [8, 5, 1.5], q: 1 },
+  bass: { parts: [['triangle', 1, 1], ['sine', 2, 0.35]], level: 0.3,
+    attack: 0.008, length: 0.5, filter: [6, 5, 2], q: 0.7 },
+  kick: { parts: [['sine', 1, 1]], level: 0.5, attack: 0.002, length: 0.22,
+    filter: [8, 6, 3], q: 0.7, bend: [2.6, 0.06] },
+  snare: { parts: [['triangle', 1, 0.4]], noise: 0.7, level: 0.18, attack: 0.002, length: 0.16,
+    filter: [40, 36, 20], q: 0.7 },
+  hat: { parts: [], noise: 1, type: 'highpass', level: 0.07, attack: 0.001, length: 0.05,
+    filter: [7, 7, 7], q: 0.7 },
+  // The drone under a raga: long, buzzing strings.
+  tanpura: { parts: [['sawtooth', 1, 0.5], ['sawtooth', 1.003, 0.4], ['sine', 2, 0.4]], level: 0.07,
+    attack: 0.05, length: 1.4, hold: 0.6, filter: [4, 8, 2], q: 3 },
+};
+export const BACKING = Object.keys(UNDER);
+
+const spec = (instrument) => VOICES[instrument] ?? UNDER[instrument] ?? VOICES.voice;
+
+// One second of noise for each context, for the drums.
+const noises = new WeakMap();
+function noise(ctx) {
+  let buffer = noises.get(ctx);
+  if (!buffer) {
+    buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noises.set(ctx, buffer);
+  }
+  return buffer;
+}
+
 // Reading globalThis.localStorage can throw when storage is blocked.
 function defaultStorage() {
   try { return globalThis.localStorage; } catch { return null; }
@@ -49,12 +86,12 @@ function mixer(ctx) {
 // The oscillators and filters for one note. Returns what to clean up after it.
 function voice(ctx, output, freq, instrument, start, extra = 0) {
   const {
-    parts, level, attack, length, hold = 0, filter, q, vibrato, bend,
-  } = VOICES[instrument] ?? VOICES.voice;
+    parts, level, attack, length, hold = 0, filter, q, vibrato, bend, type = 'lowpass', noise: hiss,
+  } = spec(instrument);
   const end = start + length + extra; // a held note lasts longer
 
   const tone = ctx.createBiquadFilter();
-  tone.type = 'lowpass';
+  tone.type = type;
   tone.Q.value = q;
   tone.frequency.setValueAtTime(freq * filter[0], start);
   tone.frequency.linearRampToValueAtTime(freq * filter[1], start + 0.12);
@@ -82,6 +119,15 @@ function voice(ctx, output, freq, instrument, start, extra = 0) {
     return osc;
   });
 
+  if (hiss) {
+    const burst = ctx.createBufferSource();
+    burst.buffer = noise(ctx);
+    const mix = ctx.createGain();
+    mix.gain.value = hiss;
+    burst.connect(mix).connect(tone);
+    sources.push(burst);
+  }
+
   if (vibrato) {
     const [rate, depth, wait] = vibrato;
     const wobble = ctx.createOscillator();
@@ -103,7 +149,7 @@ function voice(ctx, output, freq, instrument, start, extra = 0) {
 
 // The whole tune as samples, faster than real time.
 export async function renderTune(notes, { rate = 44100 } = {}) {
-  const end = Math.max(...notes.map((n) => n.t + (n.extra ?? 0) + (VOICES[n.inst] ?? VOICES.voice).length));
+  const end = Math.max(...notes.map((n) => n.t + (n.extra ?? 0) + spec(n.inst).length));
   const ctx = new OfflineAudioContext(1, Math.ceil((end + 0.1) * rate), rate);
   const output = mixer(ctx);
   for (const { t, freq, inst, extra } of notes) voice(ctx, output, freq, inst, t, extra);
@@ -117,6 +163,7 @@ export function createSound({
   let ctx = null;
   let output = null;
   let live = 0;
+  let under = 0;
   let muted = false;
   try { muted = storage.getItem(KEY) === '1'; } catch { /* no storage */ }
 
@@ -129,12 +176,14 @@ export function createSound({
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   }
 
-  function playNote(freq, { instrument = 'voice', delay = 0, extra = 0 } = {}) {
-    if (!ctx || muted || live >= MAX_VOICES) return;
-    live++;
+  function playNote(freq, { instrument = 'voice', delay = 0, extra = 0, backing = false } = {}) {
+    if (!ctx || muted || (backing ? under >= MAX_UNDER : live >= MAX_VOICES)) return;
+    if (backing) under++;
+    else live++;
     const { first, volume } = voice(ctx, output, freq, instrument, ctx.currentTime + delay, extra);
     first.onended = () => {
-      live--;
+      if (backing) under--;
+      else live--;
       volume.disconnect();
     };
   }

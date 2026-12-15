@@ -11,6 +11,9 @@ export const ICONS = {
   harmonium: '<rect x="3" y="11" width="18" height="9" rx="1"/><path d="M7 15v5M11 15v5M15 15v5M3 15h18M4 11l3-6 3 6 3-6 3 6 3-6"/>',
   // A concert flute: level, with keys, and music from the far end.
   flute: '<rect x="2" y="13" width="20" height="4" rx="2"/><path d="M5 13v4M10 13v-2M13.500 13v-2M17 13v-2M17 8V3l4 1"/><circle class="solid" cx="15.500" cy="8" r="1.700"/>',
+  // Three notes that sound together, and a drum with its sticks.
+  chords: '<path d="M15 19V2l5 3.500"/><ellipse class="solid" cx="11.500" cy="7" rx="4" ry="2.100"/><ellipse class="solid" cx="11.500" cy="13" rx="4" ry="2.100"/><ellipse class="solid" cx="11.500" cy="19" rx="4" ry="2.100"/>',
+  beat: '<ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 13v5c0 1.700 3.600 3 8 3s8-1.300 8-3v-5M5 3l6 9M19 3l-6 9"/>',
   songs: '<path d="M9 18V6l11-2v12"/><circle class="solid" cx="6.5" cy="18" r="2.500"/><circle class="solid" cx="17.500" cy="16" r="2.500"/>',
   record: '<circle class="solid" cx="12" cy="12" r="7"/>',
   play: '<path class="solid" d="M7 4.500v15L20 12z"/>',

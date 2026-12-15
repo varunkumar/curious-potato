@@ -167,3 +167,36 @@ describe('seek', () => {
     expect(composer.cursor).toBe(0);
   });
 });
+
+describe('backing', () => {
+  const setupWith = () => {
+    const song = createSong(null);
+    song.add({ t: 0, note: 0, inst: 'voice' });
+    song.add({ t: 2, note: 1, inst: 'voice' });
+    const events = [0, 1, 2].map((t) => ({ t, inst: 'kick', layer: 'beat' }));
+    return createComposer(song, () => events);
+  };
+  const run = (composer, seconds) => {
+    const at = [];
+    for (let i = 0; i <= seconds * 60; i++) {
+      for (const e of composer.tick(i / 60).back) at.push(i / 60 + e.delay);
+    }
+    return at;
+  };
+
+  it('asks for each backing sound at its time, during play only', () => {
+    const composer = setupWith();
+    expect(composer.tick(0).back).toEqual([]);
+    composer.play(0);
+    const at = run(composer, 3);
+    expect(at).toHaveLength(3);
+    at.forEach((t, i) => expect(t).toBeCloseTo(i, 3));
+  });
+
+  it('starts the backing from the place you seek to', () => {
+    const composer = setupWith();
+    composer.seek(1, 0);
+    composer.play(0);
+    expect(run(composer, 2)).toHaveLength(2);
+  });
+});
