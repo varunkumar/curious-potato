@@ -56,6 +56,12 @@ function fits(parts, letters) {
   return parts.length > 0 && parts.every((part) => letters.has(part[0]));
 }
 
+// The words that countShort can count. Keep them once, because a long list is slow to split.
+export function shortWords(words, lang = 'en') {
+  const { split, shortest: least } = RULES[lang];
+  return words.filter((word) => split(word).length <= least + 1);
+}
+
 export function countShort(words, letters, lang = 'en') {
   const { split, shortest: least } = RULES[lang];
   return words.reduce((sum, word) => {

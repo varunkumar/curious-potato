@@ -129,3 +129,21 @@ test('a marble that goes up through the basket is not caught', () => {
   w.step(1 / 60);
   expect(w.catchInto({ left: 150, right: 250, top: 740, bottom: 820 })).toEqual([]);
 });
+
+test('a marble turns as it rolls down a slope, to the right and to the left', () => {
+  for (const [from, to, sign] of [[60, 340, 1], [340, 60, -1]]) {
+    const w = world();
+    w.addLine([{ x: from, y: 300 }, { x: to, y: 420 }]);
+    const marble = w.drop(from + (to - from) * 0.1, 200);
+    run(w, 1.2);
+    expect(Math.sign(marble.angle)).toBe(sign);
+    expect(Math.abs(marble.angle)).toBeGreaterThan(1);
+  }
+});
+
+test('a marble that falls with no contact does not turn', () => {
+  const w = world();
+  const marble = w.drop(200, 100);
+  run(w, 0.3);
+  expect(marble.angle).toBe(0);
+});

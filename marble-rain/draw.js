@@ -28,7 +28,7 @@ export function drawLine(ctx, points, color, ring = 0, shake = 0) {
 }
 
 // A glass marble. The stripe turns as the marble moves.
-export function drawMarble(ctx, { x, y, r, color, age }) {
+export function drawMarble(ctx, { x, y, r, color, age, angle = 0 }) {
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = Math.min(1, age * 8);
@@ -36,7 +36,7 @@ export function drawMarble(ctx, { x, y, r, color, age }) {
   ctx.arc(0, 0, r, 0, TAU);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.rotate(x / r);
+  ctx.rotate(angle);
   ctx.beginPath();
   ctx.moveTo(-r * 0.7, r * 0.2);
   ctx.quadraticCurveTo(0, -r * 0.7, r * 0.7, r * 0.2);
@@ -44,7 +44,7 @@ export function drawMarble(ctx, { x, y, r, color, age }) {
   ctx.lineWidth = r * 0.22;
   ctx.lineCap = 'round';
   ctx.stroke();
-  ctx.rotate(-x / r);
+  ctx.rotate(-angle);
   ctx.beginPath();
   ctx.arc(-r * 0.35, -r * 0.4, r * 0.18, 0, TAU);
   ctx.fillStyle = '#fff';
@@ -65,18 +65,20 @@ export function drawCloud(ctx, x, y, r) {
 }
 
 // The letter on a marble, on a white dot so that it is easy to read.
-export function drawLetter(ctx, { x, y, r, letter, age = 1 }) {
+export function drawLetter(ctx, { x, y, r, letter, age = 1, angle = 0 }) {
   ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
   ctx.globalAlpha = Math.min(1, age * 8);
   ctx.beginPath();
-  ctx.arc(x, y, r * 0.68, 0, TAU);
+  ctx.arc(0, 0, r * 0.68, 0, TAU);
   ctx.fillStyle = 'rgb(255 255 255 / 0.92)';
   ctx.fill();
   ctx.fillStyle = '#3a2340';
   ctx.font = `800 ${r}px ui-rounded, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(letter.toUpperCase(), x, y + r * 0.06, r * 1.2);
+  ctx.fillText(letter.toUpperCase(), 0, r * 0.06, r * 1.2);
   ctx.restore();
 }
 

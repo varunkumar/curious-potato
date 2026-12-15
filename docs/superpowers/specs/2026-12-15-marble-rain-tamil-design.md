@@ -30,6 +30,13 @@ The player selected base letters, and forms the uyirmei letters.
 
 - Wikidata Tamil lexeme forms (CC0).
 - Category files of `KaniyamFoundation/all_tamil_nouns` (public domain), without places and films.
+- The word counts of `KaniyamFoundation/all_tamil_words` (public domain). They count the words of
+  Tamil news, stories, books and Wikipedia. A word stays if 3 or more sources have it and it has 3 uses,
+  or if it has 15 uses. This drops most typos and gives the inflected forms of verbs and nouns.
 - `scripts/tamil-common.txt`: common words that we wrote.
 
-The list does not have all Tamil words. Add a missing word to `tamil-common.txt`.
+The list has about 108,000 words of 2 to 7 letters. It is about 300 KB when sent compressed.
+It has names, places and some spelling variants, because the counts come from real text.
+Add a missing word to `tamil-common.txt`.
+
+`countShort` runs on each catch. The game keeps only the short words for it (`shortWords`), so a catch is fast.
