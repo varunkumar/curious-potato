@@ -6,6 +6,7 @@ This is the master list. Each toy has its own list.
 | --- | --- |
 | Marble Rain | [marble-rain-todo.md](marble-rain-todo.md) |
 | Jelly Choir | [jelly-choir-todo.md](jelly-choir-todo.md) |
+| Paper Pond | [paper-pond-todo.md](paper-pond-todo.md) |
 
 ## Rules
 

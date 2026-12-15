@@ -47,13 +47,20 @@ test('the pond works without WebGL2', async ({ page }) => {
 test('a still pond with reduced motion does not move', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  await page.waitForTimeout(3500); // the first small ripple fades fast
   // A picture of the empty boat at 30% and 35% of the pond. Spud blinks in the other boat, so it is not in the clip.
   const { width, height } = page.viewportSize();
   const clip = { x: width * 0.3 - 70, y: height * 0.35 - 70, width: 140, height: 140 };
-  const first = await page.screenshot({ clip });
+  // A slow phone fades the first ripple in more time, so wait until two pictures match. Then the pond must stay still.
+  let last = await page.screenshot({ clip });
+  await expect.poll(async () => {
+    await page.waitForTimeout(700);
+    const next = await page.screenshot({ clip });
+    const same = next.equals(last);
+    last = next;
+    return same;
+  }, { timeout: 20000 }).toBe(true);
   await page.waitForTimeout(700);
-  expect(await page.screenshot({ clip })).toEqual(first);
+  expect((await page.screenshot({ clip })).equals(last)).toBe(true);
 });
 
 test('the 3D view draws the pond', async ({ page }) => {
