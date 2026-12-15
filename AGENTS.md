@@ -28,7 +28,9 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 - Keep toy logic pure, with no DOM, so that unit tests can use it.
 - Each toy loads only its own code and `shared/`.
 - Make all art and sound in code. All names, art and sound must be original.
-- A toy has no accounts, scores or text instructions. Buttons are icons with an `aria-label`.
+  Third-party data must be public domain (example: the word list of Marble Rain).
+- A toy has no accounts, saved scores or text instructions. Buttons are icons with an `aria-label`.
+  Marble Rain shows stars for one round only.
 - A toy must work with touch and mouse, and must not stutter on a phone.
 - A WebGL toy must have a fallback for no WebGL2 and for a lost context.
 - With reduced motion, stop idle motion.

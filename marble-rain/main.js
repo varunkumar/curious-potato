@@ -5,10 +5,13 @@ import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { createWorld } from './world.js';
-import { drawCloud, drawLine, drawMarble } from './draw.js';
+import { drawBasket, drawCloud, drawLetter, drawLine, drawMarble } from './draw.js';
 import { createLayer } from './gl.js';
+import { countShort, createBag, parseWords, READY } from './words.js';
+import { createPanel } from './panel.js';
+import wordsUrl from './words.txt?url';
 
-const RAIN = 1.1; // seconds between two drops
+const RAIN = 0.9; // seconds between two drops
 const DRAG = 8; // pixels before a touch is a drag
 const SPACING = 12; // pixels between two points of a drawn line
 const PREVIEW = '#d9d3ea'; // a line that a finger still draws
@@ -21,12 +24,21 @@ const sound = createSound();
 const spud = createSpud({ calm });
 const touches = new Map(); // each finger draws a line or holds the cloud
 const cloud = { x: 0, y: 0, r: 0 };
+const basket = { x: 0, y: 0, width: 0, height: 40 };
+const bag = createBag();
+let caught = []; // the marbles in the basket
+let words = null; // the word list, when it has loaded
 let size = { width: 0, height: 0 };
 let world;
 let time = 0;
 let wait = 0.4;
 
 // Two slopes to start with: a marble rolls off the first one onto the second one.
+// Keeps the middle of a thing that is 2 * half wide on the screen.
+function keepIn(x, half, width) {
+  return Math.max(half, Math.min(width - half, x));
+}
+
 function starters({ width, height }) {
   const slope = (from, to, top) => {
     const rise = Math.min(Math.abs(to - from) * 0.22 * width, height * 0.18);
@@ -42,6 +54,11 @@ const fit = fitCanvas(canvas, (width, height) => {
   cloud.r = Math.max(28, Math.min(52, Math.min(width, height) * 0.08));
   cloud.x = share * width;
   cloud.y = cloud.r * 3.1 + 6;
+  const basketShare = basket.width ? basket.x / (basket.full || width) : 0.5;
+  basket.width = Math.max(100, Math.min(160, width * 0.3));
+  basket.x = keepIn(basketShare * width, basket.width / 2, width);
+  basket.y = height - basket.height - 12;
+  basket.full = width;
   touches.clear();
   if (world) return world.resize(width, height);
   world = createWorld({ width, height });
@@ -53,7 +70,7 @@ addEventListener('load', () => {
 }, { once: true });
 
 function drop(x, y) {
-  world.drop(x + (Math.random() - 0.5) * 6, y, (Math.random() - 0.5) * 30);
+  world.drop(x + (Math.random() - 0.5) * 6, y, (Math.random() - 0.5) * 30).letter = bag();
 }
 const rain = () => {
   drop(cloud.x, cloud.y + cloud.r);
@@ -62,6 +79,7 @@ const rain = () => {
 
 const onCloud = ({ x, y }) =>
   Math.abs(x - cloud.x) < cloud.r * 2.1 && y > cloud.y - cloud.r * 2.6 && y < cloud.y + cloud.r;
+const onBasket = ({ x, y }) => Math.abs(x - basket.x) < basket.width / 2 + 8 && y > basket.y - 24;
 
 mountButtons(sound);
 
@@ -74,7 +92,43 @@ clear.addEventListener('click', () => {
   world.clear();
   touches.clear();
 });
-document.body.append(clear);
+
+const play = document.createElement('button');
+play.type = 'button';
+play.className = 'button play';
+play.disabled = true;
+play.setAttribute('aria-label', 'Make words');
+play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>';
+document.body.append(clear, play);
+
+const panel = createPanel({
+  sound,
+  onEnd(finished) {
+    if (!finished) return; // a round that the player left keeps the letters
+    caught = [];
+    check();
+  },
+});
+
+// The button works when the letters in the basket give enough words.
+function check() {
+  const letters = new Set(caught.map((marble) => marble.letter));
+  play.disabled = !words || countShort(words.list, letters) < READY;
+}
+
+fetch(wordsUrl)
+  .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
+  .then((text) => {
+    const list = parseWords(text);
+    words = { list, set: new Set(list) };
+    check();
+  })
+  .catch((error) => console.warn('No word game:', error));
+
+play.addEventListener('click', () => {
+  touches.clear();
+  panel.open(words.set, caught.map((marble) => marble.letter));
+});
 
 addEventListener('pointermove', (event) => {
   const box = canvas.getBoundingClientRect();
@@ -86,7 +140,9 @@ attachPointers(canvas, {
     // A touch can come before the first frame, while the layout still has the old size.
     fit();
     spud.lookAt(p.x, p.y);
-    const held = onCloud(p) ? { offset: p.x - cloud.x } : { points: [{ x: p.x, y: p.y }] };
+    let held = { points: [{ x: p.x, y: p.y }] };
+    if (onCloud(p)) held = { thing: cloud, half: cloud.r * 2, offset: p.x - cloud.x };
+    else if (onBasket(p)) held = { thing: basket, half: basket.width / 2, offset: p.x - basket.x };
     touches.set(p.id, { ...held, start: { x: p.x, y: p.y }, dragged: false });
   },
   move(p) {
@@ -97,7 +153,7 @@ attachPointers(canvas, {
       const last = touch.points.at(-1);
       if (Math.hypot(p.x - last.x, p.y - last.y) >= SPACING) touch.points.push({ x: p.x, y: p.y });
     } else if (touch.dragged) {
-      cloud.x = Math.max(cloud.r * 2, Math.min(size.width - cloud.r * 2, p.x - touch.offset));
+      touch.thing.x = keepIn(p.x - touch.offset, touch.half, size.width);
     }
   },
   up(p) {
@@ -106,7 +162,7 @@ attachPointers(canvas, {
     touches.delete(p.id);
     if (p.cancelled) return;
     if (!touch.points) {
-      if (!touch.dragged) rain();
+      if (!touch.dragged && touch.thing === cloud) rain();
     } else if (touch.dragged) {
       world.addLine([...touch.points, { x: p.x, y: p.y }]);
     } else {
@@ -117,7 +173,20 @@ attachPointers(canvas, {
   },
 });
 
+// The marbles that reach the basket go in.
+function collect() {
+  const half = basket.width / 2;
+  const box = { left: basket.x - half, right: basket.x + half, top: basket.y - 12, bottom: basket.y + basket.height + 24 };
+  for (const marble of world.catchInto(box)) {
+    caught.push({ letter: marble.letter, color: colors.blobs[marble.color] });
+    sound.playNote(SCALE[caught.length % SCALE.length] * 2, { instrument: 'bell' });
+    spud.react(0.8);
+    check();
+  }
+}
+
 startLoop((dt) => {
+  if (panel.isOpen) return; // the rain waits
   time += dt;
   wait -= dt;
   if (wait <= 0) {
@@ -125,6 +194,7 @@ startLoop((dt) => {
     rain();
   }
   for (const { line } of world.step(dt)) sound.playNote(SCALE[line.note], { instrument: 'xylophone' });
+  collect();
   spud.update(dt);
 
   ctx.clearRect(0, 0, size.width, size.height);
@@ -144,6 +214,8 @@ startLoop((dt) => {
     for (const { points, color, ring, shake } of scene.lines) drawLine(ctx, points, color, ring, shake);
     for (const marble of scene.marbles) drawMarble(ctx, marble);
   }
+  for (const marble of world.marbles) drawLetter(ctx, marble);
+  drawBasket(ctx, basket, caught.slice(-10), caught.length);
   const bob = calm ? 0 : Math.sin(time * 1.6) * 3;
   spud.draw(ctx, { x: cloud.x, y: cloud.y - cloud.r * 1.35 + bob, r: cloud.r });
   drawCloud(ctx, cloud.x, cloud.y + bob, cloud.r);

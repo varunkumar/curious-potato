@@ -109,3 +109,23 @@ test('a resize keeps the relative places, and clear empties the world', () => {
   w.clear();
   expect([w.lines.length, w.marbles.length]).toEqual([0, 0]);
 });
+
+test('a marble that falls into the basket is caught, and no other marble', () => {
+  const w = world();
+  const basket = { left: 150, right: 250, top: 740, bottom: 820 };
+  const inside = w.drop(200, 700);
+  w.drop(60, 700);
+  const caught = [];
+  for (let i = 0; i < 60; i++) {
+    w.step(1 / 60);
+    caught.push(...w.catchInto(basket));
+  }
+  expect(caught).toEqual([inside]);
+});
+
+test('a marble that goes up through the basket is not caught', () => {
+  const w = world();
+  w.drop(200, 760, 0, -600);
+  w.step(1 / 60);
+  expect(w.catchInto({ left: 150, right: 250, top: 740, bottom: 820 })).toEqual([]);
+});
