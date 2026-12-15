@@ -4,6 +4,8 @@ import { createSpud } from '../shared/spud.js';
 import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
+import { mountHelp } from '../shared/help.js';
+import { HELP } from './help.js';
 import { createWorld } from './world.js';
 import { drawBasket, drawCloud, drawLetter, drawLine, drawMarble } from './draw.js';
 import { createLayer } from './gl.js';
@@ -82,6 +84,7 @@ const onCloud = ({ x, y }) =>
 const onBasket = ({ x, y }) => Math.abs(x - basket.x) < basket.width / 2 + 8 && y > basket.y - 24;
 
 mountButtons(sound);
+const help = mountHelp({ ...HELP, onOpen: () => touches.clear() });
 
 const clear = document.createElement('button');
 clear.type = 'button';
@@ -186,7 +189,7 @@ function collect() {
 }
 
 startLoop((dt) => {
-  if (panel.isOpen) return; // the rain waits
+  if (panel.isOpen || help.isOpen) return; // the rain waits
   time += dt;
   wait -= dt;
   if (wait <= 0) {
