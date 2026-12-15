@@ -9,7 +9,7 @@ import { HELP } from './help.js';
 import { createWorld } from './world.js';
 import { drawBasket, drawCloud, drawLetter, drawLine, drawMarble } from './draw.js';
 import { createLayer } from './gl.js';
-import { countShort, createBag, parseWords, READY } from './words.js';
+import { countShort, createBag, parseWords, READY, shortWords } from './words.js';
 import { createPanel } from './panel.js';
 import wordsUrl from './words.txt?url';
 import tamilUrl from './words-ta.txt?url';
@@ -139,7 +139,7 @@ function load(key) {
     .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
     .then((text) => {
       const list = parseWords(text);
-      target.words = { list, set: new Set(list) };
+      target.words = { list: shortWords(list, key), set: new Set(list) };
       check();
     })
     .catch((error) => {

@@ -14,9 +14,9 @@ test('each part of a line is one rod, and the stripes go on across the joints', 
 test('a marble is one ball with no length, and it comes after the lines', () => {
   const data = pack({
     lines: [{ points: [{ x: 0, y: 0 }, { x: 9, y: 0 }], color: '#000000' }],
-    marbles: [{ x: 50, y: 60, r: 10, color: '#00ff00', age: 1 }],
+    marbles: [{ x: 50, y: 60, r: 10, color: '#00ff00', age: 1, angle: 2.5 }],
   });
   const ball = rows(data)[1];
   expect(ball.slice(0, 8)).toEqual([50, 60, 50, 60, 10, 0, 1, 0]);
-  expect(ball.slice(8)).toEqual([1, 5, 0, 1]); // kind, roll angle, glow, opacity
+  expect(ball.slice(8)).toEqual([1, 2.5, 0, 1]); // kind, roll angle, glow, opacity
 });

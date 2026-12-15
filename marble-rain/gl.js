@@ -20,8 +20,8 @@ export function pack({ lines, marbles }) {
       along += Math.hypot(b.x - a.x, b.y - a.y);
     }
   }
-  for (const { x, y, r, color, age } of marbles) {
-    data.push(x, y, x, y, r, ...rgb(color), 1, x / r, 0, Math.min(1, age * 8));
+  for (const { x, y, r, color, age, angle = 0 } of marbles) {
+    data.push(x, y, x, y, r, ...rgb(color), 1, angle, 0, Math.min(1, age * 8));
   }
   return new Float32Array(data);
 }
