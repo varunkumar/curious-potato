@@ -17,6 +17,7 @@
     "wrangler": "4.173.1"
   },
   "dependencies": {
-    "interestfor": "1.0.14"
+    "interestfor": "1.0.14",
+    "three": "0.187.0"
   }
 }

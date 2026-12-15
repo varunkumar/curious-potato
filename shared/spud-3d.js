@@ -18,6 +18,7 @@ uniform vec2 res;
 uniform vec2 eye;      // -1..1, x right, y down (as the toy gives it)
 uniform float blink;   // 0..1
 uniform float happy;   // 0..1
+uniform float away;    // 0..1, 1 shows his back
 out vec4 outColor;
 
 const float SPAN = ${SPAN}; // half the view
@@ -37,7 +38,7 @@ float noise(vec3 x) {
 }
 
 // The head turns a little toward the pointer.
-vec3 turn(vec3 p) { p.xz = rot(eye.x * 0.28) * p.xz; p.yz = rot(eye.y * 0.16) * p.yz; return p; }
+vec3 turn(vec3 p) { p.xz = rot(eye.x * 0.28 + away * 3.14159) * p.xz; p.yz = rot(eye.y * 0.16) * p.yz; return p; }
 
 vec3 squashed(vec3 p) { float s = 1.0 - happy * 0.06; return vec3(p.x * s, p.y / s, p.z * s); }
 
@@ -229,7 +230,7 @@ function build(gl) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  return Object.fromEntries(['res', 'eye', 'blink', 'happy'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  return Object.fromEntries(['res', 'eye', 'blink', 'happy', 'away'].map((n) => [n, gl.getUniformLocation(program, n)]));
 }
 
 // Returns null where Spud cannot be 3D. render() returns null while the context is lost.
@@ -251,11 +252,11 @@ export function createBody(doc = globalThis.document) {
   });
 
   // side is in CSS pixels. The shader runs only when the pose or the size changes.
-  function render({ eyeX, eyeY, blink, happy }, side) {
+  function render({ eyeX, eyeY, blink, happy, away = 0 }, side) {
     if (!uniforms || gl.isContextLost()) return null;
     const size = Math.min(MAX_SIDE, Math.ceil(side * Math.min(globalThis.devicePixelRatio || 1, 2)));
     const step = (value, steps) => Math.round(value * steps) / steps;
-    const pose = [step(eyeX, 40), step(eyeY, 40), step(blink, 10), step(happy, 40)];
+    const pose = [step(eyeX, 40), step(eyeY, 40), step(blink, 10), step(happy, 40), step(away, 20)];
     const key = `${size},${pose}`;
     if (key !== drawn) {
       drawn = key;
@@ -265,6 +266,7 @@ export function createBody(doc = globalThis.document) {
       gl.uniform2f(uniforms.eye, pose[0], pose[1]);
       gl.uniform1f(uniforms.blink, pose[2]);
       gl.uniform1f(uniforms.happy, pose[3]);
+      gl.uniform1f(uniforms.away, pose[4]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     return canvas;

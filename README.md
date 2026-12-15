@@ -14,6 +14,9 @@ Toys:
   A long line has a low note. Drag the cloud to aim. Tap a line to remove it.
   Catch the letter marbles in the basket. Then press the star and make words in 2 minutes.
   Press **அ** to make Tamil words.
+- **Paper Pond** (`/paper-pond/`): tap or drag the water to make ripples. The ripples push 3 paper boats.
+  When a boat touches a lily, the lily opens and rings a soft note. Spud rides in one boat.
+  The pond uses Three.js. Without WebGL2, a flat pond takes its place.
 
 In each toy, the **?** button opens the instructions.
 

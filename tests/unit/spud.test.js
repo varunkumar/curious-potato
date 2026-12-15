@@ -125,3 +125,19 @@ test('draws the flat Spud when the 3D picture is not available', () => {
   expect(named('bezierCurveTo').length).toBeGreaterThan(0);
   expect(named('drawImage')).toHaveLength(0);
 });
+
+test('a Spud that faces away shows his back, turns round for a touch, and turns back', () => {
+  const s = createSpud({ away: true });
+  expect(s.state.away).toBe(1);
+  s.react();
+  run(s, 0.8);
+  expect(s.state.away).toBeLessThan(0.2);
+  run(s, 5);
+  expect(s.state.away).toBeGreaterThan(0.95);
+});
+
+test('a Spud that does not face away never turns his back', () => {
+  const s = createSpud();
+  run(s, 3);
+  expect(s.state.away).toBe(0);
+});
