@@ -71,11 +71,14 @@ export function drawBoat(ctx, boat) {
   ctx.restore();
 }
 
+export function drawSpud(ctx, { boats, spud }) {
+  const boat = boats.find((b) => b.spud);
+  spud.draw(ctx, { x: boat.x, y: boat.y - boat.r * 0.35, r: boat.r * 0.85 });
+}
+
 export function drawFlat(ctx, { width, height, ripples, boats, lilies, spud }) {
   drawWater(ctx, { width, height, ripples });
   for (const lily of lilies) drawLily(ctx, lily);
-  for (const boat of boats) {
-    drawBoat(ctx, boat);
-    if (boat.spud) spud.draw(ctx, { x: boat.x, y: boat.y - boat.r * 0.35, r: boat.r * 0.85 });
-  }
+  for (const boat of boats) drawBoat(ctx, boat);
+  drawSpud(ctx, { boats, spud });
 }

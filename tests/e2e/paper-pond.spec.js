@@ -55,3 +55,32 @@ test('a still pond with reduced motion does not move', async ({ page }) => {
   await page.waitForTimeout(700);
   expect(await page.screenshot({ clip })).toEqual(first);
 });
+
+test('the 3D view draws the pond', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  await tap(page);
+  await expect.poll(() => starts(page)).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('without WebGL2 the flat view stays', async ({ page }) => {
+  await open(page, { noGl: true });
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'flat');
+});
+
+test('a lost context gives the flat view, and a restored one gives 3D again', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  await page.evaluate(() => {
+    const gl = document.querySelector('canvas[data-layer="gl"]').getContext('webgl2');
+    window.__lose = gl.getExtension('WEBGL_lose_context');
+    window.__lose.loseContext();
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'flat');
+  await tap(page);
+  await expect.poll(() => starts(page)).toBeGreaterThan(0);
+  await page.evaluate(() => window.__lose.restoreContext());
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  expect(errors).toEqual([]);
+});

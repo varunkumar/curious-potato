@@ -7,14 +7,18 @@ import { mountHelp } from '../shared/help.js';
 import { HELP } from './help.js';
 import { createRipples } from './ripples.js';
 import { createBoats } from './boats.js';
-import { drawFlat } from './flat.js';
+import { drawFlat, drawSpud } from './flat.js';
 
 const TAP = 1; // strength of a tap drop
 const WAKE = 0.5; // strength of the longest wake that one move makes
 const RING = 0.8; // strength of the ring when a boat rings a lily
 const FAST = 2; // a calm pond fades twice as fast
+const SLOW_MS = 24; // a frame that takes longer than this is slow
+const SLOW_FOR = 2; // seconds of slow frames before the picture gets less sharp
+const SHARP_STEP = 0.25; // pixel ratio that a slow pond gives up
 
-const canvas = document.querySelector('canvas');
+const canvas = document.querySelector('canvas[data-layer="2d"]');
+const glCanvas = document.querySelector('canvas[data-layer="gl"]');
 const ctx = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = createSound();
@@ -22,9 +26,38 @@ const spud = createSpud({ calm });
 const ripples = createRipples({ size: matchMedia('(pointer: coarse)').matches ? 128 : 256 });
 let size = { width: 0, height: 0 };
 let pond;
+let scene = null; // the 3D view, when it works
+let ratio = Math.min(devicePixelRatio || 1, 2);
+let slow = 0;
+
+// Show the 3D view, or the flat one. The flat pond works with no WebGL2, and while the context is lost.
+function showView(view) {
+  document.body.dataset.view = view;
+}
+async function startScene() {
+  showView('flat');
+  if (typeof WebGL2RenderingContext === 'undefined') return;
+  try {
+    const { createScene } = await import('./scene.js');
+    scene = createScene(glCanvas, { size: ripples.size });
+    scene.setPixelRatio(ratio);
+    scene.resize(size.width, size.height);
+    showView('gl');
+  } catch {
+    scene = null; // no 3D here: the flat pond stays
+  }
+}
+glCanvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  scene?.dispose();
+  scene = null;
+  showView('flat');
+});
+glCanvas.addEventListener('webglcontextrestored', startScene);
 
 fitCanvas(canvas, (width, height) => {
   size = { width, height };
+  scene?.resize(width, height);
   if (pond) pond.resize(width, height);
   else pond = createBoats({ width, height, ripples, calm });
 });
@@ -63,5 +96,17 @@ startLoop((dt) => {
     }
     spud.update(dt);
   }
-  drawFlat(ctx, { ...size, ripples, boats: pond.boats, lilies: pond.lilies, spud });
+  const view = { ...size, ripples, boats: pond.boats, lilies: pond.lilies, spud };
+  if (scene) {
+    scene.render(view);
+    ctx.clearRect(0, 0, size.width, size.height); // the 2D canvas has only Spud on it
+    drawSpud(ctx, view);
+    slow = dt * 1000 > SLOW_MS ? slow + dt : 0;
+    if (slow > SLOW_FOR && ratio > 1) {
+      ratio = Math.max(1, ratio - SHARP_STEP);
+      scene.setPixelRatio(ratio);
+      slow = 0;
+    }
+  } else drawFlat(ctx, view);
 });
+startScene();
