@@ -91,3 +91,94 @@ test('with WebGL2 the toy shows the 3D view and the swipe draws yarn in it', asy
   expect(after.equals(before)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+// Swipe until the piece is finished. Work goes at a top speed, so a whole piece takes some seconds.
+async function finish(page) {
+  const canvas = page.locator('canvas[data-layer="2d"]');
+  for (let i = 0; i < 60 && (await canvas.getAttribute('data-done')) !== 'true'; i++) {
+    await swipe(page);
+    await page.waitForTimeout(250);
+  }
+  await expect(canvas).toHaveAttribute('data-done', 'true');
+}
+
+test('a finished piece plays the end tune', async ({ page }) => {
+  test.setTimeout(90000);
+  await open(page, { query: '?object=keychain' });
+  // Note how many sounds had played when the piece became finished.
+  await page.evaluate(() => {
+    const canvas = document.querySelector('canvas[data-layer="2d"]');
+    new MutationObserver(() => {
+      if (canvas.dataset.done === 'true' && window.__atDone === undefined) window.__atDone = window.__starts;
+    }).observe(canvas, { attributes: true, attributeFilter: ['data-done'] });
+  });
+  await finish(page);
+  await page.waitForTimeout(1500);
+  expect((await starts(page)) - (await page.evaluate(() => window.__atDone))).toBeGreaterThanOrEqual(7);
+});
+
+test('with reduced motion, a finished piece stands still', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, { query: '?object=keychain' });
+  await finish(page);
+  await page.waitForTimeout(2500); // the tune ends
+  const first = await page.screenshot();
+  await page.waitForTimeout(400);
+  expect((await page.screenshot()).equals(first)).toBe(true);
+});
+
+test('a lost 3D context shows the flat view, keeps the work and comes back', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  await swipe(page);
+  await expect.poll(() => laid(page)).toBeGreaterThan(0);
+  const kept = await laid(page);
+  await page.locator('canvas[data-layer="gl"]').evaluate((c) => {
+    window.__lose = c.getContext('webgl2').getExtension('WEBGL_lose_context');
+    window.__lose.loseContext();
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'flat');
+  expect(await laid(page)).toBeGreaterThanOrEqual(kept);
+  await page.evaluate(() => window.__lose.restoreContext());
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  expect(await laid(page)).toBeGreaterThanOrEqual(kept);
+  expect(errors).toEqual([]);
+});
+
+// How many pixels differ between two screenshots.
+const changedPixels = (page, a, b) => page.evaluate(async ([x, y]) => {
+  const load = async (b64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${b64}`;
+    await image.decode();
+    const copy = document.createElement('canvas');
+    copy.width = image.width;
+    copy.height = image.height;
+    const ctx = copy.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return ctx.getImageData(0, 0, image.width, image.height).data;
+  };
+  const [first, second] = [await load(x), await load(y)];
+  let count = 0;
+  for (let i = 0; i < first.length; i += 4) {
+    if (Math.abs(first[i] - second[i]) + Math.abs(first[i + 1] - second[i + 1]) + Math.abs(first[i + 2] - second[i + 2]) > 40) count++;
+  }
+  return count;
+}, [a.toString('base64'), b.toString('base64')]);
+
+for (const [width, height] of [[320, 568], [568, 320]]) {
+  test(`at ${width} x ${height} the yarn shows on the screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+    await page.locator('canvas[data-layer="2d"]').evaluate((c) => { c.style.opacity = '0'; });
+    const before = await page.screenshot();
+    for (let i = 0; i < 4; i++) { // lay several rounds
+      await swipe(page);
+      await page.waitForTimeout(300);
+    }
+    await page.waitForTimeout(400);
+    expect(await changedPixels(page, before, await page.screenshot())).toBeGreaterThan(width * height * 0.01);
+  });
+}

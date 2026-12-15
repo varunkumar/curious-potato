@@ -52,9 +52,9 @@ describe('layoutStitches', () => {
     const p = pattern('heart');
     const stitches = layoutStitches(p);
     const tip = p.parts[0];
-    const top = tip.rounds[5];
     for (const [id, side] of [['lobeL', 1], ['lobeR', -1]]) {
       const lobe = p.parts.find((part) => part.id === id);
+      const top = tip.rounds[lobe.attach.round];
       const origin = { x: side * top.r * lobe.attach.out, y: top.y, z: 0 };
       const first = stitches.find((s) => s.part === id && s.round === 0 && s.index === 0);
       expect(dist(first, origin)).toBeCloseTo(lobe.rounds[0].r, 5);

@@ -1,6 +1,6 @@
 // The 3D view of the work. This is the only file that imports Three.js.
 import {
-  AmbientLight, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, Matrix4, MeshBasicMaterial,
+  AmbientLight, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Group, Mesh, HemisphereLight, InstancedMesh, Matrix4, MeshBasicMaterial,
   MeshStandardMaterial, PerspectiveCamera, RepeatWrapping, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { focusOf } from './stitches.js';
@@ -10,7 +10,9 @@ const FIT = 1.12; // the work fills the screen, less this share
 const EASE = 3.5; // how fast the camera follows the work, per second
 const SQUASH_SECONDS = 0.15;
 const GHOST_OPACITY = 0.12;
-const SPUD_HIDE = 0.7;
+const SPUD_HIDE = 0.45; // Spud is this share of the first rounds, so the yarn covers him
+const SWAY = 0.09; // radians, the swing of a finished piece
+const HOOK_EASE = 12; // how fast the hook follows the newest stitch, per second
 
 // A yarn texture: twisted plies, made in code. Light and dark lines slant like the fibers of a strand.
 function yarnTexture() {
@@ -94,7 +96,7 @@ export function createScene(canvas, { stitches }) {
   work.count = 0;
   ghost.count = total;
   const bases = stitches.map((s) => baseMatrix(s));
-  const scales = stitches.map((s) => [s.w * 0.62, s.h * 0.78, s.w * 0.55]); // a little more than the cell, so stitches overlap
+  const scales = stitches.map((s) => [s.w * 1.08, s.h * 1.32, s.w * 0.85]); // more than the cell, so the stitches overlap like fabric
   const shape = new Matrix4();
   const scaled = new Matrix4();
   const place = (mesh, slot, i, k) => {
@@ -112,8 +114,20 @@ export function createScene(canvas, { stitches }) {
   ghost.instanceMatrix.needsUpdate = true;
   work.instanceColor.needsUpdate = true;
 
+  // The crochet hook. Its tip rests on the newest stitch, and its handle points away from the work.
+  const unit = stitches.reduce((sum, s) => sum + s.w, 0) / Math.max(1, total);
+  const hookLength = unit * 7;
+  const hookMaterial = new MeshStandardMaterial({ color: 0xf08a4b, roughness: 0.4, metalness: 0.3 });
+  const hookGeometry = new CylinderGeometry(unit * 0.14, unit * 0.1, hookLength, 10);
+  const hook = new Mesh(hookGeometry, hookMaterial);
+  hook.visible = false;
+  const hookAt = new Vector3();
+  const hookWant = new Vector3();
+  const hookDir = new Vector3();
+  const up = new Vector3(0, 1, 0);
+
   const group = new Group();
-  group.add(ghost, work);
+  group.add(ghost, work, hook);
   scene.add(group);
 
   let width = 1;
@@ -123,6 +137,7 @@ export function createScene(canvas, { stitches }) {
   let recent = 0; // stitches from this index may still squash in
   let focus = null; // the eased point and distance of the camera
   let lastTime = null;
+  let sway = 0; // 0 to 1, the swing of a finished piece grows in
 
   function resize(w, h) {
     width = w;
@@ -138,7 +153,7 @@ export function createScene(canvas, { stitches }) {
     return (radius * FIT) / Math.min(half, half * camera.aspect);
   }
 
-  function render({ laid, spin, time, calm }) {
+  function render({ laid, spin, time, calm, done = false }) {
     const count = Math.max(0, Math.min(Math.floor(laid), total));
     const dt = lastTime === null ? 1 : Math.min(0.1, Math.max(0, time - lastTime));
     lastTime = time;
@@ -147,16 +162,18 @@ export function createScene(canvas, { stitches }) {
     }
     for (let i = laidBefore; i < count; i++) born[i] = time;
     laidBefore = count;
-    while (recent < count && time - born[recent] > SQUASH_SECONDS) recent++;
+    let changed = false;
+    while (recent < count && time - born[recent] > SQUASH_SECONDS) { // a stitch that finished its squash, even between two frames, gets its full size
+      place(work, recent, recent, 1);
+      recent++;
+      changed = true;
+    }
     for (let i = recent; i < count; i++) {
       const t = Math.max(0, Math.min(1, (time - born[i]) / SQUASH_SECONDS));
       place(work, i, i, Math.max(0.01, easeOutBack(t)));
+      changed = true;
     }
-    if (recent < count) work.instanceMatrix.needsUpdate = true;
-    else if (count > 0) { // settle the last squash to the full size
-      place(work, count - 1, count - 1, 1);
-      work.instanceMatrix.needsUpdate = true;
-    }
+    if (changed) work.instanceMatrix.needsUpdate = true;
     work.count = count;
     ghost.count = total - count;
 
@@ -168,6 +185,22 @@ export function createScene(canvas, { stitches }) {
     focus.distance += (wanted.distance - focus.distance) * k;
     camera.position.set(0, focus.y + focus.distance * 0.22, focus.distance);
     camera.lookAt(0, focus.y, 0);
+    // The hook rests on the newest stitch. It bobs a little while the work goes on. A finished piece has no hook.
+    hook.visible = count > 0 && !done;
+    if (hook.visible) {
+      const s = stitches[count - 1];
+      const n = [Math.cos(s.pitch) * Math.cos(s.yaw), Math.sin(s.pitch), Math.cos(s.pitch) * Math.sin(s.yaw)];
+      const bob = calm ? 0 : Math.sin(time * 5) * unit * 0.12;
+      hookDir.set(n[0], n[1] + 0.7, n[2]).normalize();
+      hookWant.set(s.x + n[0] * (unit * 0.5 + bob) + hookDir.x * hookLength / 2, s.y + n[1] * (unit * 0.5 + bob) + hookDir.y * hookLength / 2, s.z + n[2] * (unit * 0.5 + bob) + hookDir.z * hookLength / 2);
+      if (hookAt.lengthSq() === 0 || calm) hookAt.copy(hookWant);
+      else hookAt.lerp(hookWant, 1 - Math.exp(-HOOK_EASE * dt));
+      hook.position.copy(hookAt);
+      hook.quaternion.setFromUnitVectors(up, hookDir);
+    }
+    // A finished piece swings like a keychain. With calm, it stands still.
+    sway = done && !calm ? Math.min(1, sway + dt) : 0;
+    group.rotation.z = Math.sin(time * 2.2) * SWAY * sway;
     group.rotation.y = spin;
     renderer.render(scene, camera);
   }
@@ -192,6 +225,8 @@ export function createScene(canvas, { stitches }) {
       material.dispose();
       ghostMaterial.dispose();
       texture.dispose();
+      hookGeometry.dispose();
+      hookMaterial.dispose();
       work.dispose();
       ghost.dispose();
       renderer.dispose();

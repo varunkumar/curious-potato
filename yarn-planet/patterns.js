@@ -13,7 +13,14 @@ function rounds(counts, size = 1) {
 const part = (id, color, counts, size = 1, attach) => ({ id, color, rounds: rounds(counts, size), ...(attach && { attach }) });
 const on = (to, round, yaw, tilt, out = 1) => ({ to, round, yaw, tilt, out });
 
-const BALL = [6, 12, 18, 24, 30, 30, 24, 18, 12, 6];
+// Stitch counts of a round ball: `max` stitches at the widest round, over `count` rounds, with a smooth curve.
+function ball(max, count) {
+  const counts = Array.from({ length: count }, (_, i) => Math.max(6, 2 * Math.round((max * Math.sin((Math.PI * (i + 0.5)) / count)) / 2)));
+  for (let i = 1; i < count; i++) counts[i] = Math.min(counts[i], counts[i - 1] * 2); // a round has at most double the stitches of the one before
+  for (let i = count - 2; i >= 0; i--) counts[i] = Math.min(counts[i], counts[i + 1] * 2);
+  return counts;
+}
+const BALL = ball(30, 11);
 const SMALL = [4, 6, 4];
 
 export const PATTERNS = [
@@ -61,8 +68,8 @@ export const PATTERNS = [
     name: 'Pumpkin',
     icon: '<path d="M12 7c-6-2-9 2-9 6s3 7 9 7 9-3 9-7-3-8-9-6zM12 7V4M12 7c-2 3-2 9 0 13"/>',
     parts: [
-      part('body', '#f28b2c', [6, 12, 18, 24, 30, 36, 40, 40, 40, 36, 30, 24, 18, 12, 6]),
-      part('stem', '#5a9a3c', [6, 8, 8, 8], 1, on('body', 14, 0, 0, 0)),
+      part('body', '#f28b2c', ball(42, 12)),
+      part('stem', '#5a9a3c', [6, 8, 8, 8], 1, on('body', 11, 0, 0, 0)),
     ],
   },
   {
@@ -95,7 +102,7 @@ export const PATTERNS = [
     icon: '<circle cx="12" cy="14" r="6"/><path d="M12 8V4M9.500 4h5"/>',
     parts: [
       part('ball', '#4aa3df', BALL),
-      part('loop', '#f2c14e', [6, 6, 6, 6, 6, 6, 6, 6, 6, 6], 0.5, on('ball', 9, 0, 0.3, 0)),
+      part('loop', '#f2c14e', [6, 6, 6, 6, 6, 6, 6, 6, 6, 6], 0.5, on('ball', BALL.length - 1, 0, 0.3, 0)),
     ],
   },
   {
@@ -103,9 +110,9 @@ export const PATTERNS = [
     name: 'Heart',
     icon: '<path d="M12 20C4 14 3 9 5.500 6.500 8 4 11 5 12 8c1-3 4-4 6.500-1.500S20 14 12 20z"/>',
     parts: [
-      part('tip', '#e8365d', [6, 10, 14, 18, 22, 26]),
-      part('lobeL', '#e8365d', [6, 12, 18, 24, 24, 18, 12, 6], 1, on('tip', 5, 0, 0.6, 0.5)),
-      part('lobeR', '#e8365d', [6, 12, 18, 24, 24, 18, 12, 6], 1, on('tip', 5, Math.PI, 0.6, 0.5)),
+      part('tip', '#e8365d', [6, 10, 14, 18, 22, 26, 30]),
+      part('lobeL', '#e8365d', [6, 12, 16, 18, 18, 16, 12, 6], 1, on('tip', 6, 0, 0.5, 0.85)),
+      part('lobeR', '#e8365d', [6, 12, 16, 18, 18, 16, 12, 6], 1, on('tip', 6, Math.PI, 0.5, 0.85)),
     ],
   },
 ];
