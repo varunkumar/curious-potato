@@ -37,7 +37,7 @@ Added 2026-12-15.
 - Each marble has a letter. A basket at the bottom catches marbles. A drag moves it.
 - The basket has no limit. It shows its last 10 marbles and a count.
 - The star button works when the caught letters give 10 or more words of 3 and 4 letters.
-- A round lasts 60 s. The rain waits during a round.
+- A round lasts 120 s. The rain waits during a round.
 - A word has 3 to 7 letters. A letter can be used more than once. A word counts once.
 - Stars: 1 for 3 letters, 1 more for each more letter, 1 more for J, K, Q, V, W, X or Z.
 - A word gets 5 stars at most.

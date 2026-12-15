@@ -12,11 +12,14 @@ import { createLayer } from './gl.js';
 import { countShort, createBag, parseWords, READY } from './words.js';
 import { createPanel } from './panel.js';
 import wordsUrl from './words.txt?url';
+import tamilUrl from './words-ta.txt?url';
 
 const RAIN = 0.9; // seconds between two drops
 const DRAG = 8; // pixels before a touch is a drag
 const SPACING = 12; // pixels between two points of a drawn line
 const PREVIEW = '#d9d3ea'; // a line that a finger still draws
+const URLS = { en: wordsUrl, ta: tamilUrl };
+const CHOICE = 'marble-rain-language';
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -27,9 +30,14 @@ const spud = createSpud({ calm });
 const touches = new Map(); // each finger draws a line or holds the cloud
 const cloud = { x: 0, y: 0, r: 0 };
 const basket = { x: 0, y: 0, width: 0, height: 40 };
-const bag = createBag();
-let caught = []; // the marbles in the basket
-let words = null; // the word list, when it has loaded
+// Each language has its own letters, basket and word list.
+const games = Object.fromEntries(Object.keys(URLS).map((key) =>
+  [key, { bag: createBag(Math.random, key), caught: [], words: null, loading: null }]));
+let lang = 'en';
+try {
+  if (localStorage.getItem(CHOICE) === 'ta') lang = 'ta';
+} catch { /* storage is blocked */ }
+let game = games[lang];
 let size = { width: 0, height: 0 };
 let world;
 let time = 0;
@@ -72,7 +80,7 @@ addEventListener('load', () => {
 }, { once: true });
 
 function drop(x, y) {
-  world.drop(x + (Math.random() - 0.5) * 6, y, (Math.random() - 0.5) * 30).letter = bag();
+  world.drop(x + (Math.random() - 0.5) * 6, y, (Math.random() - 0.5) * 30).letter = game.bag();
 }
 const rain = () => {
   drop(cloud.x, cloud.y + cloud.r);
@@ -102,35 +110,62 @@ play.className = 'button play';
 play.disabled = true;
 play.setAttribute('aria-label', 'Make words');
 play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>';
-document.body.append(clear, play);
+const language = document.createElement('button');
+language.type = 'button';
+language.className = 'button language';
+language.setAttribute('aria-label', 'Tamil words');
+
+document.body.append(clear, play, language);
 
 const panel = createPanel({
   sound,
   onEnd(finished) {
     if (!finished) return; // a round that the player left keeps the letters
-    caught = [];
+    game.caught = [];
     check();
   },
 });
 
 // The button works when the letters in the basket give enough words.
 function check() {
-  const letters = new Set(caught.map((marble) => marble.letter));
-  play.disabled = !words || countShort(words.list, letters) < READY;
+  const letters = new Set(game.caught.map((marble) => marble.letter));
+  play.disabled = !game.words || countShort(game.words.list, letters, lang) < READY;
 }
 
-fetch(wordsUrl)
-  .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
-  .then((text) => {
-    const list = parseWords(text);
-    words = { list, set: new Set(list) };
-    check();
-  })
-  .catch((error) => console.warn('No word game:', error));
+// A word list loads only when its language is in use.
+function load(key) {
+  const target = games[key];
+  target.loading ??= fetch(URLS[key])
+    .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
+    .then((text) => {
+      const list = parseWords(text);
+      target.words = { list, set: new Set(list) };
+      check();
+    })
+    .catch((error) => {
+      target.loading = null; // the next switch tries again
+      console.warn('No word game:', error);
+    });
+}
+
+function speak(next) {
+  lang = next;
+  game = games[lang];
+  language.setAttribute('aria-pressed', lang === 'ta');
+  load(lang);
+  check();
+}
+
+language.addEventListener('click', () => {
+  speak(lang === 'ta' ? 'en' : 'ta');
+  world.clearMarbles(); // they have letters of the other language
+  try { localStorage.setItem(CHOICE, lang); } catch { /* storage is blocked */ }
+});
+speak(lang);
 
 play.addEventListener('click', () => {
   touches.clear();
-  panel.open(words.set, caught.map((marble) => marble.letter));
+  panel.open(game.words.set, game.caught.map((marble) => marble.letter), lang);
 });
 
 addEventListener('pointermove', (event) => {
@@ -181,8 +216,8 @@ function collect() {
   const half = basket.width / 2;
   const box = { left: basket.x - half, right: basket.x + half, top: basket.y - 12, bottom: basket.y + basket.height + 24 };
   for (const marble of world.catchInto(box)) {
-    caught.push({ letter: marble.letter, color: colors.blobs[marble.color] });
-    sound.playNote(SCALE[caught.length % SCALE.length] * 2, { instrument: 'bell' });
+    game.caught.push({ letter: marble.letter, color: colors.blobs[marble.color] });
+    sound.playNote(SCALE[game.caught.length % SCALE.length] * 2, { instrument: 'bell' });
     spud.react(0.8);
     check();
   }
@@ -218,7 +253,7 @@ startLoop((dt) => {
     for (const marble of scene.marbles) drawMarble(ctx, marble);
   }
   for (const marble of world.marbles) drawLetter(ctx, marble);
-  drawBasket(ctx, basket, caught.slice(-10), caught.length);
+  drawBasket(ctx, basket, game.caught.slice(-10), game.caught.length);
   const bob = calm ? 0 : Math.sin(time * 1.6) * 3;
   spud.draw(ctx, { x: cloud.x, y: cloud.y - cloud.r * 1.35 + bob, r: cloud.r });
   drawCloud(ctx, cloud.x, cloud.y + bob, cloud.r);
