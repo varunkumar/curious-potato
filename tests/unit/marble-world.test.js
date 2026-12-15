@@ -147,3 +147,17 @@ test('a marble that falls with no contact does not turn', () => {
   run(w, 0.3);
   expect(marble.angle).toBe(0);
 });
+
+test('the turn of a rolling marble is smooth: its spin does not jump from one frame to the next', () => {
+  const w = world();
+  w.addLine([{ x: 60, y: 300 }, { x: 340, y: 420 }]);
+  const marble = w.drop(88, 200);
+  let last = 0;
+  let worst = 0;
+  for (let i = 0; i < 100; i++) {
+    w.step(1 / 60);
+    worst = Math.max(worst, Math.abs(marble.spin - last));
+    last = marble.spin;
+  }
+  expect(worst).toBeLessThan(4); // a jump to the speed of the roll would be about 13
+});

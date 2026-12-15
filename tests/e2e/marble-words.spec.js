@@ -51,4 +51,10 @@ test('closing a round keeps the letters, and the timer ends a round', async ({ p
   await play.click();
   await page.clock.runFor(121_000);
   await expect(panel.getByRole('button', { name: 'Play again' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Keep going' }).click();
+  await expect(panel.getByRole('button', { name: 'Submit word' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Keep going' })).toBeHidden();
+  await panel.getByRole('button', { name: 'End round' }).click();
+  await expect(panel.getByRole('button', { name: 'Play again' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Keep going' })).toBeHidden();
 });

@@ -56,9 +56,10 @@
     :is(.found, .keys).more-down { --down: 28px; }
     .words footer { display: flex; justify-content: space-between; }
     .words .send { width: 96px; border-radius: 24px; background: #ffd76a; }
-    .words .again, .words.over :is(.keys, .forms, .entry, progress, .time, footer .button) { display: none; }
+    .words :is(.again, .more), .words.over :is(.keys, .forms, .entry, progress, .time, footer .button) { display: none; }
+    .words.free :is(progress, .time) { visibility: hidden; }
     .words.over footer { justify-content: center; }
-    .words.over footer .again { display: grid; }
+    .words.over footer .again, .words.over.late footer .more { display: grid; }
     .words.over .total { grid-column: 2; justify-self: center; font-size: 2.6rem; }
     @media (prefers-reduced-motion: reduce) { .button.play:enabled, .entry.bad { animation: none; } }
   </style>

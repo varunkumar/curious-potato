@@ -52,7 +52,7 @@ export function createWorld({ width, height, notes = 7 }) {
   const radius = () => clamp(Math.min(size.width, size.height) * 0.042, 14, 20);
 
   function drop(x, y, vx = 0, vy = 0) {
-    const marble = { x, y, vx, vy, angle: 0, spin: 0, r: radius(), age: 0, color: dropped++ % notes, rang: new Map() };
+    const marble = { x, y, vx, vy, angle: 0, spin: 0, roll: 0, r: radius(), age: 0, color: dropped++ % notes, rang: new Map() };
     marbles.push(marble);
     if (marbles.length > MAX_MARBLES) marbles.shift();
     return marble;
@@ -92,9 +92,8 @@ export function createWorld({ width, height, notes = 7 }) {
     const ny = spot.d ? (marble.y - spot.y) / spot.d : -1;
     marble.x = spot.x + nx * gap;
     marble.y = spot.y + ny * gap;
-    // The marble rolls: its turn follows its speed along the line.
-    const along = (marble.vx * -ny + marble.vy * nx) / marble.r;
-    marble.spin += (along - marble.spin) * Math.min(1, 120 * dt);
+    // The marble rolls on the line. `roll` is the turn that fits its speed along the line.
+    marble.roll = (marble.vx * -ny + marble.vy * nx) / marble.r;
     const into = -(marble.vx * nx + marble.vy * ny);
     if (into <= 0) return;
     const back = into > SOFT ? into * (1 + BOUNCE) : into;
@@ -148,6 +147,7 @@ export function createWorld({ width, height, notes = 7 }) {
         }
         marble.x += marble.vx * dt;
         marble.y += marble.vy * dt;
+        marble.spin += (marble.roll - marble.spin) * Math.min(1, 20 * dt); // eases, so the turn does not jump
         marble.angle += marble.spin * dt;
       }
       for (let i = 0; i < marbles.length; i++) {

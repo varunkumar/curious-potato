@@ -44,3 +44,11 @@ test('a round takes each good word once, until the time ends', () => {
   expect(round.left(90_000)).toBe(0);
   expect([round.found, round.total]).toEqual([[{ word: 'tree', stars: 2 }], 2]);
 });
+
+test('after the time is up, a round can go on with no limit', () => {
+  const round = createRound({ words: new Set(['tea']), letters: new Set('tea'), seconds: 1, now: 0 });
+  expect(round.add('tea', 5000)).toEqual({ ok: false, reason: 'over' });
+  round.resume();
+  expect(round.add('tea', 900000).ok).toBe(true);
+  expect(round.total).toBeGreaterThan(0);
+});

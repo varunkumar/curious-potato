@@ -80,9 +80,10 @@ export function stars(word, lang = /[\u0b80-\u0bff]/.test(word) ? 'ta' : 'en') {
 export function createRound({ words, letters, lang = 'en', seconds = SECONDS, now }) {
   const end = now + seconds * 1000;
   const found = [];
+  let free = false; // after the time is up, a player can keep going with no limit
   const left = (time) => Math.max(0, Math.ceil((end - time) / 1000));
   function refuse(word, time) {
-    if (!left(time)) return 'over';
+    if (!free && !left(time)) return 'over';
     const parts = RULES[lang].split(word);
     if (parts.length < RULES[lang].shortest) return 'short';
     if (!fits(parts, letters)) return 'letters';
@@ -92,6 +93,7 @@ export function createRound({ words, letters, lang = 'en', seconds = SECONDS, no
   return {
     found,
     left,
+    resume() { free = true; },
     get total() { return found.reduce((sum, one) => sum + one.stars, 0); },
     add(word, time) {
       const reason = refuse(word, time);

@@ -8,6 +8,7 @@ const CLOSE = icon('M6 6l12 12M18 6 6 18');
 const DELETE = icon('M9 6h11v12H9l-6-6zM12 9l5 6m0-6-5 6');
 const SEND = icon('M5 13l5 5 9-11');
 const FLAG = icon('M6 21V4m0 1h11l-2.5 4L17 13H6');
+const MORE = icon('M8 5v14l11-7z');
 const AGAIN = icon('M19 12a7 7 0 1 1-2.5-5.4M17 3v4h-4');
 
 const starText = (count) => '★'.repeat(count);
@@ -33,6 +34,7 @@ export function createPanel({ sound, onEnd }) {
   let round = null;
   let word = '';
   let over = false;
+  let resumed = false;
   let letters = new Set();
   let lang = 'en';
   let clock = 0;
@@ -46,13 +48,14 @@ export function createPanel({ sound, onEnd }) {
   const shapes = make('div', { class: 'forms', role: 'group', 'aria-label': 'Letter forms' });
   const erase = button('Delete letter', DELETE, () => type(shorter()), 'button');
   const send = button('Submit word', SEND, submit, 'button send');
-  const stop = button('End round', FLAG, finish, 'button');
+  const stop = button('End round', FLAG, () => finish(), 'button');
+  const more = button('Keep going', MORE, resume, 'button more');
   const again = button('Play again', AGAIN, () => dialog.close(), 'button again');
   const close = button('Close', CLOSE, () => dialog.close(), 'button shut');
 
   const dialog = make('dialog', { class: 'words', 'aria-label': 'Make words' },
     make('header', {}, close, time, total), bar, list, entry, shapes, keys,
-    make('footer', {}, erase, stop, send, again));
+    make('footer', {}, erase, stop, send, more, again));
   document.body.append(dialog);
 
   // A fade shows that a scroll area has more above or below. Phones hide the scroll bar.
@@ -114,15 +117,26 @@ export function createPanel({ sound, onEnd }) {
     const left = round.left(performance.now());
     time.textContent = left;
     bar.value = left;
-    if (!left) finish();
+    if (!left) finish(true);
   }
 
-  function finish() {
+  // When the time is up, the player can keep going once. The round then has no time limit.
+  function finish(timeUp = false) {
     if (over) return;
     over = true;
     clearInterval(clock);
     dialog.classList.add('over');
-    again.focus();
+    dialog.classList.toggle('late', timeUp && !resumed);
+    (timeUp && !resumed ? more : again).focus();
+  }
+
+  function resume() {
+    resumed = true;
+    over = false;
+    round.resume();
+    dialog.classList.remove('over', 'late');
+    dialog.classList.add('free');
+    type('');
   }
 
   dialog.addEventListener('keydown', (event) => {
@@ -147,7 +161,8 @@ export function createPanel({ sound, onEnd }) {
     for (const element of [list, entry, keys, shapes]) element.lang = lang;
     shapes.hidden = lang !== 'ta';
     over = false;
-    dialog.classList.remove('over');
+    resumed = false;
+    dialog.classList.remove('over', 'late', 'free');
     list.replaceChildren();
     total.textContent = '★ 0';
     type('');
