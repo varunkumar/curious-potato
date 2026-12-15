@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/shared/base.css">
   <style>
     canvas[aria-hidden] { pointer-events: none; }
+    body[data-view="flat"] canvas[data-layer="gl"] { visibility: hidden; }
     .pick {
       position: fixed;
       z-index: 1;
@@ -41,6 +42,7 @@
 <body class="toy" data-view="flat">
   <main>
     <canvas data-layer="2d" role="img" aria-label="A small crochet toy that grows as you swipe, with Spud inside"></canvas>
+    <canvas data-layer="gl" aria-hidden="true"></canvas>
   </main>
   <script type="module" src="/yarn-planet/main.js"></script>
 </body>

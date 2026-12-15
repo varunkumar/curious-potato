@@ -77,3 +77,17 @@ test('an unknown object falls back to the strawberry', async ({ page }) => {
   await expect(page.locator('canvas[data-layer="2d"]')).toHaveAttribute('data-object', 'strawberry');
   expect(errors).toEqual([]);
 });
+
+test('with WebGL2 the toy shows the 3D view and the swipe draws yarn in it', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
+  // Look at the 3D layer alone. A WebGL canvas reads back empty outside its frame, so compare screenshots.
+  await page.locator('canvas[data-layer="2d"]').evaluate((c) => { c.style.opacity = '0'; });
+  const before = await page.screenshot();
+  await swipe(page);
+  await expect.poll(() => laid(page)).toBeGreaterThan(0);
+  await page.waitForTimeout(400); // the new stitches finish their squash
+  const after = await page.screenshot();
+  expect(after.equals(before)).toBe(false);
+  expect(errors).toEqual([]);
+});
