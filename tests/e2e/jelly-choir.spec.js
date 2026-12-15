@@ -5,6 +5,9 @@ import { composeLayout } from '../../jelly-choir/staff.js';
 // Count oscillator starts to know that a note played.
 async function open(page) {
   await page.addInitScript(() => {
+    // These tests count the sounds of the melody, so the layers are off.
+    localStorage.setItem('cp-chords', '0');
+    localStorage.setItem('cp-beat', '0');
     window.__starts = 0;
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {

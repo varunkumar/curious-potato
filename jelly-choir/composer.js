@@ -6,11 +6,14 @@ const AHEAD = 0.15; // sounds are asked for this early, so that they start on ti
 const TAIL = 0.8; // wait after the last note
 const STALL = 1; // a longer gap between frames stops the replay
 
-export function createComposer(song) {
+// `backing` gives the sounds under the tune, as { t, ... } in time order.
+export function createComposer(song, backing = () => []) {
   let mode = 'idle';
   let base = 0;
   let origin = null;
   let queue = [];
+  let under = [];
+  let askedUnder = 0;
   let asked = 0;
   let shown = 0;
   let last = 0;
@@ -20,7 +23,8 @@ export function createComposer(song) {
   function start(now) {
     mode = 'play';
     queue = song.notes.filter((entry) => entry.t >= cursor);
-    asked = shown = 0;
+    under = backing().filter((event) => event.t >= cursor);
+    asked = shown = askedUnder = 0;
     origin = now - cursor;
     last = now;
   }
@@ -59,17 +63,18 @@ export function createComposer(song) {
       if (now - origin > MAX_SECONDS) mode = 'idle';
       else song.add({ t: now - origin, note, inst: this.instrument });
     },
-    // The notes to sound (with their delay) and the notes to show in this frame.
+    // The notes and the backing to sound (with their delay) and the notes to show in this frame.
     tick(now) {
       const schedule = [];
       const show = [];
+      const back = [];
       if (mode === 'record' && origin !== null && now - origin > MAX_SECONDS) mode = 'idle';
-      if (mode !== 'play') return { schedule, show };
+      if (mode !== 'play') return { schedule, show, back };
       const stalled = now - last > STALL;
       last = now;
       if (stalled) {
         mode = 'idle';
-        return { schedule, show };
+        return { schedule, show, back };
       }
       const position = now - origin;
       cursor = Math.max(0, position);
@@ -77,12 +82,16 @@ export function createComposer(song) {
         const entry = queue[asked++];
         schedule.push({ ...entry, delay: Math.max(0, entry.t - position) });
       }
+      while (askedUnder < under.length && under[askedUnder].t <= position + AHEAD) {
+        const event = under[askedUnder++];
+        back.push({ ...event, delay: Math.max(0, event.t - position) });
+      }
       while (shown < queue.length && queue[shown].t <= position) show.push(queue[shown++]);
       if (shown === queue.length && position > song.end + TAIL) {
         mode = 'idle';
         cursor = 0;
       }
-      return { schedule, show };
+      return { schedule, show, back };
     },
   };
 }

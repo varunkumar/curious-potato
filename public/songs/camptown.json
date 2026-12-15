@@ -1,6 +1,7 @@
 {
   "app": "curious-potato",
   "version": 1,
+  "backing": {"style":"pop","pickup":0,"chords":"C:4 C:4 G:4 G:4 C:4 C:4 G:4 C:4"},
   "notes": [
     {"t":0,"note":3,"inst":"harmonium"},
     {"t":0.4,"note":3,"inst":"harmonium"},
@@ -22,7 +23,7 @@
     {"t":8.8,"note":2,"inst":"harmonium","beats":2},
     {"t":9.6,"note":1,"inst":"harmonium"},
     {"t":10,"note":2,"inst":"harmonium"},
-    {"t":10.4,"note":1,"inst":"harmonium"},
-    {"t":10.8,"note":0,"inst":"harmonium","beats":3}
+    {"t":10.4,"note":1,"inst":"harmonium","beats":2},
+    {"t":11.2,"note":0,"inst":"harmonium","beats":3}
   ]
 }

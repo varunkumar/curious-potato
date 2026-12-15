@@ -1,6 +1,7 @@
 {
   "app": "curious-potato",
   "version": 1,
+  "backing": {"style":"pop","pickup":0,"chords":"C:4 F:2 C:2 F:2 C:2 G:2 C:2 C:2 F:2 C:2 G:2 C:2 F:2 C:2 G:2 C:4 F:2 C:2 F:2 C:2 G:2 C:2"},
   "notes": [
     {"t":0,"note":0,"inst":"bell"},
     {"t":0.4,"note":0,"inst":"bell"},

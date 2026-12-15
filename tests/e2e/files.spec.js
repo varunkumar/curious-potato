@@ -12,6 +12,9 @@ const starts = (page) => page.evaluate(() => window.__starts);
 
 async function open(page, tune) {
   await page.addInitScript((seed) => {
+    // These tests count the sounds of the melody, so the layers are off.
+    localStorage.setItem('cp-chords', '0');
+    localStorage.setItem('cp-beat', '0');
     window.__starts = 0;
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {

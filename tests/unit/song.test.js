@@ -55,13 +55,13 @@ describe('tune file', () => {
   const notes = [{ t: 0, note: 2, inst: 'bell' }, { t: 0.4, note: 5, inst: 'sitar' }];
 
   it('restores the same notes', () => {
-    expect(parseTune(tuneFile(notes))).toEqual(notes);
+    expect(parseTune(tuneFile(notes))).toEqual({ notes, backing: null });
   });
 
   it('sorts and cleans the notes', () => {
     const text = JSON.stringify({ app: 'curious-potato', version: 1, notes: [
       { t: 2, note: 1, inst: 'kazoo', extra: true }, { t: 1, note: 0, inst: 'flute' }, { t: 1, note: 40 }] });
-    expect(parseTune(text)).toEqual([{ t: 1, note: 0, inst: 'flute' }, { t: 2, note: 1, inst: 'voice' }]);
+    expect(parseTune(text).notes).toEqual([{ t: 1, note: 0, inst: 'flute' }, { t: 2, note: 1, inst: 'voice' }]);
   });
 
   it('refuses other files', () => {
@@ -86,7 +86,7 @@ describe('note length', () => {
     const song = createSong(memory(JSON.stringify([1, 2, 3, 4, 'x'].map((beats, t) => ({ t, note: 0, inst: 'voice', beats })))));
     expect(song.notes.map((n) => n.beats)).toEqual([undefined, 2, 3, undefined, undefined]);
     expect(song.notes.map(held)).toEqual([0, BEAT, 2 * BEAT, 0, 0]);
-    expect(parseTune(tuneFile(song.notes))).toEqual(song.notes);
+    expect(parseTune(tuneFile(song.notes)).notes).toEqual(song.notes);
   });
 
   it('ends the tune when the last held note ends', () => {
@@ -120,5 +120,37 @@ describe('notes between the blob pitches', () => {
     expect(pitch({ note: 1 }, freqs)).toBe(200);
     expect(pitch({ note: 0, shift: 12 }, freqs)).toBeCloseTo(200);
     expect(pitch({ note: 1, shift: -12 }, freqs)).toBeCloseTo(100);
+  });
+});
+
+describe('chart of a tune', () => {
+  const chart = { style: 'waltz', pickup: 1, chords: 'C:3 G:3' };
+  const notes = [{ t: 0, note: 0, inst: 'voice' }];
+  const memory = () => {
+    const map = new Map();
+    return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)) };
+  };
+
+  it('goes into the tune file and comes back', () => {
+    expect(parseTune(tuneFile(notes, chart))).toEqual({ notes, backing: chart });
+  });
+
+  it('stays with the tune in the browser, until the tune is cleared', () => {
+    const storage = memory();
+    createSong(storage).replace(notes, chart);
+    const song = createSong(storage);
+    expect(song.backing).toEqual(chart);
+    song.clear();
+    expect(song.backing).toBeNull();
+    expect(createSong(storage).backing).toBeNull();
+  });
+});
+
+describe('chart of an empty tune', () => {
+  it('goes away with the last note', () => {
+    const song = createSong(null);
+    song.replace([{ t: 0, note: 0, inst: 'voice' }], { style: 'waltz', pickup: 0, chords: 'G:3' });
+    song.remove(song.notes[0]);
+    expect(song.backing).toBeNull();
   });
 });

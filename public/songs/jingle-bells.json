@@ -1,6 +1,7 @@
 {
   "app": "curious-potato",
   "version": 1,
+  "backing": {"style":"pop","pickup":0,"chords":"C:4 C:4 C:4 C:4 F:4 C:4 D7:4 G:4"},
   "notes": [
     {"t":0,"note":2,"inst":"xylophone"},
     {"t":0.4,"note":2,"inst":"xylophone"},
@@ -13,20 +14,20 @@
     {"t":4,"note":0,"inst":"xylophone"},
     {"t":4.6,"note":1,"inst":"xylophone"},
     {"t":4.8,"note":2,"inst":"xylophone","beats":3},
-    {"t":6,"note":2,"inst":"xylophone","shift":1},
     {"t":6.4,"note":2,"inst":"xylophone","shift":1},
     {"t":6.8,"note":2,"inst":"xylophone","shift":1},
-    {"t":7.4,"note":2,"inst":"xylophone","shift":1},
-    {"t":7.6,"note":2,"inst":"xylophone","shift":1},
-    {"t":8,"note":2,"inst":"xylophone"},
+    {"t":7.2,"note":2,"inst":"xylophone","shift":1},
+    {"t":7.8,"note":2,"inst":"xylophone","shift":1},
+    {"t":8,"note":2,"inst":"xylophone","shift":1},
     {"t":8.4,"note":2,"inst":"xylophone"},
     {"t":8.8,"note":2,"inst":"xylophone"},
-    {"t":9,"note":2,"inst":"xylophone"},
     {"t":9.2,"note":2,"inst":"xylophone"},
-    {"t":9.6,"note":1,"inst":"xylophone"},
+    {"t":9.4,"note":2,"inst":"xylophone"},
+    {"t":9.6,"note":2,"inst":"xylophone"},
     {"t":10,"note":1,"inst":"xylophone"},
-    {"t":10.4,"note":2,"inst":"xylophone"},
-    {"t":10.8,"note":1,"inst":"xylophone","beats":2},
-    {"t":11.6,"note":3,"inst":"xylophone","beats":2}
+    {"t":10.4,"note":1,"inst":"xylophone"},
+    {"t":10.8,"note":2,"inst":"xylophone"},
+    {"t":11.2,"note":1,"inst":"xylophone","beats":2},
+    {"t":12,"note":3,"inst":"xylophone","beats":2}
   ]
 }

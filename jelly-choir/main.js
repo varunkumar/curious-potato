@@ -9,6 +9,7 @@ import { drawBlob } from './draw.js';
 import { createNotes } from './notes.js';
 import { createSong, tuneFile, held, pitch, MAX_SECONDS } from './song.js';
 import { createComposer } from './composer.js';
+import { backingEvents } from './backing.js';
 import { composeLayout, drawStaff, maxScroll, noteAt, onRuler, pick, timeAt, xOf } from './staff.js';
 import { mountToolbar } from './toolbar.js';
 import { iconImages } from './icons.js';
@@ -29,7 +30,7 @@ const sound = createSound();
 const spud = createSpud({ calm });
 const notes = createNotes({ calm });
 const song = createSong(storage);
-const composer = createComposer(song);
+const composer = createComposer(song, () => backingEvents(song.notes, song.backing));
 const touches = new Map(); // fingers on the lines and on the times
 const icons = iconImages(INSTRUMENTS, colors.ink);
 let size = { width: 0, height: 0 };
@@ -43,6 +44,12 @@ const now = () => performance.now() / 1000;
 try {
   const saved = storage.getItem(INSTRUMENT_KEY);
   if (INSTRUMENTS.includes(saved)) composer.instrument = saved;
+} catch { /* no storage */ }
+
+// The layers under the tune. Both are on until the player switches one off.
+const on = { chords: true, beat: true };
+try {
+  for (const id of Object.keys(on)) on[id] = storage.getItem(`cp-${id}`) !== '0';
 } catch { /* no storage */ }
 
 // Sound a note of the tune with its pitch and length.
@@ -86,6 +93,10 @@ const toolbar = mountToolbar({
     scroll = Math.max(0, xOf(composer.cursor, 0) - size.width / 2);
   },
   onSeek: seek,
+  onLayer(id) {
+    on[id] = !on[id];
+    try { storage.setItem(`cp-${id}`, on[id] ? '1' : '0'); } catch { /* no storage */ }
+  },
   onClear() {
     composer.stop();
     song.clear();
@@ -104,17 +115,18 @@ const file = (name, type, data) => {
 mountLibrary({
   button: toolbar.songs,
   notes: () => song.notes,
-  onLoad(list) {
+  onLoad(tune) {
     composer.stop();
-    song.replace(list);
+    song.replace(tune.notes, tune.backing);
     seek(0);
   },
-  onSave: () => file('tune.json', 'application/json', tuneFile(song.notes)),
+  onSave: () => file('tune.json', 'application/json', tuneFile(song.notes, song.backing)),
   async onDownload() {
     const rate = 44100;
     const tune = song.notes.map((entry) => (
       { t: entry.t, freq: pitch(entry, NOTES), inst: entry.inst, extra: held(entry) }));
-    const samples = await renderTune(tune, { rate });
+    const under = backingEvents(song.notes, song.backing).filter((event) => on[event.layer]);
+    const samples = await renderTune([...tune, ...under], { rate });
     file('tune.wav', 'audio/wav', encodeWav(samples, rate));
   },
 });
@@ -191,8 +203,11 @@ attachPointers(canvas, {
 
 startLoop((dt) => {
   time += dt;
-  const { schedule, show: due } = composer.tick(now());
+  const { schedule, show: due, back } = composer.tick(now());
   for (const entry of schedule) voiced(entry, entry.delay);
+  for (const { freq, inst, delay, extra, layer } of back) {
+    if (on[layer]) sound.playNote(freq, { instrument: inst, delay, extra, backing: true });
+  }
   for (const entry of due) {
     choir.poke(entry.note);
     show(entry.note);
@@ -209,6 +224,7 @@ startLoop((dt) => {
     mode: composer.mode,
     empty: !song.notes.length,
     instrument: composer.instrument,
+    on,
     // A take can go past the old end before the note there is added.
     position: Math.max(0, Math.min(MAX_SECONDS, playhead ?? composer.cursor)),
     end: Math.max(song.end, composer.mode === 'record' ? playhead ?? 0 : 0),

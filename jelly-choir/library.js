@@ -56,8 +56,8 @@ export function mountLibrary({ button, notes, onLoad, onSave, onDownload }) {
     return element;
   };
 
-  const load = (list) => {
-    onLoad(list);
+  const load = (tune) => {
+    onLoad(tune);
     kept = JSON.stringify(notes());
     panel.hidePopover();
   };
@@ -68,8 +68,8 @@ export function mountLibrary({ button, notes, onLoad, onSave, onDownload }) {
     const element = careful(name, async () => {
       try {
         const response = await fetch(`/songs/${id}.json`);
-        const list = response.ok && parseTune(await response.text());
-        if (list) return load(list);
+        const tune = response.ok && parseTune(await response.text());
+        if (tune) return load(tune);
       } catch { /* no network */ }
       fail('That song did not load.');
     });
@@ -89,8 +89,8 @@ export function mountLibrary({ button, notes, onLoad, onSave, onDownload }) {
     const [chosen] = input.files;
     input.value = ''; // so that the same file can be chosen again
     if (!chosen) return;
-    const list = chosen.size <= MAX_BYTES && parseTune(await chosen.text());
-    if (list) load(list);
+    const tune = chosen.size <= MAX_BYTES && parseTune(await chosen.text());
+    if (tune) load(tune);
     else fail('That file is not a tune.');
   });
   careful('Load notes', () => input.click());

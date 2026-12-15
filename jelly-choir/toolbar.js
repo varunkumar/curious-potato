@@ -1,11 +1,11 @@
-// The picture buttons: instruments, then record, play, seek, clear and songs.
+// The picture buttons: instruments, then record, play, seek, chords, beat, clear and songs.
 import { ICONS } from './icons.js';
 import { clock } from './staff.js';
 
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 
-export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSeek, onClear }) {
+export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSeek, onLayer, onClear }) {
   const bar = document.createElement('div');
   bar.className = 'toolbar';
   const group = (label) => {
@@ -27,10 +27,9 @@ export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSe
     return element;
   };
 
-  const picks = group('Instrument');
-  // Each instrument shows its name on hover, focus or a long press.
-  const choices = instruments.map((id) => {
-    const element = button(picks, id, 'instrument', () => onInstrument(id));
+  // A button with a tip shows its name on hover, focus or a long press.
+  const named = (parent, id, className, onClick) => {
+    const element = button(parent, id, className, onClick);
     const tip = document.createElement('div');
     tip.id = `tip-${id}`;
     tip.className = 'tip';
@@ -39,9 +38,11 @@ export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSe
     element.setAttribute('interestfor', tip.id);
     element.style.setProperty('anchor-name', `--${tip.id}`);
     tip.style.setProperty('position-anchor', `--${tip.id}`);
-    picks.append(tip);
-    return [id, element];
-  });
+    parent.append(tip);
+    return element;
+  };
+  const picks = group('Instrument');
+  const choices = instruments.map((id) => [id, named(picks, id, 'instrument', () => onInstrument(id))]);
   const controls = group('Tune');
   const record = button(controls, 'record', 'record', onRecord);
   const play = button(controls, 'play', 'play', onPlay);
@@ -60,6 +61,9 @@ export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSe
   slider.addEventListener('input', () => onSeek(Number(slider.value)));
   seek.append(readout, slider);
   controls.append(seek);
+
+  // The layers under the tune: each one is on or off.
+  const layers = ['chords', 'beat'].map((id) => [id, named(controls, id, 'layer', () => onLayer(id))]);
 
   // Clear removes the whole tune, so it needs a second tap.
   let armed = 0;
@@ -109,12 +113,13 @@ export function mountToolbar({ instruments, onInstrument, onRecord, onPlay, onSe
       bar.style.setProperty('--bar-top', bar.style.top);
       bar.style.height = `${height}px`;
     },
-    update({ mode, empty, instrument, position, end }) {
+    update({ mode, empty, instrument, position, end, on }) {
       place(position, end);
-      const key = `${mode},${empty},${instrument}`;
+      const key = `${mode},${empty},${instrument},${on.chords},${on.beat}`;
       if (key === shown) return;
       shown = key;
       for (const [id, element] of choices) element.setAttribute('aria-pressed', String(id === instrument));
+      for (const [id, element] of layers) element.setAttribute('aria-pressed', String(on[id]));
       record.setAttribute('aria-pressed', String(mode === 'record'));
       play.setAttribute('aria-label', mode === 'play' ? 'Stop' : 'Play');
       play.innerHTML = icon(mode === 'play' ? 'stop' : 'play');
