@@ -8,6 +8,7 @@ import { HELP } from './help.js';
 import { createRipples } from './ripples.js';
 import { createBoats } from './boats.js';
 import { drawFlat, drawSpud } from './flat.js';
+import { pickMood } from './palette.js';
 
 const TAP = 1; // strength of a tap drop
 const WAKE = 0.5; // strength of the longest wake that one move makes
@@ -29,6 +30,8 @@ let pond;
 let scene = null; // the 3D view, when it works
 let ratio = Math.min(devicePixelRatio || 1, 2);
 let slow = 0;
+let time = 0; // seconds, and it stands still when the pond is calm
+const mood = pickMood(location.search);
 
 // Show the 3D view, or the flat one. The flat pond works with no WebGL2, and while the context is lost.
 function showView(view) {
@@ -39,7 +42,7 @@ async function startScene() {
   if (typeof WebGL2RenderingContext === 'undefined') return;
   try {
     const { createScene } = await import('./scene.js');
-    scene = createScene(glCanvas, { size: ripples.size });
+    scene = createScene(glCanvas, { size: ripples.size, mood });
     scene.setPixelRatio(ratio);
     scene.resize(size.width, size.height);
     showView('gl');
@@ -95,8 +98,9 @@ startLoop((dt) => {
       ripples.drop(lily.x / size.width, lily.y / size.height, RING);
     }
     spud.update(dt);
+    if (!calm) time += dt;
   }
-  const view = { ...size, ripples, boats: pond.boats, lilies: pond.lilies, spud };
+  const view = { ...size, mood, time, ripples, boats: pond.boats, lilies: pond.lilies, spud };
   if (scene) {
     scene.render(view);
     ctx.clearRect(0, 0, size.width, size.height); // the 2D canvas has only Spud on it

@@ -1,22 +1,30 @@
 // The 3D pond. This is the only file that imports Three.js.
 import {
-  AmbientLight, BufferGeometry, CircleGeometry, DataTexture, DirectionalLight, DoubleSide, FloatType, Float32BufferAttribute,
-  Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, OrthographicCamera, PlaneGeometry, RedFormat,
-  Scene, ShaderMaterial, WebGLRenderer,
+  AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, Color, DataTexture, DirectionalLight, DoubleSide, FloatType,
+  Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PerspectiveCamera,
+  PlaneGeometry, RedFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, WebGLRenderer,
 } from 'three';
+import { PALETTES } from './palette.js';
 
 const TAU = Math.PI * 2;
-const PETALS = 8;
+const RINGS = [ // petals of a flower: count, length, width, open tilt, closed tilt (radians above flat), pink at the tip
+  { count: 8, length: 0.78, width: 0.3, open: 0.1, closed: 1.15, pink: 0.55 },
+  { count: 7, length: 0.62, width: 0.27, open: 0.42, closed: 1.25, pink: 0.35 },
+  { count: 6, length: 0.44, width: 0.22, open: 0.85, closed: 1.35, pink: 0.18 },
+];
+const PAPER = [0xe9a89b, 0xf6ecd9, 0xa9c5d8]; // rose, cream, pale blue
+const DECOR = [[0.07, 0.1, 0.7], [0.36, 0.1, 0.55], [0.95, 0.46, 0.8], [0.62, 0.92, 0.7], [0.08, 0.9, 0.6], [0.93, 0.94, 0.55], [0.03, 0.42, 0.5]]; // still pads: x, y, size
 
-// The water. It reads the height grid with its own bilinear filter, because a float texture
-// does not filter on every phone. The light comes from the slope of the water.
+// The water. It reflects a sky that is low and warm at the far side and higher and cooler near the viewer.
+// The grid of heights gives the slope of the water. Crests that face the sun glow, and the sun leaves a column of sparkle.
 const WATER = {
   glslVersion: '300 es',
   vertexShader: `out vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `precision highp float;
     uniform highp sampler2D tHeight;
-    uniform float cells;
+    uniform float cells, time, sunX, aspect;
+    uniform vec3 zenith, mid, horizon, sunColor, deep, shallow;
     in vec2 vUv;
     out vec4 color;
     float cell(vec2 i) { return texelFetch(tHeight, ivec2(clamp(i, vec2(0.0), vec2(cells - 1.0))), 0).r; }
@@ -26,106 +34,287 @@ const WATER = {
       vec2 f = p - i;
       return mix(mix(cell(i), cell(i + vec2(1, 0)), f.x), mix(cell(i + vec2(0, 1)), cell(i + vec2(1, 1)), f.x), f.y);
     }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+    }
+    vec3 sky(vec2 s) {
+      vec3 c = mix(horizon, mid, smoothstep(0.0, 0.42, s.y));
+      c = mix(c, zenith, smoothstep(0.3, 1.1, s.y));
+      float d = length(vec2((s.x - sunX) * aspect, s.y + 0.06));
+      c += sunColor * (exp(-d * d * 7.0) * 0.6 + exp(-d * 2.2) * 0.3);
+      return c;
+    }
     void main() {
       vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+      vec2 world = uv * vec2(aspect, 1.0);
       float e = 1.0 / (cells - 1.0);
       float h = height(uv);
       vec2 grad = vec2(height(uv + vec2(e, 0)) - height(uv - vec2(e, 0)), height(uv + vec2(0, e)) - height(uv - vec2(0, e)));
-      vec3 n = normalize(vec3(-grad.x * 9.0, grad.y * 9.0, 1.0));
-      vec3 sun = normalize(vec3(-0.4, 0.5, 0.8));
-      vec3 base = mix(vec3(0.11, 0.35, 0.47), vec3(0.18, 0.5, 0.58), vUv.y);
-      float shade = dot(n, sun) - dot(vec3(0, 0, 1), sun);
-      vec3 rgb = base + shade * 0.5;
-      rgb += pow(max(dot(reflect(-sun, n), vec3(0, 0, 1)), 0.0), 24.0) * 0.5; // a soft shine on a wave
-      rgb += max(h, 0.0) * 0.12;
+      // Small waves that never stop, unless time stands still (reduced motion).
+      vec2 drift = vec2(noise(world * 7.0 + vec2(time * 0.25, time * 0.15)), noise(world * 7.0 + vec2(5.2 - time * 0.2, 1.3 + time * 0.2))) - 0.5;
+      vec3 n = normalize(vec3(-grad.x * 7.0 + drift.x * 0.05, grad.y * 7.0 + drift.y * 0.05, 1.0));
+      vec2 toSun = normalize(vec2((sunX - uv.x) * aspect, 1.0 - uv.y + 0.4));
+      float facing = dot(n.xy, toSun);
+
+      vec3 body = mix(shallow, deep, smoothstep(0.0, 1.0, uv.y * 0.7 + length(uv - 0.5) * 0.5));
+      vec3 reflected = sky(vec2(uv.x + n.x * 0.25, uv.y + n.y * 0.25));
+      float fresnel = 0.3 + 0.3 * (1.0 - uv.y) + 0.4 * (1.0 - n.z);
+      vec3 rgb = mix(body, reflected, clamp(fresnel, 0.0, 0.7));
+
+      float column = exp(-pow((uv.x - sunX) * aspect * 6.5, 2.0)) * (0.15 + 0.85 * pow(1.0 - uv.y, 1.3));
+      float dash = noise(vec2(world.x * 150.0, world.y * 480.0) + vec2(time * 0.7, -time * 0.5) + n.xy * 30.0); // short, flat flecks
+      rgb += sunColor * column * (smoothstep(0.78, 0.94, dash) * 0.85 + 0.05);
+      rgb += sunColor * max(facing, 0.0) * length(n.xy) * 1.1;            // a crest that faces the sun
+      rgb -= vec3(0.05, 0.07, 0.08) * max(-facing, 0.0) * length(n.xy) * 2.0; // a crest that faces away
+      rgb += vec3(0.05) * smoothstep(0.02, 0.2, abs(h));                // foam on a high wave
+
+      float edge = smoothstep(0.35, 0.85, length((uv - 0.5) * vec2(0.9, 1.05)));
+      rgb *= 1.0 - 0.4 * edge;                                          // the dark banks
       color = vec4(rgb, 1.0);
     }`,
 };
 
-// One paper boat with unit size. The sides rise a little and the middle is lower, so the sides get two shades.
+function canvasTexture(size, paint) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  paint(canvas.getContext('2d'), size);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+// A pad: green with light at the center, dark at the rim, veins, and a notch that points along +x.
+function padTexture() {
+  return canvasTexture(256, (ctx, s) => {
+    const c = s / 2;
+    const fill = ctx.createRadialGradient(c * 0.85, c, 0, c, c, c);
+    fill.addColorStop(0, '#9bd36e');
+    fill.addColorStop(0.6, '#5fae52');
+    fill.addColorStop(1, '#2f7d44');
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(c, c, c - 2, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgb(20 70 40 / 0.35)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 22; i++) {
+      const a = 0.3 + (i / 22) * (TAU - 0.6);
+      ctx.beginPath();
+      ctx.moveTo(c, c);
+      ctx.quadraticCurveTo(c + Math.cos(a + 0.12) * c * 0.5, c + Math.sin(a + 0.12) * c * 0.5, c + Math.cos(a) * (c - 4), c + Math.sin(a) * (c - 4));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgb(190 230 140 / 0.5)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(c, c, c - 4, 0.3, TAU - 0.3);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'destination-out'; // the notch
+    ctx.beginPath();
+    ctx.moveTo(c, c);
+    ctx.arc(c, c, c + 4, -0.17, 0.17);
+    ctx.closePath();
+    ctx.fill();
+  });
+}
+
+function blobTexture() {
+  return canvasTexture(128, (ctx, s) => {
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, 'rgb(0 10 25 / 0.55)');
+    g.addColorStop(0.6, 'rgb(0 10 25 / 0.2)');
+    g.addColorStop(1, 'rgb(0 10 25 / 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  });
+}
+
+// Paper: a pale grain with some fibres, so the folds do not look like plastic.
+function paperTexture() {
+  return canvasTexture(128, (ctx, s) => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 1800; i++) {
+      const v = 225 + Math.random() * 30;
+      ctx.fillStyle = `rgb(${v} ${v} ${v} / 0.5)`;
+      ctx.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 3, 1);
+    }
+  });
+}
+
+// A paper boat of unit size. It points along +x. An open hull, and a sail that stands up in the middle.
 function boatGeometry() {
-  const bow = [1.15, 0, 0.15];
-  const sternCenter = [-1, 0, 0.1];
-  const front = [0.35, 0, -0.1];
-  const back = [-0.7, 0, -0.1];
-  const side = (sign) => {
-    const belly = [0.1, 0.7 * sign, 0.25];
-    const stern = [-1, 0.5 * sign, 0.25];
-    const faces = [[bow, belly, front], [belly, back, front], [belly, stern, back], [stern, sternCenter, back]];
-    return sign > 0 ? faces : faces.map(([a, b, c]) => [a, c, b]);
+  const rim = 0.4;
+  const P = {
+    bow: [1.2, 0, rim + 0.04], stern: [-1.2, 0, rim + 0.04],
+    r1: [0.55, 0.48, rim - 0.03], r2: [-0.55, 0.48, rim - 0.03], l1: [0.55, -0.48, rim - 0.03], l2: [-0.55, -0.48, rim - 0.03],
+    k1: [0.5, 0.15, 0], k2: [-0.5, 0.15, 0], k3: [-0.5, -0.15, 0], k4: [0.5, -0.15, 0],
+    sailA: [-0.62, 0.16, 0.3], sailB: [0.62, 0.16, 0.3], sailC: [-0.62, -0.16, 0.3], sailD: [0.62, -0.16, 0.3], top: [0, 0, 1.0],
   };
+  const faces = [
+    ['r1', 'r2', 'k2'], ['r1', 'k2', 'k1'], ['l1', 'k4', 'k3'], ['l1', 'k3', 'l2'], ['k1', 'k2', 'k3'], ['k1', 'k3', 'k4'],
+    ['bow', 'r1', 'k1'], ['bow', 'k1', 'k4'], ['bow', 'k4', 'l1'], ['stern', 'k2', 'r2'], ['stern', 'k3', 'k2'], ['stern', 'l2', 'k3'],
+    ['sailA', 'sailB', 'top'], ['sailC', 'top', 'sailD'],
+  ];
+  const position = [];
+  const colors = [];
+  const uv = [];
+  for (const face of faces) {
+    for (const name of face) {
+      const [x, y, z] = P[name];
+      position.push(x, y, z);
+      const shade = 0.8 + 0.2 * Math.min(1, z / 0.4); // the hull is darker near the keel
+      colors.push(shade, shade, shade);
+      uv.push(x * 0.5 + 0.5, y * 0.5 + 0.5);
+    }
+  }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute([...side(1), ...side(-1)].flat(2), 3));
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   geometry.computeVertexNormals();
   return geometry;
 }
 
-function lilyPetals(material) {
-  const petals = [];
-  const group = new Group();
-  const geometry = new CircleGeometry(1, 16);
-  for (let i = 0; i < PETALS; i++) {
-    const arm = new Group();
-    arm.rotation.z = (i / PETALS) * TAU;
-    const petal = new Mesh(geometry, material[i % 2]);
-    petal.position.z = 0.4 + (i % 2) * 0.01;
-    arm.add(petal);
-    group.add(arm);
-    petals.push(petal);
+// One petal along +x with its tip curling up. Pale at the base, pink at the tip.
+function petalGeometry({ length, width, pink }) {
+  const steps = 8;
+  const position = [];
+  const colors = [];
+  const index = [];
+  const tip = new Color(1, 0.62 + (1 - pink) * 0.3, 0.74 + (1 - pink) * 0.2);
+  const base = new Color(1, 0.96, 0.74);
+  const white = new Color(1, 0.98, 0.96);
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const half = width * Math.sin(Math.PI * Math.pow(s, 0.7)) * 0.5;
+    const rise = 0.16 * length * s * s;
+    const color = s < 0.4 ? base.clone().lerp(white, s / 0.4) : white.clone().lerp(tip, (s - 0.4) / 0.6);
+    for (const side of [-1, 1]) {
+      position.push(s * length, side * half, rise + half * 0.35);
+      colors.push(color.r, color.g, color.b);
+    }
   }
-  return { group, petals };
+  for (let i = 0; i < steps; i++) index.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
-export function createScene(canvas, { size }) {
+export function createScene(canvas, { size, mood = 'set' }) {
+  const palette = PALETTES[mood] ?? PALETTES.set;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setClearColor(0x1d5a78);
   const scene = new Scene();
-  const camera = new OrthographicCamera(0, 1, 1, 0, -100, 100);
-  camera.position.z = 10;
-  scene.add(new AmbientLight(0xffffff, 1.6));
-  const sun = new DirectionalLight(0xfff0dc, 2);
-  sun.position.set(-0.4, 0.5, 0.8);
-  scene.add(sun);
+  const camera = new PerspectiveCamera(30, 1, 1, 10000); // it looks straight down, so the water fills the view
+  const sun = new DirectionalLight(palette.light, 2.6);
+  scene.add(sun, sun.target, new HemisphereLight(palette.sky, 0x1c3550, 1.7), new AmbientLight(0xffffff, 0.75));
 
   const heights = new DataTexture(new Float32Array(size * size), size, size, RedFormat, FloatType);
   heights.minFilter = NearestFilter;
   heights.magFilter = NearestFilter;
   heights.needsUpdate = true;
-  const waterMaterial = new ShaderMaterial({ ...WATER, uniforms: { tHeight: { value: heights }, cells: { value: size } } });
-  const water = new Mesh(new PlaneGeometry(1, 1), waterMaterial);
+  const sunX = 0.3 + Math.random() * 0.4;
+  const water = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
+    ...WATER,
+    uniforms: {
+      tHeight: { value: heights }, cells: { value: size }, time: { value: 0 }, sunX: { value: sunX }, aspect: { value: 1 },
+      zenith: { value: new Color(...palette.zenith) }, mid: { value: new Color(...palette.mid) }, horizon: { value: new Color(...palette.horizon) },
+      sunColor: { value: new Color(...palette.sun) }, deep: { value: new Color(...palette.deep) }, shallow: { value: new Color(...palette.shallow) },
+    },
+  }));
   scene.add(water);
 
-  const paper = [new MeshLambertMaterial({ color: 0xfff6ea, side: DoubleSide, flatShading: true })];
-  const shadowMaterial = new MeshBasicMaterial({ color: 0x00142a, transparent: true, opacity: 0.2 });
-  const padMaterial = new MeshLambertMaterial({ color: 0x4c9a5e, side: DoubleSide });
-  const petalMaterial = [new MeshLambertMaterial({ color: 0xffe0ec, side: DoubleSide }), new MeshLambertMaterial({ color: 0xffc4d8, side: DoubleSide })];
-  const dotMaterial = new MeshBasicMaterial({ color: 0xffd76a });
-  const hull = boatGeometry();
-  const disc = new CircleGeometry(1, 32);
-  const pad = new CircleGeometry(1, 32, 0.35, TAU - 0.7);
+  const textures = [padTexture(), blobTexture(), paperTexture()];
+  const [padMap, blobMap, grain] = textures;
+  const padMaterial = new MeshStandardMaterial({ map: padMap, emissiveMap: padMap, emissive: 0xffffff, emissiveIntensity: 0.4, side: DoubleSide, alphaTest: 0.5, roughness: 0.55 });
+  const blobMaterial = new MeshBasicMaterial({ map: blobMap, transparent: true, depthWrite: false });
+  const stamen = new MeshStandardMaterial({ color: 0xf2c230, emissive: 0x8a5a00, emissiveIntensity: 0.5, roughness: 0.6 });
+  const petalMaterial = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.5 });
+  const geometries = {
+    disc: new CircleGeometry(1, 48), blob: new PlaneGeometry(1, 1), hull: boatGeometry(), dot: new SphereGeometry(1, 8, 6),
+    petals: RINGS.map(petalGeometry),
+  };
 
   let boats = [];
   let lilies = [];
+  let decor = [];
+  const dispose = [];
+
+  function clear() {
+    for (const item of [...boats, ...lilies, ...decor]) scene.remove(item.node, item.blob);
+    for (const item of dispose.splice(0)) item.dispose();
+  }
+
   function fill(boatList, lilyList) {
-    for (const item of [...boats, ...lilies]) scene.remove(item.node);
-    boats = boatList.map(() => {
+    clear();
+    boats = boatList.map((_, i) => {
+      const material = new MeshStandardMaterial({ color: PAPER[i % PAPER.length], map: grain, vertexColors: true, flatShading: true, side: DoubleSide, roughness: 0.92 });
+      dispose.push(material);
+      const node = new Group(); // it tilts with the water
+      const turn = new Group(); // it points where the boat points
+      turn.add(new Mesh(geometries.hull, material));
+      const blob = new Mesh(geometries.blob, blobMaterial);
+      node.add(turn);
+      scene.add(node, blob);
+      return { node, turn, blob };
+    });
+    lilies = lilyList.map((_, i) => {
       const node = new Group();
-      const shadow = new Mesh(disc, shadowMaterial);
-      shadow.scale.set(1.1, 0.55, 1);
-      shadow.position.set(0.1, -0.15, -0.1);
-      node.add(shadow, new Mesh(hull, paper[0]));
+      const pad = new Mesh(geometries.disc, padMaterial);
+      pad.rotation.z = i * 1.7;
+      pad.position.z = 0.04;
+      const flower = new Group();
+      flower.position.z = 0.1;
+      const rings = RINGS.map((ring, r) => {
+        const pivots = [];
+        for (let p = 0; p < ring.count; p++) {
+          const arm = new Group();
+          arm.rotation.z = (p / ring.count) * TAU + r * 0.4 + i;
+          const pivot = new Group();
+          pivot.add(new Mesh(geometries.petals[r], petalMaterial));
+          arm.add(pivot);
+          flower.add(arm);
+          pivots.push(pivot);
+        }
+        return pivots;
+      });
+      const heart = new Mesh(geometries.disc, stamen);
+      heart.scale.setScalar(0.13);
+      heart.position.z = 0.05;
+      flower.add(heart);
+      for (let s = 0; s < 12; s++) {
+        const a = (s / 12) * TAU;
+        const dot = new Mesh(geometries.dot, stamen);
+        dot.scale.setScalar(0.028);
+        dot.position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0.14);
+        flower.add(dot);
+      }
+      const blob = new Mesh(geometries.blob, blobMaterial);
+      blob.scale.set(2.5, 2.5, 1);
+      blob.position.set(0, -0.2, 0.01);
+      node.add(blob, pad, flower);
+      scene.add(node);
+      return { node, rings, flower };
+    });
+    decor = DECOR.map(([, , scale], i) => {
+      const node = new Group();
+      const pad = new Mesh(geometries.disc, padMaterial);
+      pad.rotation.z = i * 2.3 + 1;
+      pad.position.z = 0.04;
+      const blob = new Mesh(geometries.blob, blobMaterial);
+      blob.scale.set(2.5, 2.5, 1);
+      blob.position.set(0, -0.2, 0.01);
+      node.add(blob, pad);
+      node.userData.scale = scale;
       scene.add(node);
       return { node };
-    });
-    lilies = lilyList.map(() => {
-      const node = new Group();
-      const { group, petals } = lilyPetals(petalMaterial);
-      const dot = new Mesh(disc, dotMaterial);
-      dot.scale.setScalar(0.16);
-      dot.position.z = 0.6;
-      node.add(new Mesh(pad, padMaterial), group, dot);
-      scene.add(node);
-      return { node, petals };
     });
   }
 
@@ -135,34 +324,52 @@ export function createScene(canvas, { size }) {
     width = w;
     height = h;
     renderer.setSize(w, h, false);
-    camera.right = w;
-    camera.top = h;
+    const distance = h * 1.7;
+    camera.fov = (2 * Math.atan(h / 2 / distance) * 180) / Math.PI;
+    camera.aspect = w / h;
+    camera.position.set(w / 2, h / 2, distance);
     camera.updateProjectionMatrix();
     water.scale.set(w, h, 1);
-    water.position.set(w / 2, h / 2, -50);
+    water.position.set(w / 2, h / 2, 0);
+    water.material.uniforms.aspect.value = w / h;
+    sun.position.set(sunX * w, h * 1.4, h * 0.55); // low and far, at the top of the view
+    sun.target.position.set(w / 2, h * 0.4, 0);
+    DECOR.forEach(([sx, sy], i) => decor[i]?.node.position.set(sx * w, h - sy * h, 1));
+    const unit = Math.min(w, h);
+    decor.forEach(({ node }) => node.scale.setScalar(unit * 0.05 * node.userData.scale));
   }
   resize(canvas.clientWidth || 1, canvas.clientHeight || 1);
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
 
-  function render({ ripples, boats: boatList, lilies: lilyList }) {
-    if (boats.length !== boatList.length || lilies.length !== lilyList.length) fill(boatList, lilyList);
+  function render({ ripples, boats: boatList, lilies: lilyList, time = 0 }) {
+    if (boats.length !== boatList.length || lilies.length !== lilyList.length) {
+      fill(boatList, lilyList);
+      resize(width, height);
+    }
     heights.image.data.set(ripples.height);
     heights.needsUpdate = true;
+    water.material.uniforms.time.value = time;
     boatList.forEach((b, i) => {
-      const { node } = boats[i];
-      node.position.set(b.x, height - b.y, 1);
-      node.rotation.z = -b.angle;
-      node.scale.setScalar(b.r);
+      const { node, turn, blob } = boats[i];
+      const u = b.x / width;
+      const v = b.y / height;
+      const slope = ripples.slope(u, v);
+      node.position.set(b.x, height - b.y, 2 + ripples.at(u, v) * b.r * 0.5);
+      node.rotation.set(Math.max(-0.4, Math.min(0.4, slope.y * 7)), Math.max(-0.4, Math.min(0.4, slope.x * 7)), 0);
+      node.scale.setScalar(b.r * 1.25);
+      turn.rotation.z = -b.angle;
+      blob.position.set(b.x + b.r * 0.15, height - b.y - b.r * 0.6, 1.2);
+      blob.scale.set(b.r * 4.4, b.r * 2.8, 1);
     });
     lilyList.forEach((l, i) => {
-      const { node, petals } = lilies[i];
-      node.position.set(l.x, height - l.y, 0.5);
+      const { node, rings } = lilies[i];
+      node.position.set(l.x, height - l.y, 1);
       node.scale.setScalar(l.r);
-      const length = 0.25 + 0.75 * l.open;
-      for (const petal of petals) {
-        petal.scale.set(length * 0.5, 0.18 * (0.5 + l.open * 0.5), 1);
-        petal.position.x = length * 0.5;
-      }
+      rings.forEach((pivots, r) => {
+        const { open, closed } = RINGS[r];
+        const tilt = closed + (open - closed) * l.open;
+        for (const pivot of pivots) pivot.rotation.y = -tilt;
+      });
     });
     renderer.render(scene, camera);
   }
@@ -172,6 +379,9 @@ export function createScene(canvas, { size }) {
     render,
     setPixelRatio: (ratio) => renderer.setPixelRatio(ratio),
     dispose() {
+      clear();
+      for (const t of textures) t.dispose();
+      for (const g of [geometries.disc, geometries.blob, geometries.hull, geometries.dot, ...geometries.petals]) g.dispose();
       renderer.dispose();
       heights.dispose();
     },

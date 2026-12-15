@@ -1,11 +1,14 @@
 // The flat Canvas 2D pond. It is the first view, and the fallback when WebGL2 is not there.
+import { PALETTES } from './palette.js';
+
 const TAU = Math.PI * 2;
 const CELL = 9; // pixels of one water tile
 
-export function drawWater(ctx, { width, height, ripples }) {
+export function drawWater(ctx, { width, height, ripples, mood = 'set' }) {
   const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#2f7f95');
-  sky.addColorStop(1, '#1d5a78');
+  sky.addColorStop(0, PALETTES[mood].flat[0]);
+  sky.addColorStop(0.55, PALETTES[mood].flat[1]);
+  sky.addColorStop(1, '#10263a');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
   const cols = Math.ceil(width / CELL);
@@ -73,11 +76,11 @@ export function drawBoat(ctx, boat) {
 
 export function drawSpud(ctx, { boats, spud }) {
   const boat = boats.find((b) => b.spud);
-  spud.draw(ctx, { x: boat.x, y: boat.y - boat.r * 0.35, r: boat.r * 0.85 });
+  spud.draw(ctx, { x: boat.x, y: boat.y - boat.r * 0.4, r: boat.r * 0.46 });
 }
 
-export function drawFlat(ctx, { width, height, ripples, boats, lilies, spud }) {
-  drawWater(ctx, { width, height, ripples });
+export function drawFlat(ctx, { width, height, ripples, boats, lilies, spud, mood }) {
+  drawWater(ctx, { width, height, ripples, mood });
   for (const lily of lilies) drawLily(ctx, lily);
   for (const boat of boats) drawBoat(ctx, boat);
   drawSpud(ctx, { boats, spud });
