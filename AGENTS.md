@@ -37,7 +37,8 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 
 - Use ASD-STE100 Simplified Technical English in docs, comments, commits and PR descriptions.
 - Do not use em dashes.
-- Keep each doc at 200 lines or less.
+- Keep each doc at 200 lines or less. `scripts/check-docs.js` enforces this in `npm test`,
+  in a git pre-commit hook (`npm install` adds it) and in a Claude Code hook.
 
 ## Deploy
 
