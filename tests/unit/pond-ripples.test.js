@@ -78,3 +78,10 @@ test('the slope points downhill', () => {
   expect(r.slope(0.56, 0.5).x).toBeGreaterThan(0);
   expect(r.slope(0.44, 0.5).x).toBeLessThan(0);
 });
+
+test('a quiet pond is exactly still', () => {
+  const r = pond();
+  r.drop(0.5, 0.5, 1);
+  run(r, 30);
+  expect(r.energy()).toBe(0);
+});

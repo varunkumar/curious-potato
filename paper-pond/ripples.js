@@ -5,6 +5,7 @@ const MAX_SUBSTEPS = 6; // a long frame does not run longer than this
 const SPEED = 0.25; // wave speed squared, in cells per substep (stable below 0.5)
 const FADE = 0.985; // each substep keeps this share of the motion
 const LEAK = 0.997; // the water level sinks back to flat, so a drop leaves no lasting hill
+const REST = 0.0005; // a wave this small stops, so the pond can be still
 const LIMIT = 3; // no cell goes above this height
 const RADIUS = 2.5; // cells, the width of a drop
 const CROWD = 0.7; // the 25th drop in a short time fades the grid by this share
@@ -66,7 +67,8 @@ export function createRipples({ size }) {
         const sum = (x > 0 ? height[i - 1] : h) + (x < size - 1 ? height[i + 1] : h)
           + (y > 0 ? height[i - size] : h) + (y < size - 1 ? height[i + size] : h);
         const velocity = (h - previous[i]) * FADE;
-        spare[i] = clamp((h + velocity + SPEED * (sum - 4 * h)) * LEAK, -LIMIT, LIMIT);
+        const next = clamp((h + velocity + SPEED * (sum - 4 * h)) * LEAK, -LIMIT, LIMIT);
+        spare[i] = Math.abs(next) < REST && Math.abs(h) < REST ? 0 : next;
       }
     }
     [previous, height, spare] = [height, spare, previous];

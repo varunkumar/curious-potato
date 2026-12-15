@@ -118,3 +118,12 @@ test('a long dt keeps every boat on the pond and finite', () => {
     expect(b.x).toBeLessThanOrEqual(W - b.r);
   }
 });
+
+test('a boat comes to rest after a push', () => {
+  const { ripples, pond, run } = make();
+  pond.boats[0].x = W / 2 + 40;
+  pond.boats[0].y = H / 2;
+  ripples.drop(0.5, 0.5, 2);
+  run(30);
+  for (const b of pond.boats) expect([b.vx, b.vy]).toEqual([0, 0]);
+});

@@ -8,6 +8,7 @@ export const LILY_NOTES = [0, 1, 2, 4, 5].map((i) => SCALE[i]); // five notes th
 const PUSH = 12000; // px/s² for one unit of slope
 const DRIFT = 10; // px/s², the own slow drift of a boat
 const DRAG = 1.5; // per second
+const STOP = 0.5; // px/s, a boat that is slower than this stops
 const BOUNCE = 0.5; // share of speed that a boat keeps after the edge
 const OPEN_AT = 0.02; // a wave this high opens a lily
 const CLOSE_RATE = 0.25; // per second
@@ -55,6 +56,7 @@ export function createBoats({ width, height, ripples, calm = false, random = Mat
     const drag = Math.exp(-DRAG * dt);
     boat.vx *= drag;
     boat.vy *= drag;
+    if (Math.hypot(boat.vx, boat.vy) < STOP) { boat.vx = 0; boat.vy = 0; }
     boat.x += boat.vx * dt;
     boat.y += boat.vy * dt;
     if (boat.x < boat.r) { boat.x = boat.r; boat.vx = Math.abs(boat.vx) * BOUNCE; }
