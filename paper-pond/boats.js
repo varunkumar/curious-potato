@@ -141,13 +141,14 @@ export function createBoats({ width, height, ripples, calm = false, random = Mat
       floatPad(lily, dt);
       lily.wait = Math.max(0, lily.wait - dt);
       lily.hold = Math.max(0, lily.hold - dt);
-      if (lily.wait === 0) {
-        const boat = boats.find((b) => Math.hypot(b.x - lily.x, b.y - lily.y) < lily.r + b.r * 0.6);
-        if (boat) {
-          lily.wait = WAIT;
-          lily.hold = 1;
-          events.push({ lily, boat });
-        }
+      // A lily rings when a boat comes to it. A boat that stays on the pad does not ring it again.
+      const touching = boats.filter((b) => Math.hypot(b.x - lily.x, b.y - lily.y) < lily.r + b.r * 0.6);
+      const arrived = touching.find((b) => !lily.touching?.includes(b));
+      lily.touching = touching;
+      if (lily.wait === 0 && arrived) {
+        lily.wait = WAIT;
+        lily.hold = 1;
+        events.push({ lily, boat: arrived });
       }
       const wet = Math.abs(ripples.at(lily.x / w, lily.y / h)) > OPEN_AT || lily.hold > 0;
       lily.open = wet ? Math.min(1, lily.open + OPEN_RATE * dt) : Math.max(0, lily.open - CLOSE_RATE * dt);

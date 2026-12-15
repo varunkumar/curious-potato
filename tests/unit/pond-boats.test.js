@@ -58,7 +58,7 @@ test('a boat bounces off the edge', () => {
   }
 });
 
-test('a boat that touches a lily rings it once, then waits 1.5 s', () => {
+test('a boat that touches a lily rings it once, and rings no more while it rests there', () => {
   const { pond, run } = make();
   const lily = pond.lilies[0];
   park(pond);
@@ -68,8 +68,24 @@ test('a boat that touches a lily rings it once, then waits 1.5 s', () => {
   expect(first).toHaveLength(1);
   expect(first[0].lily).toBe(lily);
   expect(first[0].boat).toBe(pond.boats[0]);
-  expect(run(1)).toHaveLength(0);
-  expect(run(1)).toHaveLength(1);
+  expect(run(6)).toHaveLength(0);
+});
+
+test('a boat that leaves a lily and comes back rings it again, but not before 1.5 s', () => {
+  const { pond, run } = make();
+  const lily = pond.lilies[0];
+  const boat = pond.boats[0];
+  park(pond);
+  boat.x = lily.x; boat.y = lily.y;
+  expect(run(0.1)).toHaveLength(1);
+  boat.x = lily.ax + 200; boat.y = lily.ay; boat.vx = boat.vy = 0;
+  run(0.1);
+  boat.x = lily.x; boat.y = lily.y;
+  expect(run(0.1)).toHaveLength(0); // back too soon
+  boat.x = lily.ax + 200; boat.vx = boat.vy = 0;
+  run(1.5);
+  boat.x = lily.x; boat.y = lily.y;
+  expect(run(0.1)).toHaveLength(1);
 });
 
 test('a lily opens for a ripple and closes when the water is still', () => {

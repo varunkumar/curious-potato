@@ -36,7 +36,7 @@ The pond slowly plays a tune that the user shapes with ripples.
 - Ripples push boats. A boat also turns by itself, a little, and drifts slowly.
 - A boat bounces softly off the edge of the pond.
 - A lily is closed at rest. A ripple that reaches it opens it. It closes again when the water is still.
-- A boat that touches a lily makes a soft note and a small ring. The lily opens.
+- A boat that comes to a lily makes a soft note and a small ring, once. A boat that rests on the lily makes no more. It must leave and come back.
 - Each lily has one note from a calm scale. The notes sound good in any order.
 - A tap makes a soft water drop with a low tone. It never hurts the ear.
 - Left alone, the pond goes quiet and still. A touch wakes it.
