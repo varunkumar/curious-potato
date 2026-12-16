@@ -24,7 +24,7 @@ export function layout(width, height) {
   };
 }
 
-export function draw(ctx, { width, height, place, state, time, spud }) {
+export function draw(ctx, { width, height, place, state, time, spud, model }) {
   const { r, low, high } = place;
   const fill = ease(state.fill);
   const { warmth } = state;
@@ -38,8 +38,9 @@ export function draw(ctx, { width, height, place, state, time, spud }) {
   hills(ctx, width, height);
   halo(ctx, x, y, r, state.guide, warmth);
 
-  const hand = { x: place.spud.x + place.spud.r * 1.1, y: place.spud.y + place.spud.r * 0.2 };
-  const tail = y + r * 1.2;
+  const hand = { x: place.spud.x + place.spud.r * 1.02, y: place.spud.y + place.spud.r * 0.32 };
+  const rendered = model?.(ctx, x, y, r, fill, glow, time);
+  const tail = y + r * (rendered ? 1.3 : 1.2);
   ctx.strokeStyle = 'rgb(255 246 234 / 0.55)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -47,7 +48,7 @@ export function draw(ctx, { width, height, place, state, time, spud }) {
   ctx.quadraticCurveTo(x + r * 0.3, (tail + hand.y) / 2, hand.x, hand.y);
   ctx.stroke();
 
-  lantern(ctx, x, y, r, fill, glow);
+  if (!rendered) lantern(ctx, x, y, r, fill, glow);
   spud.draw(ctx, place.spud);
 }
 
