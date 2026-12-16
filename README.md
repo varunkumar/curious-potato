@@ -20,6 +20,7 @@ Toys:
 - **Yarn Planet** (`/yarn-planet/`): swipe to spin the work. A small crochet toy grows, stitch by stitch.
 - **Lantern Breath** (`/lantern-breath/`): hold to breathe in, release to breathe out. A lantern fills and floats.
   A faint ring shows a calm pace. Spud holds the string.
+- **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
 
 In each toy, the **?** button opens the instructions.
 
