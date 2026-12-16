@@ -76,6 +76,7 @@ function defaultStorage() {
 }
 
 const LEVEL = 0.6;
+const DRONE = 0.14; // the loudest level of a tone that has no end
 
 // The end of the chain, the same for live sound and for a file.
 function mixer(ctx) {
@@ -191,9 +192,35 @@ export function createSound({
     };
   }
 
+  // A soft tone with no end. Set its level from 0 to 1. Null until the sound is unlocked.
+  function drone(freq) {
+    if (!ctx) return null;
+    const volume = ctx.createGain();
+    volume.gain.value = 0;
+    volume.connect(output);
+    for (const [ratio, level] of [[1, 1], [1.5, 0.5], [2.005, 0.25]]) {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = freq * ratio;
+      const mix = ctx.createGain();
+      mix.gain.value = level;
+      osc.connect(mix).connect(volume);
+      osc.start();
+    }
+    let last = 0;
+    return {
+      set(level) {
+        const target = muted ? 0 : level * DRONE;
+        if (target === last || (target && Math.abs(target - last) < 0.002)) return;
+        last = target;
+        volume.gain.setTargetAtTime(target, ctx.currentTime, 0.1);
+      },
+    };
+  }
+
   return {
     unlock,
     playNote,
+    drone,
     isMuted: () => muted,
     setMuted(value) {
       muted = value;

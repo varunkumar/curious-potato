@@ -5,7 +5,6 @@ The toys have sound, and use very little text on the screen.
 
 Toys:
 
-- **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
 - **Key Garden** (`/key-garden/`) lets you play 61 keys with touch, a mouse, or MIDI.
   A microphone can detect one note at a time.
 - **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
@@ -19,6 +18,9 @@ Toys:
   When a boat touches a lily, the lily opens and rings a soft note. Spud rides in one boat.
   The pond uses Three.js. Without WebGL2, a flat pond takes its place.
 - **Yarn Planet** (`/yarn-planet/`): swipe to spin the work. A small crochet toy grows, stitch by stitch.
+- **Lantern Breath** (`/lantern-breath/`): hold to breathe in, release to breathe out. A lantern fills and floats.
+  A faint ring shows a calm pace. Spud holds the string.
+- **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
 
 In each toy, the **?** button opens the instructions.
 

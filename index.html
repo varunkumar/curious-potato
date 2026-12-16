@@ -11,7 +11,7 @@
     main { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; }
     canvas { width: min(18rem, 70vw); height: min(18rem, 70vw); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); }
-    ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    ul { list-style: none; padding: 0; max-width: 52rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
     /* The tile colors repeat in a cycle of five, so a new toy always gets a color from the pattern. */
     li a { display: grid; place-items: center; min-width: 12rem; min-height: 8rem; border-radius: 2rem; background: var(--tile); color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
     li:nth-child(5n + 1) a { --tile: #35c4d7; }
@@ -19,6 +19,22 @@
     li:nth-child(5n + 3) a { --tile: #8ceac1; }
     li:nth-child(5n + 4) a { --tile: #ff8fa3; }
     li:nth-child(5n + 5) a { --tile: #ffe14d; }
+    /* A phone shows two tiles in each row. A tile that is alone in the last row fills it. */
+    @media (max-width: 600px) {
+      main { gap: 1rem; padding: 1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left)); }
+      canvas { width: min(14rem, 55vw, 24dvh); height: min(14rem, 55vw, 24dvh); }
+      ul { width: 100%; gap: 0.75rem; }
+      li { flex: 1 1 calc(50% - 0.75rem); }
+      li a { min-width: 0; min-height: 4.5rem; padding: 0.5rem; border-radius: 1.5rem; font-size: 1.15rem; text-align: center; }
+    }
+    /* A phone on its side is short: a small Spud and small tiles keep the list in view. */
+    @media (max-height: 500px) {
+      main { gap: 0.75rem; }
+      canvas { width: 28dvh; height: 28dvh; }
+      h1 { font-size: 1.6rem; }
+      ul { gap: 0.75rem; }
+      li a { min-width: 9.5rem; min-height: 3.5rem; border-radius: 1.25rem; font-size: 1.1rem; }
+    }
     @media (prefers-reduced-motion: no-preference) {
       li a { transition: scale 0.15s; }
       li a:hover { scale: 1.05; }
@@ -35,6 +51,7 @@
       <li><a href="/key-garden/">Key Garden</a></li>
       <li><a href="/paper-pond/">Paper Pond</a></li>
       <li><a href="/yarn-planet/">Yarn Planet</a></li>
+      <li><a href="/lantern-breath/">Lantern Breath</a></li>
       <li><a href="/gear-garden/">Gear Garden</a></li>
     </ul>
   </main>
