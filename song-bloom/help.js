@@ -1,6 +1,7 @@
 const icon = '<path d="M9 17V5l10-2v12M9 17a3 3 0 1 1-3-3h3M19 15a3 3 0 1 1-3-3h3"/>'
 export const sections = [{ heading: 'Practice', items: [
   'Choose an audio file. It stays on this device.',
+  'Import notes accepts a Song Bloom JSON file from scripts/song-bloom-local.py for this recording. MELODIA follows the main pitch. Basic Pitch + MELODIA uses a neural model and the main pitch. Import starts a new analysis and clears edits.',
   'Focus reduces steady and wide stereo backing. Try Flute lead for high melodies. It skips low notes and brief pitch changes.',
   'Lead melody checks harmonics and follows the pitch over time. Quick uses the strongest pitch. Change analysis to process the song again.',
   'Open Compare notes for five seconds from the player. Enter a start time or tap the target to use the player position. Each row plays the same passage at normal speed.',

@@ -1,9 +1,9 @@
 import { tempo, beatCount } from './settings.js'
 import { split, backingTrack, names, cleanEvents, rate } from './split.js'
-self.onmessage = ({ data: { samples: data, side, analysis } }) => {
+self.onmessage = ({ data: { samples: data, side, local, analysis } }) => {
   const events = names.map(() => [])
   const flux = []
-  const alternatives = {}
+  const alternatives = { ...local }
   const parts = split(data, fraction => postMessage(fraction), events, flux, analysis, side, alternatives)
   parts.push(data)
   const bpm = tempo(flux)

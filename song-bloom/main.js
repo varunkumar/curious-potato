@@ -1,3 +1,4 @@
+import { readLocal } from './local.js'
 import { comparison } from './comparison.js'
 import { visualizer } from './visualizer.js'
 import { setup } from './settings.js'
@@ -14,7 +15,7 @@ const analysis = find('#analysis')
 const listen = find('#listen'), preview = find('#preview')
 const backing = find('#backing'), bpm = find('#bpm')
 const audio = find('audio'), roll = find('#roll'), status = find('output')
-const input = find('input[type=file]'), keys = find('#keys')
+const input = find('[aria-label=Song]'), keys = find('#keys')
 const compare = comparison(audio, analysis)
 mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => { audio.pause(); compare.stop() } })
 names.slice(0, 6).forEach((_, i) => {
@@ -163,12 +164,42 @@ find('#txt').onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-analysis.onchange = input.onchange = async () => {
+const localInput = find('#import input')
+let local = {}
+input.onchange = () => {
+  local = {}
+  for (const option of analysis.querySelectorAll('[data-local]')) option.remove()
+  find('#import').hidden = true
+  return analysis.onchange()
+}
+localInput.onchange = async () => {
+  const file = localInput.files[0]
+  if (!file) return
+  analysis.disabled = input.disabled = localInput.disabled = true
+  try {
+    local = await readLocal(file, input.files[0])
+    if (!analysis.querySelector('[data-local]')) {
+      for (const [id, name] of [['melodia', 'MELODIA'], ['hybrid', 'Basic Pitch + MELODIA']]) {
+        const option = new Option(name, id)
+        option.dataset.local = ''
+        analysis.add(option)
+      }
+    }
+    analysis.value = 'hybrid'
+    await analysis.onchange()
+  } catch {
+    status.textContent = 'Cannot import notes. Use the Song Bloom JSON for this recording.'
+  } finally {
+    localInput.value = ''
+    analysis.disabled = input.disabled = localInput.disabled = false
+  }
+}
+analysis.onchange = async () => {
   const file = input.files[0]
   if (!file) return
   audio.pause()
   find('#filename').textContent = file.name
-  analysis.disabled = input.disabled = true
+  analysis.disabled = input.disabled = localInput.disabled = true
   find('section').hidden = true
   compare.load(null)
   result = null
@@ -197,7 +228,7 @@ analysis.onchange = input.onchange = async () => {
       }
       const buffers = [mono.buffer]
       if (side) buffers.push(side.buffer)
-      worker.postMessage({ samples: mono, side, analysis: analysis.value }, buffers)
+      worker.postMessage({ samples: mono, side, local, analysis: analysis.value }, buffers)
     })
     result.alternatives[analysis.value] = result.events.at(-1)
     compare.load(result)
@@ -215,6 +246,7 @@ analysis.onchange = input.onchange = async () => {
     mode.options[1].disabled = !part.length
     status.textContent = result.backing ? 'Estimated notes · One pitch at a time'
       : 'No clear melody for a backing track'
+    find('#import').hidden = false
     find('section').hidden = false
     URL.revokeObjectURL(audio.src)
     audio.removeAttribute('src')
@@ -225,6 +257,6 @@ analysis.onchange = input.onchange = async () => {
     input.value = ''
   } finally {
     worker?.terminate()
-    analysis.disabled = input.disabled = false
+    analysis.disabled = input.disabled = localInput.disabled = false
   }
 }
