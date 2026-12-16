@@ -9,6 +9,7 @@ This is the master list. Each toy has its own list.
 | Key Garden | [key-garden-todo.md](key-garden-todo.md) |
 | Paper Pond | [paper-pond-todo.md](paper-pond-todo.md) |
 | Yarn Planet | [yarn-planet-todo.md](yarn-planet-todo.md) |
+| Gear Garden | [gear-garden-todo.md](gear-garden-todo.md) |
 
 ## Rules
 

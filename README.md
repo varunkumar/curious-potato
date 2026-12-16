@@ -5,6 +5,7 @@ The toys have sound, and use very little text on the screen.
 
 Toys:
 
+- **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
 - **Key Garden** (`/key-garden/`) lets you play 61 keys with touch, a mouse, or MIDI.
   A microphone can detect one note at a time.
 - **Jelly Choir** (`/jelly-choir/`): poke, drag or swipe seven jelly blobs to make them sing.
