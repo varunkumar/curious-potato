@@ -43,6 +43,15 @@ test('a swipe lays stitches and makes a sound', async ({ page }) => {
   await expect.poll(() => starts(page)).toBeGreaterThan(0);
 });
 
+// The stitch sound has a gap time. The gap must not start when the page loads.
+test('a swipe just after the page loads makes a sound', async ({ page }) => {
+  await page.addInitScript(() => { performance.now = () => 100; });
+  await open(page);
+  await swipe(page);
+  await expect.poll(() => laid(page)).toBeGreaterThan(0);
+  await expect.poll(() => starts(page)).toBeGreaterThan(0);
+});
+
 test('the toy works without WebGL2', async ({ page }) => {
   const errors = await open(page, { noGl: true });
   await swipe(page);
