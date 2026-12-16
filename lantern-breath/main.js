@@ -1,3 +1,4 @@
+import { createLantern } from './model.js';
 import { createSound, SCALE } from '../shared/sound.js';
 import { createSpud } from '../shared/spud.js';
 import { fitCanvas, startLoop } from '../shared/canvas.js';
@@ -14,6 +15,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = createSound();
 const spud = createSpud({ calm });
 const breath = createBreath();
+const model = createLantern();
 const fingers = new Set();
 let size = { width: 0, height: 0 };
 let place;
@@ -60,5 +62,5 @@ startLoop((dt) => {
     spud.update(dt);
     if (!calm) time += dt;
   }
-  draw(ctx, { ...size, place, state: breath.state, time, spud });
+  draw(ctx, { ...size, place, state: breath.state, time, spud, model });
 });

@@ -41,3 +41,28 @@ test('with reduced motion an untouched lantern does not move', async ({ page }) 
   await page.waitForTimeout(1200);
   expect((await sky(page)).equals(before)).toBe(true);
 });
+
+test('the paper lantern stays visible when WebGL stops and starts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      const context = get.call(this, type, options);
+      if (type === 'webgl2' && options?.antialias) window.lampContext = context;
+      return context;
+    };
+  });
+  const errors = await open(page);
+  const before = await sky(page);
+  await page.evaluate(() => {
+    window.loss = window.lampContext.getExtension('WEBGL_lose_context');
+    window.loss.loseContext();
+  });
+  await expect.poll(async () => (await sky(page)).equals(before)).toBe(false);
+  const center = await page.locator('canvas').evaluate(canvas =>
+    canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3]);
+  expect(center).toBe(255);
+  await page.evaluate(() => window.loss.restoreContext());
+  await expect.poll(async () => (await sky(page)).equals(before)).toBe(true);
+  expect(errors).toEqual([]);
+});

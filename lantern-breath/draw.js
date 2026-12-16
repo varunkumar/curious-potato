@@ -24,7 +24,7 @@ export function layout(width, height) {
   };
 }
 
-export function draw(ctx, { width, height, place, state, time, spud }) {
+export function draw(ctx, { width, height, place, state, time, spud, model }) {
   const { r, low, high } = place;
   const fill = ease(state.fill);
   const { warmth } = state;
@@ -36,11 +36,11 @@ export function draw(ctx, { width, height, place, state, time, spud }) {
   ctx.clearRect(0, 0, width, height);
   stars(ctx, width, height, time, warmth);
   hills(ctx, width, height);
-  halo(ctx, x, y, r * (2.4 + fill + warmth), glow, warmth);
-  if (state.guiding) ring(ctx, x, y, r, state.guide, warmth);
+  halo(ctx, x, y, r, state.guide, warmth);
 
-  const hand = { x: place.spud.x + place.spud.r * 1.1, y: place.spud.y + place.spud.r * 0.2 };
-  const tail = y + r * 1.45;
+  const hand = { x: place.spud.x + place.spud.r * 1.02, y: place.spud.y + place.spud.r * 0.32 };
+  const rendered = model?.(ctx, x, y, r, fill, glow, time);
+  const tail = y + r * (rendered ? 1.3 : 1.2);
   ctx.strokeStyle = 'rgb(255 246 234 / 0.55)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -48,7 +48,7 @@ export function draw(ctx, { width, height, place, state, time, spud }) {
   ctx.quadraticCurveTo(x + r * 0.3, (tail + hand.y) / 2, hand.x, hand.y);
   ctx.stroke();
 
-  lantern(ctx, x, y, r, fill, glow, time);
+  if (!rendered) lantern(ctx, x, y, r, fill, glow);
   spud.draw(ctx, place.spud);
 }
 
@@ -78,26 +78,26 @@ function hills(ctx, width, height) {
   }
 }
 
-// The light around the lantern turns from yellow to a deeper gold as it warms.
-function halo(ctx, x, y, radius, glow, warmth) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  const color = `255 ${Math.round(214 - warmth * 50)} ${Math.round(130 - warmth * 60)}`;
-  light.addColorStop(0, `rgb(${color} / ${glow * 0.7})`);
+// The glow follows the breathing guide even when the player holds still.
+function halo(ctx, x, y, r, guide, warmth) {
+  const radius = r * (2.1 + guide * 1.6);
+  const color = `255 ${Math.round(187 - warmth * 36)} 78`;
+  const strength = 0.38 + guide * 0.5 + warmth * 0.1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, 1.22);
+  const light = ctx.createRadialGradient(0, 0, r * 0.72, 0, 0, radius);
+  light.addColorStop(0, `rgb(255 218 127 / ${strength})`);
+  light.addColorStop(0.28, `rgb(${color} / ${strength * 0.48})`);
+  light.addColorStop(0.65, `rgb(${color} / ${strength * 0.1})`);
   light.addColorStop(1, `rgb(${color} / 0)`);
-  disc(ctx, x, y, radius, light);
-}
-
-// The guide: grow with it to breathe in, shrink with it to breathe out.
-function ring(ctx, x, y, r, guide, warmth) {
-  ctx.beginPath();
-  ctx.arc(x, y, r * (1.5 + guide * 0.7), 0, TAU);
-  ctx.strokeStyle = `rgb(255 ${Math.round(246 - warmth * 40)} ${Math.round(234 - warmth * 110)} / 0.5)`;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  ctx.fillStyle = light;
+  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+  ctx.restore();
 }
 
 // A paper lantern that is thin and dim when empty, and round and bright when full.
-function lantern(ctx, x, y, r, fill, glow, time) {
+function lantern(ctx, x, y, r, fill, glow) {
   const wide = r * (0.72 + fill * 0.28);
   const tall = r * 1.15;
   const paper = ctx.createRadialGradient(x, y + tall * 0.3, 0, x, y, tall * 1.3);
@@ -122,11 +122,4 @@ function lantern(ctx, x, y, r, fill, glow, time) {
     ctx.roundRect(x - wide * 0.45, top, wide * 0.9, r * 0.18, r * 0.06);
     ctx.fill();
   }
-
-  // The flame, under the lantern. It moves a little.
-  const flame = r * (0.08 + fill * 0.08) * (1 + Math.sin(time * 9) * 0.08);
-  ctx.beginPath();
-  ctx.ellipse(x, y + tall + r * 0.18, flame * 0.7, flame * 1.4, 0, 0, TAU);
-  ctx.fillStyle = '#ffd76a';
-  ctx.fill();
 }

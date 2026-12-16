@@ -8,11 +8,19 @@
   <link rel="stylesheet" href="/shared/base.css">
   <style>
     body.toy { background: radial-gradient(ellipse at 50% 40%, #317369, #103848 75%, #10283d); }
+    .orbit { left: calc(72px + env(safe-area-inset-left)); }
+    .orbit[aria-pressed="true"] { background: #ffcf65; }
+    .orbit[hidden] { display: none; }
     canvas { cursor: pointer; }
   </style>
 </head>
 <body class="toy">
   <canvas aria-label="Gear Garden"></canvas>
+  <button hidden class="button orbit" type="button" aria-label="Rotate garden" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="11" r="7"/><path d="M3 10c-6 9 24 9 18 0M9 14l4 3-4 3"/>
+    </svg>
+  </button>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
