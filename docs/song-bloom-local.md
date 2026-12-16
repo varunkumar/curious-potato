@@ -33,3 +33,29 @@ MELODIA tracks the main pitch. Basic Pitch + MELODIA uses a neural model to
 find possible notes. It gives more weight to the main pitch and nearby notes.
 Both methods can miss a slide, join repeated notes or follow the accompaniment.
 They do not separate instruments. Backing uses the existing pitch filter.
+
+## Compare a separated track with the full mix
+
+This separate experiment uses Demucs and CREPE. It produces audio and text
+for review outside the browser. The first run downloads the Demucs model.
+Keep the model files, song and outputs outside the project.
+
+```sh
+uv venv --python 3.11 ~/.venvs/song-bloom-stems
+source ~/.venvs/song-bloom-stems/bin/activate
+uv pip install demucs==4.1.0 torch==2.5.1 torchaudio==2.5.1 numpy==1.26.4 torchcrepe==0.0.24 soundfile
+python -m demucs -n htdemucs --shifts 0 --overlap .15 --float32 -o ~/Music/stems ~/Music/song.mp3
+python scripts/song-bloom-stems.py ~/Music/stems/htdemucs/song/other.wav ~/Music/trial
+```
+
+Use a new output folder on each run. Check which stem contains the tune.
+The other stem can contain several instruments. For a singer, try vocals.wav.
+To check the effect of separation, run the same script on the original mix.
+
+- Slides.wav plays a simple tone that follows the pitch between keys.
+- Piano.wav plays the estimated keys with a synthetic piano sound.
+- Notes.txt lists each key and its start and end times in seconds.
+- track.npz contains pitch, confidence and level values at 10 ms intervals.
+
+CREPE estimates one pitch at a time. It can follow a chord tone or miss
+a quiet passage. The piano version can merge repeated keys and omit fast turns.
