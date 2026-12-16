@@ -7,6 +7,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         'key-garden': resolve(import.meta.dirname, 'key-garden/index.html'),
+        'song-bloom': resolve(import.meta.dirname, 'song-bloom/index.html'),
         home: resolve(import.meta.dirname, 'index.html'),
         'jelly-choir': resolve(import.meta.dirname, 'jelly-choir/index.html'),
         'lantern-breath': resolve(import.meta.dirname, 'lantern-breath/index.html'),

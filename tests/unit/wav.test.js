@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { encodeWav } from '../../jelly-choir/wav.js';
+import { encodeWav } from '../../shared/wav.js';
 
 describe('wav', () => {
   const view = new DataView(encodeWav(Float32Array.of(0, 1, -1, 2), 8000));

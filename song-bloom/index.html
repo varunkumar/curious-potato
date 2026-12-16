@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song Bloom | Curious Potato</title>
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="./bloom.css">
+<body>
+<main>
+<header class="brand">
+<div id="flower" aria-hidden="true"><b>♫</b></div>
+<h1>Song Bloom</h1>
+</header>
+<div class="source panel">
+<label class="file">Choose song<input type="file" accept="audio/*" aria-label="Song"></label>
+<strong id="filename">Audio from your device</strong>
+<label>Note analysis
+<select id="analysis"><option value="lead">Lead melody</option><option value="quick">Quick</option></select>
+</label>
+</div>
+<output>Private · Audio stays on this device</output>
+<section hidden>
+<div class="panel player">
+<div class="row">
+<select aria-label="Mode"><option value="learn">Learn Melody</option><option value="extract">Extract Part</option></select>
+<select hidden aria-label="Part"></select>
+<label>Playback speed
+<select aria-label="Speed"><option value="1">Normal</option><option value=".75">75% speed</option><option value=".5">Half speed</option></select>
+</label>
+</div>
+<div class="transport">
+<div id="listen" role="group" aria-label="Melody playback">
+<label><input type="radio" name="listen" checked>Original</label>
+<label><input type="radio" name="listen" id="preview" aria-label="Piano Preview">Piano</label>
+<label><input type="radio" name="listen" id="accompaniment">Backing</label>
+</div>
+<select id="backing" aria-label="Piano backing" hidden><option value="solo">Solo piano</option><option value="track">Piano + backing</option><option value="beats">Piano + beats</option><option value="song">Piano + original</option></select>
+</div>
+<audio controls></audio>
+<div id="save-track" class="download">Backing track · WAV · Original speed <button id="wav" aria-label="Download backing track" title="Download backing track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button></div>
+</div>
+<div class="workspace">
+<div class="panel practice">
+<div class="row"><h2>Keyboard practice</h2><strong id="now">♪</strong></div>
+<div id="keys" aria-hidden="true"></div>
+<div class="row"><h3>Notes</h3><label id="edit"><input type="checkbox" id="editMode"> Edit pitches</label><div class="download">Notes · TXT <button id="txt" aria-label="Download notes" title="Download notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button></div></div>
+<div id="roll"></div>
+<dialog id="pitchDialog" aria-label="Edit pitch">
+<form method="dialog">
+<h3 id="when"></h3>
+<select id="pitch" aria-label="Correct pitch"></select>
+<button aria-label="Cancel pitch change" value="cancel">✕</button>
+<button aria-label="Apply pitch change" value="apply">✓</button>
+</form>
+</dialog>
+<aside id="setup">
+<h3>Keyboard settings</h3>
+<div class="fields">
+<label>Keyboard <select aria-label="Keyboard"><option>Yamaha PSR-I610</option><option>Casio CTK-2550</option></select></label>
+<label>Song BPM <input id="bpm" type="number" min="20" max="300" placeholder="Auto" aria-label="Song BPM"></label>
+<label>Beats per bar <select aria-label="Practice beats per bar"><option value="">Auto meter</option><option>4</option><option>3</option><option>2</option><option>6</option><option>7</option><option>8</option></select></label>
+</div>
+<div id="settings"></div>
+<small id="estimate"></small>
+</aside>
+</div>
+<div class="panel visuals">
+<div class="row"><h2>Visualizer</h2><select id="style" aria-label="Visualizer"><option value="retro">Retro</option><option value="wave">Waveform</option><option value="bloom">Bloom</option><option value="ridge">3D Mountains</option><option value="orbit">3D Orbit</option></select></div>
+<button id="monitor" aria-label="Waveform view" aria-pressed="false">
+<canvas id="spectrum" width="896" height="192" role="img" aria-label="Music spectrum, bass to treble"></canvas>
+</button>
+</div>
+</div>
+</section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -16,7 +16,7 @@ import { composeLayout, drawStaff, maxScroll, noteAt, onRuler, pick, timeAt, xOf
 import { mountToolbar } from './toolbar.js';
 import { iconImages } from './icons.js';
 import { mountLibrary } from './library.js';
-import { encodeWav } from './wav.js';
+import { encodeWav } from '../shared/wav.js';
 
 const INSTRUMENT_KEY = 'cp-instrument';
 const DRAG = 8; // pixels before a touch on the lines is a scroll
