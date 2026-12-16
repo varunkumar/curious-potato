@@ -177,6 +177,12 @@ analysis.onchange = input.onchange = async () => {
       const samples = buffer.getChannelData(c)
       for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / buffer.numberOfChannels
     }
+    let side = null
+    if (buffer.numberOfChannels === 2 && ['focus', 'flute'].includes(analysis.value)) {
+      const left = buffer.getChannelData(0), right = buffer.getChannelData(1)
+      side = new Float32Array(buffer.length)
+      for (let i = 0; i < side.length; i++) side[i] = (left[i] - right[i]) / 2
+    }
     worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     result = await new Promise((resolve, reject) => {
       worker.onerror = reject
@@ -184,7 +190,9 @@ analysis.onchange = input.onchange = async () => {
         if (typeof data === 'number') status.textContent = 'Finding notes · ' + Math.round(data * 100) + '%'
         else resolve(data)
       }
-      worker.postMessage({ samples: mono, analysis: analysis.value }, [mono.buffer])
+      const buffers = [mono.buffer]
+      if (side) buffers.push(side.buffer)
+      worker.postMessage({ samples: mono, side, analysis: analysis.value }, buffers)
     })
     bpm.value = meter.value = ''
     editMode.checked = false

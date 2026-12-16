@@ -1,3 +1,4 @@
+import { focusNotes } from './focus.js'
 import { candidates, leadNotes } from './lead.js'
 export const names = ['Voice', 'Humming', 'Piano', 'Flute', 'Beats', 'Bass', 'Plucked strings', 'Bowed strings', 'Reeds', 'Brass']
 export const rate = 16000
@@ -32,7 +33,8 @@ function fft(x, y, sign) {
 }
 
 // Use complementary masks so the sum gives the input signal.
-export function split(input, progress = () => {}, events = names.map(() => []), flux = [], trackLead = false) {
+export function split(input, progress = () => {}, events = names.map(() => []), flux = [], trackLead = false, side = null) {
+  const focus = trackLead === 'focus' || trackLead === 'flute'
   const frames = []
   events[names.length] = []
   const parts = names.map(() => new Float32Array(input.length))
@@ -84,7 +86,19 @@ export function split(input, progress = () => {}, events = names.map(() => []), 
       masks[9][k] = brass
       masks[3][k] = pure - hum; masks[4][k] = beat; masks[5][k] = bass
     }
-    if (trackLead) frames.push(candidates(mag, rate / n))
+    if (focus) {
+      const center = mag.slice(0, n / 2)
+      if (side) {
+        for (let i = 0; i < n; i++) a[i] = (side[t + i] || 0) * windowFn[i]
+        b.fill(0)
+        fft(a, b, -1)
+        for (let i = 0; i < center.length; i++) {
+          const width = Math.hypot(a[i], b[i])
+          center[i] *= 1 / (1 + 2 * (width / (center[i] + .001)) ** 2)
+        }
+      }
+      frames.push(center)
+    } else if (trackLead) frames.push(candidates(mag, rate / n))
     flux.push(increase)
     for (let j = 0; j <= parts.length; j++) {
       const mix = j === parts.length
@@ -123,7 +137,8 @@ export function split(input, progress = () => {}, events = names.map(() => []), 
         part[t + i] += a[i] * windowFn[i] / n
     }
   }
-  if (trackLead) events[names.length] = leadNotes(frames, n / (2 * rate))
+  if (focus) events[names.length] = focusNotes(frames, rate / n, n / (2 * rate), trackLead === 'flute')
+  else if (trackLead) events[names.length] = leadNotes(frames, n / (2 * rate))
   return parts
 }
 

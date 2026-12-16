@@ -17,9 +17,9 @@ for (const scene of ['Solo', 'Loud harmonic', 'Stereo accompaniment', 'Centered 
     if (scene.startsWith('Stereo')) side[i] = backing
   }
   const scores = { scene }
-  for (const method of ['quick', 'lead']) {
+  for (const method of ['quick', 'lead', 'focus']) {
     const events = names.map(() => [])
-    split(mix, undefined, events, [], method !== 'quick')
+    split(mix, undefined, events, [], method === 'focus' ? method : method === 'lead', side)
     const notes = cleanEvents(events, mix.length / rate).at(-1)
     let hits = 0
     for (let i = 0; i < tune.length * 50; i++) {

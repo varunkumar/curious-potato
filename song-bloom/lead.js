@@ -30,7 +30,7 @@ export function candidates(mag, binHz) {
 }
 
 // Trace the best path through adjacent frames. Silence breaks the path.
-export function leadNotes(frames, hop) {
+export function leadNotes(frames, hop, flute = false) {
   const path = []
   let previous = []
   for (let i = 0; i <= frames.length; i++) {
@@ -46,7 +46,8 @@ export function leadNotes(frames, hop) {
       let max = previous.length ? -Infinity : 0
       for (const prior of previous) {
         const jump = Math.abs(prior.midi - item.midi)
-        const total = prior.total - (jump ? Math.min(5, 1.6 + jump * .3) : 0)
+        const penalty = flute ? Math.min(11, 2.5 + jump * .65) : Math.min(5, 1.6 + jump * .3)
+        const total = prior.total - (jump ? penalty : 0)
         if (total > max) {
           max = total
           item.parent = prior
@@ -61,7 +62,7 @@ export function leadNotes(frames, hop) {
     const start = i * hop
     const last = events.at(-1)
     const attack = last && start - last.start >= .095 &&
-      power > 2.2 * Math.min(path[i - 1]?.power || 0, path[i - 2]?.power || 0)
+      power > (flute ? 3.5 : 2.2) * Math.min(path[i - 1]?.power || 0, path[i - 2]?.power || 0)
     if (last?.midi === midi && !attack && start - last.end < .001) last.end = start + hop
     else events.push({ start, end: start + hop, midi, note: keys[midi % 12] + (Math.floor(midi / 12) - 1) })
   })

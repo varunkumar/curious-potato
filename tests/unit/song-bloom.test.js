@@ -136,3 +136,11 @@ test('correcting a pitch matches a full backing render', () => {
   const expected = backingTrack(song, notes)
   expect(backing.every((v, i) => Math.abs(v - expected[i]) < .0001)).toBe(true)
 })
+
+test('flute lead tracks a high tone through louder bass notes', () => {
+  const events = names.map(() => [])
+  const song = Float32Array.from({ length: rate * 2 }, (_, i) =>
+    .15 * Math.sin(2 * Math.PI * 1175 * i / rate) + .6 * Math.sin(2 * Math.PI * 147 * i / rate))
+  split(song, undefined, events, [], 'flute')
+  expect(events.at(-1).some(n => n.note === 'D6' && n.end - n.start > 1.8)).toBe(true)
+})

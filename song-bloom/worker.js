@@ -1,9 +1,10 @@
 import { tempo, beatCount } from './settings.js'
 import { split, backingTrack, names, cleanEvents, rate } from './split.js'
-self.onmessage = ({ data: { samples: data, analysis } }) => {
+self.onmessage = ({ data: { samples: data, side, analysis } }) => {
   const events = names.map(() => [])
   const flux = []
-  const parts = split(data, fraction => postMessage(fraction), events, flux, analysis === 'lead')
+  const tracker = analysis === 'lead' ? true : analysis === 'quick' ? false : analysis
+  const parts = split(data, fraction => postMessage(fraction), events, flux, tracker, side)
   parts.push(data)
   const bpm = tempo(flux)
   const notes = cleanEvents(events, data.length / rate)

@@ -1,6 +1,7 @@
 const icon = '<path d="M9 17V5l10-2v12M9 17a3 3 0 1 1-3-3h3M19 15a3 3 0 1 1-3-3h3"/>'
 export const sections = [{ heading: 'Practice', items: [
   'Choose an audio file. It stays on this device.',
+  'Focus reduces steady and wide stereo backing. Try Flute lead for high melodies. It skips low notes and brief pitch changes.',
   'Lead melody checks harmonics and follows the pitch over time. Quick uses the strongest pitch. Change analysis to process the song again.',
   'Learn Melody shows one estimated note at a time. Switch between Original and Piano Preview to compare the same passage.',
   'Piano Preview plays those notes with a generic piano sound. Add the beats or the recording to check the timing.',

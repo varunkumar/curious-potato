@@ -146,3 +146,14 @@ test('correct a melody pitch and save it', async ({ page }) => {
   await page.getByLabel('Download notes').click()
   expect(await readFile(await (await saved).path(), 'utf8')).toContain('Practice\nA♯4')
 })
+
+test('flute lead selects the upper pitch', async ({ page }) => {
+  await page.goto('/song-bloom/')
+  await page.getByLabel('Note analysis').selectOption('flute')
+  const song = Float32Array.from({ length: 16000 }, (_, i) =>
+    .15 * Math.sin(2 * Math.PI * 1175 * i / 16000) + .6 * Math.sin(2 * Math.PI * 147 * i / 16000))
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'wind.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
+  })
+  await expect(page.locator('#roll')).toContainText('D6')
+})
