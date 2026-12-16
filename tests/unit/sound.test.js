@@ -167,3 +167,31 @@ test('the backing has its own cap, so that it cannot take the place of a sung no
   s.playNote(440);
   expect(Fake.last.voices).toBe(full + 1);
 });
+
+test('a drone waits for the first tap', () => {
+  expect(make().drone(130)).toBeNull();
+});
+
+test('a drone follows its level and is silent when the sound is off', () => {
+  const s = make();
+  s.unlock();
+  const levels = [];
+  const ctx = Fake.last;
+  const real = ctx.createGain.bind(ctx);
+  const gains = [];
+  ctx.createGain = () => {
+    const gain = real();
+    gains.push(gain);
+    return gain;
+  };
+  const drone = s.drone(130);
+  gains[0].gain.setTargetAtTime = (value) => levels.push(value);
+  expect(ctx.oscillators.length).toBeGreaterThan(1);
+  drone.set(1);
+  drone.set(1); // no change, so no new step
+  s.setMuted(true);
+  drone.set(1);
+  expect(levels).toHaveLength(2);
+  expect(levels[0]).toBeGreaterThan(0);
+  expect(levels[1]).toBe(0);
+});

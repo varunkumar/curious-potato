@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const toys = [['/key-garden/', 'Key Garden'], ['/jelly-choir/', 'Jelly Choir'], ['/marble-rain/', 'Marble Rain'], ['/paper-pond/', 'Paper Pond'], ['/yarn-planet/', 'Yarn Planet']];
+const toys = [['/key-garden/', 'Key Garden'], ['/jelly-choir/', 'Jelly Choir'], ['/marble-rain/', 'Marble Rain'], ['/paper-pond/', 'Paper Pond'], ['/yarn-planet/', 'Yarn Planet'], ['/lantern-breath/', 'Lantern Breath']];
 
 for (const [path, name] of toys) {
   test(`${name} has a help panel`, async ({ page }) => {

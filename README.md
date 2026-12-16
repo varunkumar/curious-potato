@@ -18,6 +18,8 @@ Toys:
   When a boat touches a lily, the lily opens and rings a soft note. Spud rides in one boat.
   The pond uses Three.js. Without WebGL2, a flat pond takes its place.
 - **Yarn Planet** (`/yarn-planet/`): swipe to spin the work. A small crochet toy grows, stitch by stitch.
+- **Lantern Breath** (`/lantern-breath/`): hold to breathe in, release to breathe out. A lantern fills and floats.
+  A faint ring shows a calm pace. Spud holds the string.
 
 In each toy, the **?** button opens the instructions.
 
