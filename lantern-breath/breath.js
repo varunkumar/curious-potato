@@ -1,7 +1,7 @@
 // The breathing of the lantern. Pure logic, with no DOM.
 export const IN = 4; // seconds to breathe in
 export const OUT = 6; // seconds to breathe out
-export const REST = 20; // seconds with no touch before the guide ring stops
+export const REST = 20; // seconds with no touch before the guide stops
 const WARM = 30; // seconds with the guide to get the warmest light
 const COOL = 60; // seconds to lose it. A wrong rhythm costs little.
 
