@@ -37,6 +37,15 @@
 <select id="backing" aria-label="Piano backing" hidden><option value="solo">Solo piano</option><option value="track">Piano + backing</option><option value="beats">Piano + beats</option><option value="song">Piano + original</option></select>
 </div>
 <audio controls></audio>
+<details id="compare">
+<summary>Compare notes</summary>
+<div class="row">
+<label>Start in seconds <input id="start" type="number" min="0" step=".1" value="0"></label>
+<button id="sync" aria-label="Use player position" title="Use player position">◎</button>
+<strong id="interval"></strong>
+</div>
+<div id="clips"></div>
+</details>
 <div id="save-track" class="download">Backing track · WAV · Original speed <button id="wav" aria-label="Download backing track" title="Download backing track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button></div>
 </div>
 <div class="workspace">

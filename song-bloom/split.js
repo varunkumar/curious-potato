@@ -33,9 +33,9 @@ function fft(x, y, sign) {
 }
 
 // Use complementary masks so the sum gives the input signal.
-export function split(input, progress = () => {}, events = names.map(() => []), flux = [], trackLead = false, side = null) {
+export function split(input, progress = () => {}, events = names.map(() => []), flux = [], trackLead = false, side = null, alternatives = null) {
   const focus = trackLead === 'focus' || trackLead === 'flute'
-  const frames = []
+  const frames = [], leadFrames = []
   events[names.length] = []
   const parts = names.map(() => new Float32Array(input.length))
   const x = vector(), y = vector(), a = vector(), b = vector()
@@ -86,7 +86,8 @@ export function split(input, progress = () => {}, events = names.map(() => []), 
       masks[9][k] = brass
       masks[3][k] = pure - hum; masks[4][k] = beat; masks[5][k] = bass
     }
-    if (focus) {
+    if (alternatives) leadFrames.push(candidates(mag, rate / n))
+    if (focus || alternatives) {
       const center = mag.slice(0, n / 2)
       if (side) {
         for (let i = 0; i < n; i++) a[i] = (side[t + i] || 0) * windowFn[i]
@@ -137,7 +138,16 @@ export function split(input, progress = () => {}, events = names.map(() => []), 
         part[t + i] += a[i] * windowFn[i] / n
     }
   }
-  if (focus) events[names.length] = focusNotes(frames, rate / n, n / (2 * rate), trackLead === 'flute')
+  if (alternatives) {
+    const hop = n / (2 * rate)
+    const filter = notes => notes.map(e => ({ ...e, end: Math.min(e.end, input.length / rate) }))
+      .filter(e => e.end - e.start > .06)
+    alternatives.quick = filter(events[names.length])
+    alternatives.lead = filter(leadNotes(leadFrames, hop))
+    alternatives.focus = filter(focusNotes(frames, rate / n, hop, false))
+    alternatives.flute = filter(focusNotes(frames, rate / n, hop, true))
+    events[names.length] = alternatives[trackLead]
+  } else if (focus) events[names.length] = focusNotes(frames, rate / n, n / (2 * rate), trackLead === 'flute')
   else if (trackLead) events[names.length] = leadNotes(frames, n / (2 * rate))
   return parts
 }

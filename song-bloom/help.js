@@ -3,6 +3,7 @@ export const sections = [{ heading: 'Practice', items: [
   'Choose an audio file. It stays on this device.',
   'Focus reduces steady and wide stereo backing. Try Flute lead for high melodies. It skips low notes and brief pitch changes.',
   'Lead melody checks harmonics and follows the pitch over time. Quick uses the strongest pitch. Change analysis to process the song again.',
+  'Open Compare notes for five seconds from the player. Enter a start time or tap the target to use the player position. Each row plays the same passage at normal speed.',
   'Learn Melody shows one estimated note at a time. Switch between Original and Piano Preview to compare the same passage.',
   'Piano Preview plays those notes with a generic piano sound. Add the beats or the recording to check the timing.',
   'Backing reduces the estimated lead. Some melody can remain and other instruments can fade. Piano + backing adds the practice notes.',

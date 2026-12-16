@@ -70,3 +70,12 @@ main button:hover,.file:hover,select:hover {filter:brightness(1.12)}
 #pitchDialog::backdrop {background:#100923bb}
 #when {margin-bottom:.8rem}
 #pitchDialog button[value=apply] {background:#a7f2da;color:#231937}
+#compare {margin-top:.8rem}
+#compare summary {cursor:pointer;color:#aff8dd;font-weight:700;padding:.6rem 0}
+#compare .row {justify-content:flex-start}
+#start {width:6rem;padding:.55rem;border:0;border-radius:.6rem;font:inherit;background:#493869}
+#clips>div {display:grid;grid-template-columns:44px 7rem 1fr auto;align-items:center;gap:.6rem;border-top:1px solid #ffffff26;margin-top:.6rem;padding-top:.6rem}
+#clips span {line-height:1.6;font-size:.9rem;color:#ffe0aa}
+#clips button,#sync {width:44px;height:44px;padding:0}
+#clips button[aria-pressed=true] {background:#a7f2da;color:#231937}
+@media(max-width:640px){#clips>div {grid-template-columns:44px 1fr auto} #clips span {grid-column:2/-1} #clips small {grid-area:1/3}}

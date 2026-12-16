@@ -1,3 +1,4 @@
+import { comparison } from './comparison.js'
 import { visualizer } from './visualizer.js'
 import { setup } from './settings.js'
 import { piano, practiceSheet } from './practice.js'
@@ -14,7 +15,8 @@ const listen = find('#listen'), preview = find('#preview')
 const backing = find('#backing'), bpm = find('#bpm')
 const audio = find('audio'), roll = find('#roll'), status = find('output')
 const input = find('input[type=file]'), keys = find('#keys')
-mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => audio.pause() })
+const compare = comparison(audio, analysis)
+mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => { audio.pause(); compare.stop() } })
 names.slice(0, 6).forEach((_, i) => {
   find('#flower').insertAdjacentHTML('beforeend', '<i style="--i:' + i + '"></i>')
 })
@@ -42,6 +44,7 @@ function editPitch(event) {
     const source = result.parts.at(-1)
     // Rebuild just the affected windows with the same frame alignment.
     correctBacking(source, result.backing, list, event)
+    compare.refresh()
     list = null
     audio.currentTime = event.start
     mode.onchange()
@@ -71,6 +74,7 @@ function tick() {
   if (!audio.paused) frame = requestAnimationFrame(tick)
 }
 audio.onplay = () => {
+  compare.stop()
   cancelAnimationFrame(frame)
   tick()
 }
@@ -166,6 +170,7 @@ analysis.onchange = input.onchange = async () => {
   find('#filename').textContent = file.name
   analysis.disabled = input.disabled = true
   find('section').hidden = true
+  compare.load(null)
   result = null
   status.textContent = 'Reading song…'
   let worker
@@ -178,7 +183,7 @@ analysis.onchange = input.onchange = async () => {
       for (let i = 0; i < mono.length; i++) mono[i] += samples[i] / buffer.numberOfChannels
     }
     let side = null
-    if (buffer.numberOfChannels === 2 && ['focus', 'flute'].includes(analysis.value)) {
+    if (buffer.numberOfChannels === 2) {
       const left = buffer.getChannelData(0), right = buffer.getChannelData(1)
       side = new Float32Array(buffer.length)
       for (let i = 0; i < side.length; i++) side[i] = (left[i] - right[i]) / 2
@@ -194,6 +199,8 @@ analysis.onchange = input.onchange = async () => {
       if (side) buffers.push(side.buffer)
       worker.postMessage({ samples: mono, side, analysis: analysis.value }, buffers)
     })
+    result.alternatives[analysis.value] = result.events.at(-1)
+    compare.load(result)
     bpm.value = meter.value = ''
     editMode.checked = false
     mode.value = 'learn'

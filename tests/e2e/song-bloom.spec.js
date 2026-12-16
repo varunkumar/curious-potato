@@ -157,3 +157,26 @@ test('flute lead selects the upper pitch', async ({ page }) => {
   })
   await expect(page.locator('#roll')).toContainText('D6')
 })
+
+test('compare the same interval across four trackers and the original', async ({ page }) => {
+  await page.goto('/song-bloom/')
+  const song = Float32Array.from({ length: 16000 * 8 }, (_, i) =>
+    .2 * Math.sin(440 * Math.PI * i / 16000) + .55 * Math.sin(880 * Math.PI * i / 16000))
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'test.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
+  })
+  await page.getByText('Compare notes', { exact: true }).click()
+  await page.getByLabel('Start in seconds').fill('2')
+  await page.getByLabel('Start in seconds').press('Tab')
+  await expect(page.locator('#interval')).toHaveText('2.0 – 7.0 s')
+  await expect(page.locator('#clips button')).toHaveCount(5)
+  const original = page.getByLabel('Compare Original')
+  await original.click()
+  await expect(original).toHaveAttribute('aria-pressed', 'true')
+  const flute = page.getByLabel('Compare Flute lead')
+  await flute.click()
+  await expect(original).toHaveAttribute('aria-pressed', 'false')
+  await expect(flute).toHaveAttribute('aria-pressed', 'true')
+  await page.getByText('Compare notes', { exact: true }).click()
+  await expect(page.locator('#clips button')).toHaveCount(0)
+})
