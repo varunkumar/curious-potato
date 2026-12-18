@@ -34,6 +34,13 @@ test('piano follows note timing and pitch', () => {
   expect(practiceSheet('Test', 'Voice', notes)).toContain('0.25         0.60         A4')
 })
 
+test('piano softens the attack and fades out at the recording boundary', () => {
+  const audio = piano([{ start: 0, end: 1, midi: 69 }], rate)
+  const peak = (start, end) => Math.max(...audio.slice(start, end).map(Math.abs))
+  expect(peak(0, .003 * rate)).toBeLessThan(peak(.012 * rate, .02 * rate) / 3)
+  expect(peak(rate - 16, rate)).toBeLessThan(.001)
+})
+
 test('file boundaries do not add instruments to a steady tone', () => {
   const events = names.map(() => [])
   split(Float32Array.from({ length: rate }, (_, i) => .5 * Math.sin(880 * Math.PI * i / rate)), undefined, events)
@@ -143,4 +150,10 @@ test('flute lead tracks a high tone through louder bass notes', () => {
     .15 * Math.sin(2 * Math.PI * 1175 * i / rate) + .6 * Math.sin(2 * Math.PI * 147 * i / rate))
   split(song, undefined, events, [], 'flute')
   expect(events.at(-1).some(n => n.note === 'D6' && n.end - n.start > 1.8)).toBe(true)
+})
+
+test('bridge a missed frame but keep repeats, rests, pitch changes and hits', () => {
+  const notes = [[0, .2, 60], [.232, .4, 60], [.4, .6, 60], [.7, .9, 60],
+    [.91, 1.1, 61], [1.2, 1.4], [1.42, 1.6]].map(([start, end, midi]) => ({ start, end, midi }))
+  expect(cleanEvents([notes], 2)[0]).toEqual([{ ...notes[0], end: .4 }, ...notes.slice(2)])
 })

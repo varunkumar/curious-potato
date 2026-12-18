@@ -12,7 +12,7 @@
 #listen input {position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
 #listen label:has(:checked) {background:#ffc670;color:#271735}
 #listen label:focus-within {outline:2px solid white}
-body {background:radial-gradient(ellipse at top,#422e70,#19152f 75%);padding:3.8rem clamp(.6rem,3vw,2rem);color:#fff8f1}
+body {background:radial-gradient(ellipse at top,#422e70,#19152f 75%);padding:calc(4rem + env(safe-area-inset-top)) clamp(.6rem,3vw,2rem);color:#fff8f1}
 main {max-width:65rem;margin:auto}
 .brand,.row,.source,.transport,.download,.fields,.player label {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
 .brand {justify-content:center;margin-bottom:1.25rem}
@@ -25,9 +25,9 @@ h1 {font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.05em}
 #filename {flex:1;min-width:7rem;overflow-wrap:anywhere;font-size:.94rem}
 label,.download,small,output {font-size:.85rem;color:#d6cce9;font-weight:550}
 select,#bpm,.file,main button {border:0;background:#493869;color:#fff9ef;font:inherit;font-weight:650;padding:.7rem .85rem;border-radius:.9rem;max-width:100%;cursor:pointer}
-select,#bpm {min-height:44px;font-size:.94rem}
+select,#bpm {min-height:44px;font-size:1rem}
 .file {overflow:hidden;position:relative;background:#ffc675;color:#26162f}
-.file input {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .file:focus-within {outline:2px solid white}
 output {display:block;text-align:center;padding:.8rem}
 .row {justify-content:space-between}
@@ -73,7 +73,7 @@ main button:hover,.file:hover,select:hover {filter:brightness(1.12)}
 #when {margin-bottom:.8rem}
 #pitchDialog button[value=apply] {background:#a7f2da;color:#231937}
 #compare {margin-top:.8rem}
-#compare summary {cursor:pointer;color:#aff8dd;font-weight:700;padding:.6rem 0}
+main summary {min-height:44px;cursor:pointer;color:#aff8dd;font-weight:700;padding:.6rem 0}
 #compare .row {justify-content:flex-start}
 #start {width:6rem;padding:.55rem;border:0;border-radius:.6rem;font:inherit;background:#493869}
 #clips>div {display:grid;grid-template-columns:44px 7rem 1fr auto;align-items:center;gap:.6rem;border-top:1px solid #ffffff26;margin-top:.6rem;padding-top:.6rem}
@@ -81,3 +81,17 @@ main button:hover,.file:hover,select:hover {filter:brightness(1.12)}
 #clips button,#sync {width:44px;height:44px;padding:0}
 #clips button[aria-pressed=true] {background:#a7f2da;color:#231937}
 @media(max-width:640px){#clips>div {grid-template-columns:44px 1fr auto} #clips span {grid-column:2/-1} #clips small {grid-area:1/3}}
+body > .button.help {position:absolute;top:calc(12px + env(safe-area-inset-top))}
+.file,#edit {display:inline-flex;align-items:center;gap:.5rem;min-height:44px}
+#advanced {max-width:100%}
+#advanced label {display:grid;gap:.4rem}
+main :focus-visible,.file:focus-within,#listen label:focus-within {outline:3px solid white;outline-offset:2px}
+#roll {padding-inline:.4rem}
+#start {color:inherit;min-height:44px;font-size:1rem}
+@media(max-width:480px){
+.source {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.file {justify-content:center}
+#filename {text-align:center}
+#advanced {border-top:1px solid #ffffff26}
+#advanced summary {padding-bottom:0}
+}

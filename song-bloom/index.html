@@ -11,14 +11,17 @@
 <div id="flower" aria-hidden="true"><b>♫</b></div>
 <h1>Song Bloom</h1>
 </header>
-<p class="subtitle">Automatic Melody Transcription from Polyphonic Music</p>
+<p class="subtitle">Keyboard practice with notes estimated from your music</p>
 <div class="source panel">
-<label class="file">Choose song<input type="file" accept="audio/*" aria-label="Song"></label>
-<label class="file" id="import" hidden>Import notes<input type="file" accept=".json" aria-label="Import local notes"></label>
+<label class="file">Choose song<input type="file" accept="audio/*" aria-label="Choose song"></label>
+<label class="file" id="import" hidden>Import notes<input type="file" accept=".json" aria-label="Import notes"></label>
 <strong id="filename">Audio from your device</strong>
+<details id="advanced">
+<summary>Advanced</summary>
 <label>Note analysis
 <select id="analysis"><option value="focus">Focus</option><option value="flute">Flute lead</option><option value="lead">Lead melody</option><option value="quick">Quick</option></select>
 </label>
+</details>
 </div>
 <output>Private · Audio stays on this device</output>
 <section hidden>
@@ -38,8 +41,8 @@
 </div>
 <select id="backing" aria-label="Piano backing" hidden><option value="solo">Solo piano</option><option value="track">Piano + backing</option><option value="beats">Piano + beats</option><option value="song">Piano + original</option></select>
 </div>
-<audio controls></audio>
-<details id="compare">
+<audio controls aria-label="Song playback"></audio>
+<details id="compare" hidden>
 <summary>Compare notes</summary>
 <div class="row">
 <label>Start in seconds <input id="start" type="number" min="0" step=".1" value="0"></label>

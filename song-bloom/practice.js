@@ -17,15 +17,21 @@ export function piano(events, length) {
         const t = i / rate
         const phase = 2 * Math.PI * frequency * t
         const fade = Math.exp(-2 * t)
-        tone[i] = Math.min(1, t * 250) * fade * (
+        const attack = Math.min(1, t / .012)
+        tone[i] = attack * attack * (3 - 2 * attack) * fade * (
           .41 * Math.sin(phase) + .14 * Math.sin(phase * 1.0015)
           + fade * (.21 * Math.sin(phase * 2.001) + .11 * Math.sin(phase * 3.004))
           + .08 * Math.exp(-22 * t) * Math.sin(phase * 4.01))
       }
       tones.set(midi, tone)
     }
-    for (let i = 0; i < count; i++)
-      samples[offset + i] += tone[i] * Math.exp(-32 * Math.max(0, i - held) / rate)
+    // Fade to silence even if the recording ends during a note.
+    const release = Math.min(held, Math.max(0, count - 1 - .012 * rate))
+    const tail = Math.max(1, count - 1 - release)
+    for (let i = 0; i < count; i++) {
+      const remaining = Math.min(1, (count - 1 - i) / tail)
+      samples[offset + i] += tone[i] * remaining ** 3
+    }
   }
   return samples
 }

@@ -24,7 +24,7 @@ Replace the input path with a local file. Use a new output path for each run.
 ~/.venvs/song-bloom/bin/python scripts/song-bloom-local.py ~/Music/song.mp3 ~/Downloads/song.bloom.json
 ```
 
-1. Open Song Bloom. Choose the same recording.
+1. Open Song Bloom at `/song-bloom/?experimental`. Choose the same recording.
 2. Select **Import notes** and choose the JSON file. This clears pitch edits.
 3. Open **Compare notes**. Listen to each version at the same start time.
 4. Use **Note analysis** to select a version for practice or download.

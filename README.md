@@ -36,7 +36,7 @@ Install with `npm install`. Use Node 24.
 | `npm run dev` | Starts the development server. |
 | `npm run build` | Builds the site into `dist/`. |
 | `npm test` | Runs the unit tests. |
-| `npm run e2e` | Builds the site and runs the browser tests on port 8791. |
+| `npm run e2e` | Builds the site and runs the browser tests on an available local port. |
 
 Before the first browser test, run `npx playwright install chromium webkit`.
 

@@ -9,7 +9,7 @@ Rules for agents that work in this repository. `README.md` tells what the site i
 | `npm install` | Installs the tools. Use Node 24. |
 | `npm run dev` | Starts the development server. |
 | `npm test` | Runs the unit tests (Vitest, `tests/unit/`). |
-| `npm run e2e` | Builds the site and runs the browser tests on port 8791 (`tests/e2e/`). |
+| `npm run e2e` | Builds the site and runs the browser tests on an available local port (`tests/e2e/`). |
 | `npm run build` | Builds the site into `dist/`. |
 
 Run `npm test` and `npm run e2e` before you say that a change works.
