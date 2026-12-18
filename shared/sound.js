@@ -163,6 +163,7 @@ export async function renderTune(notes, { rate = 44100 } = {}) {
 export function createSound({
   AudioContextClass = globalThis.AudioContext,
   storage = defaultStorage(),
+  onAudioChange,
 } = {}) {
   let ctx = null;
   let output = null;
@@ -176,6 +177,7 @@ export function createSound({
     if (!ctx) {
       ctx = new AudioContextClass();
       output = mixer(ctx);
+      onAudioChange?.(ctx, output, muted);
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   }
@@ -225,7 +227,10 @@ export function createSound({
     setMuted(value) {
       muted = value;
       try { storage.setItem(KEY, value ? '1' : '0'); } catch { /* no storage */ }
-      if (output) output.gain.value = value ? 0 : LEVEL;
+      if (output) {
+        output.gain.value = value ? 0 : LEVEL;
+        onAudioChange?.(ctx, output, muted);
+      }
     },
   };
 }

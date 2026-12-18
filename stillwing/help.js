@@ -6,6 +6,7 @@ export const sections = [
     [eye, 'The clock counts up until you find the bird. There is no time limit.'],
     [eye, 'Find it on your first try for a special message.'],
     [eye, 'The other birds hop and come back. Watch for a few seconds.'],
+    [eye, 'Tap the title to hear birdsong. Use the speaker to mute all sounds.'],
     [eye, 'Press Pause to stop the hops. Press Play to continue.'],
     [eye, 'With reduced motion, press Play to see one set of hops.'],
     [eye, 'Tap the bird that stays still.'],

@@ -1,3 +1,4 @@
+import { phrase } from '../../stillwing/birdsong.js';
 import { test, expect } from 'vitest';
 import { flock, hop, stopwatch } from '../../stillwing/flock.js';
 
@@ -25,4 +26,17 @@ test('the clock counts up and skips pauses', () => {
   clock.run(true, 92000);
   clock.run(true, 93000);
   expect(clock.read(94000)).toBe('01:02');
+});
+
+test('each bird call has separate whistles and ends before the next call', () => {
+  for (const seed of [0, .26, .55, .999]) {
+    let end = 0;
+    for (const note of phrase(() => seed)) {
+      expect(note.offset).toBeGreaterThanOrEqual(end);
+      expect(note.peak).toBeGreaterThan(Math.max(note.from, note.to));
+      end = note.offset + note.duration;
+    }
+    expect(end).toBeGreaterThan(0);
+    expect(end).toBeLessThan(1.6);
+  }
 });

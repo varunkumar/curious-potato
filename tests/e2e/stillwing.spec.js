@@ -54,3 +54,29 @@ test('the clock pauses for help and stops on a first try win', async ({ page }) 
   await page.getByLabel('New flock').click();
   await expect(timer).toHaveText('00:00');
 });
+
+test('birdsong starts on a gesture and follows mute and pause', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    window.whistles = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      window.whistles++;
+      return start.apply(this, args);
+    };
+  });
+  await page.goto('/stillwing/');
+  const count = () => page.evaluate(() => window.whistles);
+  expect(await count()).toBe(0);
+  await page.locator('main h1').click();
+  await expect.poll(count).toBeGreaterThan(0);
+  const mute = page.getByLabel('Mute', { exact: true });
+  await mute.click();
+  const before = await count();
+  await page.getByLabel('Pause hops').click();
+  await mute.click();
+  await page.waitForTimeout(650);
+  expect(await count()).toBe(before);
+  await page.getByLabel('Resume hops').click();
+  await expect.poll(count).toBeGreaterThan(before);
+});

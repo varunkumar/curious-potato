@@ -1,3 +1,4 @@
+import { birdsong } from './birdsong.js';
 import { createSpud } from '../shared/spud.js';
 import { woodland } from './woodland.js';
 import { mountButtons } from '../shared/buttons.js';
@@ -11,7 +12,23 @@ woodland();
 const spud = createSpud({ calm: true });
 spud.draw(document.querySelector('h1 canvas').getContext('2d'), { x: 100, y: 112, r: 68 });
 
-const sound = createSound();
+let startSong;
+let stopSong;
+function updateSong() {
+  if (suspended || !startSong) {
+    stopSong?.();
+    stopSong = null;
+  } else {
+    stopSong ??= startSong();
+  }
+}
+
+const sound = createSound({
+  onAudioChange(ctx, output, muted) {
+    startSong = muted ? null : () => birdsong(ctx, output);
+    updateSong();
+  },
+});
 mountButtons(sound);
 const help = mountHelp({ onOpen: () => sync(true), title: 'How to play StillWing', sections });
 const grove = document.querySelector('#grove');
@@ -46,6 +63,7 @@ function tick() {
 
 function sync(open = help.isOpen) {
   suspended = paused || open || document.hidden || won;
+  updateSong();
   clock.run(!suspended, performance.now());
   tick();
   grove.inert = suspended;
