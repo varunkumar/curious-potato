@@ -1,5 +1,6 @@
 // Makes rungs/words.txt and rungs/common.txt. Run it with: node scripts/rungs-words.js
-// words.txt: every word of 3 to 6 letters in marble-rain/words.txt (ENABLE, public domain), without the blocked words.
+// words.txt: the steps a player may use. These are the words of scripts/rungs-common.txt and scripts/rungs-frequent.txt
+// that are in marble-rain/words.txt (ENABLE, public domain), without the blocked words.
 // common.txt: the words of scripts/rungs-common.txt that are in words.txt. A puzzle starts and ends on a common word.
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -9,10 +10,12 @@ const list = (text) => text.split('\n').filter((line) => !line.startsWith('#')).
 const byLength = (a, b) => a.length - b.length || (a < b ? -1 : 1);
 
 const blocked = new Set(list(read('scripts/rungs-blocked.txt')));
-const all = list(read('marble-rain/words.txt')).filter((word) => /^[a-z]{3,6}$/.test(word) && !blocked.has(word)).sort(byLength);
-const known = new Set(all);
+const enable = new Set(list(read('marble-rain/words.txt')));
 const wanted = [...new Set(list(read('scripts/rungs-common.txt')))].filter((word) => /^[a-z]{3,6}$/.test(word));
-const common = wanted.filter((word) => known.has(word)).sort(byLength);
+const known = new Set(enable);
+const common = wanted.filter((word) => known.has(word) && !blocked.has(word)).sort(byLength);
+const more = list(read('scripts/rungs-frequent.txt')).filter((word) => /^[a-z]{3,6}$/.test(word) && known.has(word) && !blocked.has(word));
+const all = [...new Set([...common, ...more])].sort(byLength);
 
 writeFileSync(new URL('rungs/words.txt', root), `${all.join('\n')}\n`);
 writeFileSync(new URL('rungs/common.txt', root), `${common.join('\n')}\n`);

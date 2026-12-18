@@ -12,13 +12,17 @@ describe('rungs word list', () => {
     expect(new Set(words).size).toBe(words.length);
   });
   it('has enough words of each length', () => {
-    expect(count(3)).toBeGreaterThanOrEqual(300);
-    expect(count(4)).toBeGreaterThanOrEqual(1000);
-    expect(count(5)).toBeGreaterThanOrEqual(1200);
-    expect(count(6)).toBeGreaterThanOrEqual(1200);
+    expect(count(3)).toBeGreaterThanOrEqual(400);
+    expect(count(4)).toBeGreaterThanOrEqual(1500);
+    expect(count(5)).toBeGreaterThanOrEqual(1700);
+    expect(count(6)).toBeGreaterThanOrEqual(1900);
   });
   it('has the words of the example ladder', () => {
     for (const word of 'soft sort port part fart farm harm hard'.split(' ')) expect(words).toContain(word);
+  });
+  it('has everyday words such as bot, and no rare word such as tyee or dorr', () => {
+    expect(words).toContain('bot');
+    for (const word of ['tyee', 'dorr']) expect(words).not.toContain(word);
   });
   it('has only words from the public domain list', () => {
     expect(words.filter((word) => !enable.has(word))).toEqual([]);
