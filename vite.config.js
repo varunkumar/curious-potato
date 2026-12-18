@@ -15,6 +15,7 @@ export default defineConfig({
         'paper-pond': resolve(import.meta.dirname, 'paper-pond/index.html'),
         'yarn-planet': resolve(import.meta.dirname, 'yarn-planet/index.html'),
         'gear-garden': resolve(import.meta.dirname, 'gear-garden/index.html'),
+        'stillwing': resolve(import.meta.dirname, 'stillwing/index.html'),
       },
     },
   },

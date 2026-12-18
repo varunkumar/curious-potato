@@ -12,6 +12,7 @@ This is the master list. Each toy has its own list.
 | Yarn Planet | [yarn-planet-todo.md](yarn-planet-todo.md) |
 | Lantern Breath | [lantern-breath-todo.md](lantern-breath-todo.md) |
 | Gear Garden | [gear-garden-todo.md](gear-garden-todo.md) |
+| StillWing | [stillwing-todo.md](stillwing-todo.md) |
 
 ## Rules
 

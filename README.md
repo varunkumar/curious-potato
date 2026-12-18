@@ -22,6 +22,7 @@ Toys:
 - **Lantern Breath** (`/lantern-breath/`): hold to breathe in, release to breathe out. A lantern fills and floats.
   The glow sets a calm pace. Spud holds the string.
 - **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
+- **StillWing** (`/stillwing/`) lets you find the bird that stays still.
 
 In each toy, the **?** button opens the instructions.
 
