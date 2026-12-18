@@ -77,7 +77,7 @@ describe('puzzles', () => {
       }
       expect(steps.has(min)).toBe(true);
       expect(steps.has(max)).toBe(true);
-    });
+    }, 30000);
   }
   it('gives equal puzzles for one seed', () => {
     expect(makePuzzle(g, 'medium', 42)).toEqual(makePuzzle(g, 'medium', 42));

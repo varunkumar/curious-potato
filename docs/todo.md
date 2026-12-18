@@ -13,6 +13,7 @@ This is the master list. Each toy has its own list.
 | Lantern Breath | [lantern-breath-todo.md](lantern-breath-todo.md) |
 | Gear Garden | [gear-garden-todo.md](gear-garden-todo.md) |
 | StillWing | [stillwing-todo.md](stillwing-todo.md) |
+| Rungs | [rungs-todo.md](rungs-todo.md) |
 
 ## Rules
 

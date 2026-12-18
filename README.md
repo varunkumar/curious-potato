@@ -23,6 +23,7 @@ Toys:
   The glow sets a calm pace. Spud holds the string.
 - **Gear Garden** (`/gear-garden/`) lets you connect gears to open flowers.
 - **StillWing** (`/stillwing/`) lets you find the bird that stays still.
+- **Rungs** (`/rungs/`): change one letter at a time to go down a word ladder. There are 3 levels, a hint and a daily puzzle.
 
 In each toy, the **?** button opens the instructions.
 
