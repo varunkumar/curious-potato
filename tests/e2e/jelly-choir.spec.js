@@ -51,7 +51,7 @@ test('the page shows no text, has a home link and has no errors', async ({ page,
   // The only words on the page are times.
   expect(await page.locator('body').innerText()).toMatch(/^[\d:/\s]*$/);
   await page.getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveURL(/:8791\/$/);
+  await expect(page).toHaveURL('/');
 });
 
 test('loads only its own code', async ({ page }) => {

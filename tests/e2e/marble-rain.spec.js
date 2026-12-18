@@ -61,5 +61,5 @@ test('loads only its own code, and the home button goes back', async ({ page }) 
   expect(scripts.some((url) => url.includes('/assets/marble-rain-'))).toBe(true);
   expect(scripts.some((url) => /\/assets\/(home|jelly-choir)-/.test(url))).toBe(false);
   await page.getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveURL(/:8791\/$/);
+  await expect(page).toHaveURL('/');
 });

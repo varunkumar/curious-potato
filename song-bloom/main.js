@@ -6,7 +6,7 @@ import { piano, practiceSheet } from './practice.js'
 import { mountHelp } from '../shared/help.js'
 import { encodeWav } from '../shared/wav.js'
 import { names, rate, correctBacking } from './split.js'
-import { sections } from './help.js'
+import { sections, experimental } from './help.js'
 
 const find = selector => document.querySelector(selector)
 const [mode, part, speed, keyboard, meter] = ['Mode', 'Part', 'Speed', 'Keyboard', 'Practice beats per bar']
@@ -15,9 +15,10 @@ const analysis = find('#analysis')
 const listen = find('#listen'), preview = find('#preview')
 const backing = find('#backing'), bpm = find('#bpm')
 const audio = find('audio'), roll = find('#roll'), status = find('output')
-const input = find('[aria-label=Song]'), keys = find('#keys')
-const compare = comparison(audio, analysis)
-mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => { audio.pause(); compare.stop() } })
+const input = find('.source input[type=file]'), keys = find('#keys')
+find('#compare').hidden = !experimental
+const compare = experimental ? comparison(audio, analysis) : null
+mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => { audio.pause(); compare?.stop() } })
 names.slice(0, 6).forEach((_, i) => {
   find('#flower').insertAdjacentHTML('beforeend', '<i style="--i:' + i + '"></i>')
 })
@@ -45,7 +46,7 @@ function editPitch(event) {
     const source = result.parts.at(-1)
     // Rebuild just the affected windows with the same frame alignment.
     correctBacking(source, result.backing, list, event)
-    compare.refresh()
+    compare?.refresh()
     list = null
     audio.currentTime = event.start
     mode.onchange()
@@ -75,7 +76,7 @@ function tick() {
   if (!audio.paused) frame = requestAnimationFrame(tick)
 }
 audio.onplay = () => {
-  compare.stop()
+  compare?.stop()
   cancelAnimationFrame(frame)
   tick()
 }
@@ -201,7 +202,7 @@ analysis.onchange = async () => {
   find('#filename').textContent = file.name
   analysis.disabled = input.disabled = localInput.disabled = true
   find('section').hidden = true
-  compare.load(null)
+  compare?.load(null)
   result = null
   status.textContent = 'Reading song…'
   let worker
@@ -231,7 +232,7 @@ analysis.onchange = async () => {
       worker.postMessage({ samples: mono, side, local, analysis: analysis.value }, buffers)
     })
     result.alternatives[analysis.value] = result.events.at(-1)
-    compare.load(result)
+    compare?.load(result)
     bpm.value = meter.value = ''
     editMode.checked = false
     mode.value = 'learn'
@@ -246,7 +247,7 @@ analysis.onchange = async () => {
     mode.options[1].disabled = !part.length
     status.textContent = result.backing ? 'Estimated notes · One pitch at a time'
       : 'No clear melody for a backing track'
-    find('#import').hidden = false
+    find('#import').hidden = !experimental
     find('section').hidden = false
     URL.revokeObjectURL(audio.src)
     audio.removeAttribute('src')

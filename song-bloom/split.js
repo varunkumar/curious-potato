@@ -152,6 +152,19 @@ export function split(input, progress = () => {}, events = names.map(() => []), 
   return parts
 }
 
+// Join a gap of at most one analysis step. Keep adjacent attacks separate.
+export function smoothNotes(notes) {
+  const result = []
+  for (const note of notes) {
+    const last = result.at(-1)
+    const gap = last && Math.round((note.start - last.end) * rate)
+    if (gap > 0 && gap <= .032 * rate && Number.isFinite(note.midi) && last.midi === note.midi)
+      last.end = note.end
+    else result.push({ ...note })
+  }
+  return result
+}
+
 // Ignore clicks at file boundaries and short fragments between stable pitches.
 export function cleanEvents(events, duration) {
   return events.map((list, i) => {
@@ -160,7 +173,7 @@ export function cleanEvents(events, duration) {
     // A single attack at the start can come from any sustained tone.
     if ((i === 2 || i === 6) && clean.length === 1 && clean[0].start < .065)
       return []
-    return clean
+    return smoothNotes(clean)
   })
 }
 

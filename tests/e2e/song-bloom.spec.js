@@ -6,7 +6,7 @@ import { encodeWav } from '../../shared/wav.js'
 test('practice a detected note', async ({ page }) => {
   await page.goto('/song-bloom/')
   const samples = Float32Array.from({ length: 16000 }, (_, i) => .5 * Math.sin(880 * Math.PI * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'note.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(samples, 16000))
   })
   await expect(page.locator("#roll")).toContainText("A4")
@@ -46,7 +46,7 @@ test('spectrum follows the selected audio and seeking', async ({ page }) => {
   await page.goto('/song-bloom/')
   const samples = Float32Array.from({ length: 48000 }, (_, i) =>
     i < 32000 ? .5 * Math.sin(880 * Math.PI * i / 16000) : 0)
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'phrase.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(samples, 16000))
   })
   const canvas = page.locator('#spectrum')
@@ -89,7 +89,7 @@ test('the WAV download matches the backing preview at original speed', async ({ 
   await page.goto('/song-bloom/')
   const song = Float32Array.from({ length: 16000 }, (_, i) =>
     .25 * Math.sin(160 * Math.PI * i / 16000) + .5 * Math.sin(880 * Math.PI * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'duet.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
   })
   const row = page.locator('#save-track')
@@ -120,14 +120,18 @@ test('switch analysis and keep practice tools together on small screens', async 
   await page.goto('/song-bloom/')
   const song = Float32Array.from({ length: 16000 }, (_, i) =>
     .2 * Math.sin(440 * Math.PI * i / 16000) + .55 * Math.sin(880 * Math.PI * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'harmonics.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
   })
   await expect(page.locator('.practice #roll')).toContainText('A3')
   await expect(page.locator('.practice #txt')).toBeVisible()
   await expect(page.locator('.visuals #style')).toBeVisible()
   await expect(page.locator('.player #listen')).toBeVisible()
+  await expect(page.locator('#import')).toBeHidden()
+  await expect(page.locator('#compare')).toBeHidden()
+  await expect(page.locator('#analysis')).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.locator('#advanced summary').click()
   await page.getByLabel('Note analysis').selectOption('quick')
   await expect(page.locator('#roll')).toContainText('A4')
 })
@@ -135,7 +139,7 @@ test('switch analysis and keep practice tools together on small screens', async 
 test('correct a melody pitch and save it', async ({ page }) => {
   await page.goto('/song-bloom/')
   const song = Float32Array.from({ length: 16000 }, (_, i) => .5 * Math.sin(880 * Math.PI * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'practice.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
   })
   await page.getByLabel('Edit pitches').check()
@@ -150,20 +154,21 @@ test('correct a melody pitch and save it', async ({ page }) => {
 
 test('flute lead selects the upper pitch', async ({ page }) => {
   await page.goto('/song-bloom/')
+  await page.locator('#advanced summary').click()
   await page.getByLabel('Note analysis').selectOption('flute')
   const song = Float32Array.from({ length: 16000 }, (_, i) =>
     .15 * Math.sin(2 * Math.PI * 1175 * i / 16000) + .6 * Math.sin(2 * Math.PI * 147 * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'wind.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
   })
   await expect(page.locator('#roll')).toContainText('D6')
 })
 
 test('compare the same interval across four trackers and the original', async ({ page }) => {
-  await page.goto('/song-bloom/')
+  await page.goto('/song-bloom/?experimental')
   const song = Float32Array.from({ length: 16000 * 8 }, (_, i) =>
     .2 * Math.sin(440 * Math.PI * i / 16000) + .55 * Math.sin(880 * Math.PI * i / 16000))
-  await page.getByLabel('Song', { exact: true }).setInputFiles({
+  await page.getByLabel('Choose song', { exact: true }).setInputFiles({
     name: 'test.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(song, 16000))
   })
   await page.getByText('Compare notes', { exact: true }).click()
@@ -183,11 +188,11 @@ test('compare the same interval across four trackers and the original', async ({
 })
 
 test('local notes match the recording and reset with a new song', async ({ page }) => {
-  await page.goto('/song-bloom/')
+  await page.goto('/song-bloom/?experimental')
   const buffer = Buffer.from(encodeWav(new Float32Array(16000), 16000))
-  const song = page.getByLabel('Song', { exact: true })
+  const song = page.getByLabel('Choose song', { exact: true })
   await song.setInputFiles({ buffer, name: 'test.wav', mimeType: 'audio/wav' })
-  const load = sha256 => page.getByLabel('Import local notes').setInputFiles({
+  const load = sha256 => page.getByLabel('Import notes').setInputFiles({
     name: 'notes.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ sha256, hybrid: [[0, .5, 72]], melodia: [[0, .5, 69]] }))
   })
@@ -198,6 +203,7 @@ test('local notes match the recording and reset with a new song', async ({ page 
   await expect(page.locator('#roll')).toContainText('C5')
   await page.locator('#compare summary').click()
   await expect(page.locator('#clips')).toContainText('MELODIA')
+  await page.locator('#advanced summary').click()
   await page.locator('#analysis').selectOption('melodia')
   await expect(page.locator('#roll')).toContainText('A4')
   await song.setInputFiles({ buffer, name: 'new.wav', mimeType: 'audio/wav' })
