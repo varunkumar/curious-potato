@@ -1,8 +1,10 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { headPlugin } from './scripts/vite-head.js';
 
 export default defineConfig({
   appType: 'mpa',
+  plugins: [headPlugin()],
   build: {
     rolldownOptions: {
       input: {

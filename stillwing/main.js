@@ -3,6 +3,7 @@ import { createSpud } from '../shared/spud.js';
 import { woodland } from './woodland.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { createSound } from '../shared/sound.js';
 import { sections } from './help.js';
 import { flock, hop, stopwatch } from './flock.js';
@@ -32,6 +33,10 @@ const sound = createSound({
 mountButtons(sound);
 const help = mountHelp({ onOpen: () => sync(true), title: 'How to play StillWing', sections });
 const grove = document.querySelector('#grove');
+mountShare({
+  name: 'StillWing',
+  lines: () => (won ? ['I found the', 'still bird in', `${time.textContent}`, result.textContent] : ['Can you find the', 'bird that stays still?']),
+});
 const play = document.querySelector('#play');
 const status = document.querySelector('[role=status]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

@@ -61,6 +61,25 @@ body {
 /* The help button is below the mute button. The top row has no more space on a phone. */
 .button.help { top: calc(72px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
 
+.button.share { top: calc(132px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+
+.toast {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity 0.2s; } }
+
 .guide {
   width: min(400px, 100vw - 24px);
   max-width: none;
@@ -76,7 +95,7 @@ body {
 .guide:modal { overscroll-behavior: contain; }
 .guide::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(20 14 46 / 0.75); }
 .guide header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
-.guide h1 { font-size: 1.3rem; }
+.guide h2 { font-size: 1.3rem; }
 .guide .button { position: static; flex: none; background: #efeaff; box-shadow: none; }
 .guide .pages { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 .guide h2 { margin: 8px 0; font-size: 1rem; }
@@ -84,3 +103,6 @@ body {
 .guide li { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 12px; line-height: 1.35; }
 .guide li svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .guide li svg .solid { fill: currentColor; stroke: none; }
+
+/* Text for screen readers only, such as the h1 of a page that shows its name in a picture. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

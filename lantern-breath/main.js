@@ -5,6 +5,7 @@ import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { HELP } from './help.js';
 import { createBreath } from './breath.js';
 import { draw, layout } from './draw.js';
@@ -29,6 +30,7 @@ fitCanvas(canvas, (width, height) => {
 
 mountButtons(sound);
 const help = mountHelp({ ...HELP, onOpen: release });
+mountShare({ name: 'Lantern Breath', capture: () => [canvas], caption: 'Breathe with the lantern' });
 
 function release() {
   fingers.clear();

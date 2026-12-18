@@ -49,7 +49,7 @@ test('the page shows no text, has a home link and has no errors', async ({ page,
   await expect.poll(() => starts(page)).toBeGreaterThanOrEqual(14);
   expect(errors).toEqual([]);
   // The only words on the page are times.
-  expect(await page.locator('body').innerText()).toMatch(/^[\d:/\s]*$/);
+  expect(await page.evaluate(() => { document.querySelectorAll('.sr-only').forEach((e) => e.remove()); return document.body.innerText; })).toMatch(/^[\d:/\s]*$/);
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL('/');
 });

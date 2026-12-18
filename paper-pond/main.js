@@ -4,6 +4,7 @@ import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { HELP } from './help.js';
 import { createRipples } from './ripples.js';
 import { createBoats } from './boats.js';
@@ -100,6 +101,7 @@ sunButton.addEventListener('click', () => {
 showMood();
 document.body.append(sunButton);
 const help = mountHelp({ ...HELP });
+mountShare({ name: 'Paper Pond', capture: () => [...document.querySelectorAll('main canvas')], caption: 'A calm pond with paper boats' });
 
 attachPointers(canvas, {
   down(p) {

@@ -4,60 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Curious Potato</title>
-  <meta name="description" content="Colorful, touchable browser toys with Spud, a curious potato.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/base.css">
-  <style>
-    main { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 1.5rem; }
-    canvas { width: min(18rem, 70vw); height: min(18rem, 70vw); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); }
-    ul { list-style: none; padding: 0; max-width: 52rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-    /* The tile colors repeat in a cycle of five, so a new toy always gets a color from the pattern. */
-    li a { display: grid; place-items: center; min-width: 12rem; min-height: 8rem; border-radius: 2rem; background: var(--tile); color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
-    li:nth-child(5n + 1) a { --tile: #35c4d7; }
-    li:nth-child(5n + 2) a { --tile: #ffa02e; }
-    li:nth-child(5n + 3) a { --tile: #8ceac1; }
-    li:nth-child(5n + 4) a { --tile: #ff8fa3; }
-    li:nth-child(5n + 5) a { --tile: #ffe14d; }
-    /* A phone shows two tiles in each row. A tile that is alone in the last row fills it. */
-    @media (max-width: 600px) {
-      main { gap: 1rem; padding: 1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left)); }
-      canvas { width: min(14rem, 55vw, 24dvh); height: min(14rem, 55vw, 24dvh); }
-      ul { width: 100%; gap: 0.75rem; }
-      li { flex: 1 1 calc(50% - 0.75rem); }
-      li a { min-width: 0; min-height: 4.5rem; padding: 0.5rem; border-radius: 1.5rem; font-size: 1.15rem; text-align: center; }
-    }
-    /* A phone on its side is short: a small Spud and small tiles keep the list in view. */
-    @media (max-height: 500px) {
-      main { gap: 0.75rem; }
-      canvas { width: 28dvh; height: 28dvh; }
-      h1 { font-size: 1.6rem; }
-      ul { gap: 0.75rem; }
-      li a { min-width: 9.5rem; min-height: 3.5rem; border-radius: 1.25rem; font-size: 1.1rem; }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      li a { transition: scale 0.15s; }
-      li a:hover { scale: 1.05; }
-    }
-  </style>
+  <link rel="stylesheet" href="/home/home.css">
 </head>
 <body>
   <main>
-    <canvas role="img" aria-label="Spud, a round brown potato with a leaf on top"></canvas>
-    <h1>Curious Potato</h1>
-    <ul role="list">
-      <li><a href="/jelly-choir/">Jelly Choir</a></li>
-      <li><a href="/marble-rain/">Marble Rain</a></li>
-      <li><a href="/key-garden/">Key Garden</a></li>
-      <li><a href="/song-bloom/">Song Bloom</a></li>
-      <li><a href="/paper-pond/">Paper Pond</a></li>
-      <li><a href="/yarn-planet/">Yarn Planet</a></li>
-      <li><a href="/lantern-breath/">Lantern Breath</a></li>
-      <li><a href="/gear-garden/">Gear Garden</a></li>
-      <li><a href="/stillwing/">StillWing</a></li>
-      <li><a href="/rungs/">Rungs</a></li>
-    </ul>
+    <header>
+      <canvas role="img" aria-label="Spud, a round brown potato with a leaf on top"></canvas>
+      <h1>Curious Potato</h1>
+      <p class="lead">Small toys to touch, with Spud.</p>
+    </header>
+    <section class="group" data-group="music" aria-labelledby="group-music">
+      <h2 id="group-music">Make music</h2>
+      <ul role="list">
+        <li style="--c:#ff6fa8;--d:#c23a72"><a href="/key-garden/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="5" fill="#fff"/><path d="M15 10v28M24 10v28M33 10v28" stroke="#c23a6b" stroke-width="2"/><rect x="12" y="10" width="7" height="16" rx="2" fill="#3a2340"/><rect x="29" y="10" width="7" height="16" rx="2" fill="#3a2340"/></svg><b>Key Garden</b><span>Play 61 keys and grow flowers.</span></a></li>
+        <li style="--c:#d66bff;--d:#9a2fc9"><a href="/song-bloom/"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><circle cx="24" cy="12" r="7"/><circle cx="36" cy="21" r="7"/><circle cx="31" cy="35" r="7"/><circle cx="17" cy="35" r="7"/><circle cx="12" cy="21" r="7"/></g><circle cx="24" cy="25" r="7" fill="#ffd43b"/></svg><b>Song Bloom</b><span>Turn a song into notes to play.</span></a></li>
+        <li style="--c:#9a7bff;--d:#5e43d1"><a href="/jelly-choir/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38c-2-14 4-28 16-28s18 14 16 28z" fill="#fff"/><circle cx="19" cy="26" r="3" fill="#3a2340"/><circle cx="29" cy="26" r="3" fill="#3a2340"/><path d="M20 32q4 4 8 0" stroke="#3a2340" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><b>Jelly Choir</b><span>Poke seven jellies and make a tune.</span></a></li>
+      </ul>
+    </section>
+    <section class="group" data-group="play" aria-labelledby="group-play">
+      <h2 id="group-play">Play and puzzle</h2>
+      <ul role="list">
+        <li style="--c:#ff9f1c;--d:#c26a00"><a href="/marble-rain/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 28c10 0 22-4 32-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="14" cy="10" r="4.5" fill="#ffd43b"/><circle cx="26" cy="6" r="4.5" fill="#ff6b9a"/><circle cx="34" cy="38" r="4.5" fill="#ffd43b"/><circle cx="18" cy="40" r="4.5" fill="#9be15d"/></svg><b>Marble Rain</b><span>Draw lines. Catch letters. Make words.</span></a></li>
+        <li style="--c:#ffcf33;--d:#c29200;--t:#3a2340"><a href="/rungs/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 5v38M34 5v38" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M14 14h20M14 24h20M14 34h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><b>Rungs</b><span>Change one letter to climb down.</span></a></li>
+        <li style="--c:#ff7a45;--d:#c2481a"><a href="/stillwing/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28c8 0 12-6 14-12 3 6 8 10 14 10l9-6-5 12c-4 8-14 10-20 6z" fill="#fff"/><path d="M24 24c4-8 10-10 16-10-3 6-8 10-16 10z" fill="#ffd43b"/><circle cx="35" cy="21" r="2" fill="#3a2340"/></svg><b>StillWing</b><span>Find the bird that stays still.</span></a></li>
+        <li style="--c:#ff5d5d;--d:#b82a2a"><a href="/gear-garden/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="12" fill="#fff"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></g><circle cx="24" cy="24" r="5" fill="#ff5d5d"/></svg><b>Gear Garden</b><span>Connect gears to open flowers.</span></a></li>
+      </ul>
+    </section>
+    <section class="group" data-group="calm" aria-labelledby="group-calm">
+      <h2 id="group-calm">Watch and relax</h2>
+      <ul role="list">
+        <li style="--c:#2fb5c9;--d:#13788a"><a href="/paper-pond/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 28h32l-6 8H14z" fill="#fff"/><path d="M24 6v20M24 6l12 18H24z" fill="#ffd43b"/><path d="M4 41q5-4 10 0t10 0 10 0 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Paper Pond</b><span>Make ripples. Boats ring lilies.</span></a></li>
+        <li style="--c:#4cd98a;--d:#1f9a57"><a href="/yarn-planet/"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff"/><path d="M10 18q14 6 28-2M8 26q16 8 32 0M12 34q12 4 24-2" stroke="#4cd98a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M36 40q8 2 6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Yarn Planet</b><span>Spin and grow a crochet toy.</span></a></li>
+        <li style="--c:#5b8cff;--d:#2d57c9"><a href="/lantern-breath/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="13" y="9" width="22" height="5" rx="2" fill="#fff"/><path d="M13 14h22l3 14-6 10H16l-6-10z" fill="#fff"/><ellipse cx="24" cy="27" rx="6" ry="8" fill="#ff7a2e"/><rect x="16" y="38" width="16" height="5" rx="2" fill="#fff"/></svg><b>Lantern Breath</b><span>Breathe with a glowing lantern.</span></a></li>
+      </ul>
+    </section>
   </main>
+  <footer>
+    <p>We count visits with Google Analytics. It sets no cookies.</p>
+  </footer>
   <script type="module" src="/home/main.js"></script>
 </body>
 </html>

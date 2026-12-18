@@ -1,0 +1,10 @@
+#!/bin/sh
+# The git pre-commit hook. People, Claude Code and Codex all go through it.
+# `npm install` adds a shim in .git/hooks that runs this file.
+set -e
+node scripts/check-docs.js --staged
+if [ -d node_modules ]; then
+  npm test --silent
+else
+  echo "pre-commit: no node_modules, so the unit tests did not run." >&2
+fi
