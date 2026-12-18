@@ -86,3 +86,29 @@ test('every button has a name and a large tap target', async ({ page }) => {
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('shows the name and Spud, and every icon button has a tooltip', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('heading', { name: 'Rungs' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Spud/ })).toBeVisible();
+  for (const button of await page.locator('.tool, .button').all()) {
+    expect(await button.getAttribute('title')).toBeTruthy();
+  }
+});
+
+test('a word cannot come twice', async ({ page }) => {
+  await open(page);
+  await last(page).locator('.letter').nth(2).click();
+  await page.locator('.pick', { hasText: /^r$/ }).click(); // soft -> sort
+  await last(page).locator('.letter').nth(2).click();
+  const picks = await page.locator('.pick').allTextContents();
+  expect(picks).not.toContain('f'); // sort -> soft is a repeat
+  expect(picks.length).toBeGreaterThan(0);
+});
+
+test('the meanings panel shows the words and selects the current one', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Word meanings' }).click();
+  await expect(page.locator('.meanings li')).toHaveText(['soft', 'hard']);
+  expect(await page.evaluate(() => getSelection().toString())).toBe('soft');
+});

@@ -11,6 +11,7 @@ export function mountHelp({ title, sections, onOpen }) {
   button.type = 'button';
   button.className = 'button help';
   button.setAttribute('aria-label', 'Help');
+  button.title = 'Help';
   button.innerHTML = QUESTION;
 
   const dialog = document.createElement('dialog');
@@ -20,7 +21,7 @@ export function mountHelp({ title, sections, onOpen }) {
   dialog.innerHTML = `
     <header>
       <h1 id="guide-title">${title}</h1>
-      <button type="button" class="button shut" aria-label="Close" autofocus>${CLOSE}</button>
+      <button type="button" class="button shut" aria-label="Close" title="Close" autofocus>${CLOSE}</button>
     </header>
     <div class="pages">${sections.map(({ heading, items }) => `
       <h2>${heading}</h2>

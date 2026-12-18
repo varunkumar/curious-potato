@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FIRST, LEVELS, createGraph, dailySeed, hint, makePuzzle, matches, shortestPath, trimTo } from '../../rungs/ladder.js';
 
-const words = readFileSync(new URL('../../rungs/words.txt', import.meta.url), 'utf8').split('\n').filter(Boolean);
-const g = createGraph(words);
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').split('\n').filter(Boolean);
+const words = read('../../rungs/words.txt');
+const g = createGraph(words, read('../../rungs/common.txt'));
 const differByOne = (a, b) => a.length === b.length && [...a].filter((c, i) => c !== b[i]).length === 1;
 const isPath = (path) => path.every((word, i) => g.has(word) && (i === 0 || differByOne(path[i - 1], word)));
 
@@ -25,6 +26,19 @@ describe('graph', () => {
     for (const c of g.choices('hard', 3)) expect(g.has(`har${c}`)).toBe(true);
     expect(g.choices('hard', 3)).not.toContain('d');
   });
+  it('accepts everyday words such as bot', () => {
+    expect(g.has('bot')).toBe(true);
+    expect(g.choices('bat', 2)).toContain('g');
+    expect(g.choices('bat', 1)).toContain('o');
+  });
+  it('leaves out the words that a choice must not repeat', () => {
+    expect(g.choices('soft', 0, new Set(['loft']))).not.toContain('l');
+    expect(g.choices('soft', 0)).toContain('l');
+  });
+  it('has no blocked word', () => {
+    const blocked = read('../../scripts/rungs-blocked.txt').filter((l) => !l.startsWith('#')).flatMap((l) => l.split(/\s+/));
+    expect(blocked.filter((word) => g.has(word))).toEqual([]);
+  });
   it('has neighbors that differ by one letter', () => {
     for (const n of g.neighbors('port')) expect(differByOne('port', n)).toBe(true);
   });
@@ -41,6 +55,11 @@ describe('play helpers', () => {
     const next = hint(g, detour, 'hard');
     expect(next).not.toBeNull();
     expect(differByOne('sore', next)).toBe(true);
+  });
+  it('hint never gives a word that is on the path already', () => {
+    for (const path of [['soft'], ['soft', 'sort'], ['soft', 'sort', 'sore'], ['soft', 'loft', 'lift']]) {
+      expect(path).not.toContain(hint(g, path, 'hard'));
+    }
   });
   it('hint is null at the target', () => {
     expect(hint(g, ['soft', 'hard'], 'hard')).toBeNull();
@@ -67,6 +86,8 @@ describe('puzzles', () => {
         expect(letters).toContain(puzzle.start.length);
         expect(puzzle.start).not.toBe(puzzle.target);
         expect(isPath(puzzle.par)).toBe(true);
+        expect(new Set(puzzle.par).size).toBe(puzzle.par.length);
+        expect(g.isCommon(puzzle.start) && g.isCommon(puzzle.target)).toBe(true);
         expect(puzzle.par[0]).toBe(puzzle.start);
         expect(puzzle.par.at(-1)).toBe(puzzle.target);
         expect(shortestPath(g, puzzle.start, puzzle.target).length).toBe(puzzle.par.length);

@@ -10,8 +10,10 @@ export const FIRST = { start: 'soft', target: 'hard' };
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
 const holes = (word) => [...word].map((_, i) => word.slice(0, i) + '_' + word.slice(i + 1));
 
-export function createGraph(words) {
+// `common` is the words that a puzzle may start and end on. The other words are valid steps.
+export function createGraph(words, common = words) {
   const set = new Set(words);
+  const everyday = new Set(common);
   const buckets = new Map();
   for (const word of words) {
     for (const hole of holes(word)) {
@@ -20,49 +22,48 @@ export function createGraph(words) {
     }
   }
   const neighbors = (word) => holes(word).flatMap((hole) => buckets.get(hole) ?? []).filter((other) => other !== word);
-  const choices = (word, index) => [...ALPHABET]
-    .filter((c) => c !== word[index] && set.has(word.slice(0, index) + c + word.slice(index + 1)));
-  return { words, has: (word) => set.has(word), neighbors, choices };
+  // `blocked` is a Set of words that cannot be used, such as the words of the path.
+  const choices = (word, index, blocked = new Set()) => [...ALPHABET]
+    .filter((c) => c !== word[index] && set.has(word.slice(0, index) + c + word.slice(index + 1))
+      && !blocked.has(word.slice(0, index) + c + word.slice(index + 1)));
+  return { words, common, has: (word) => set.has(word), isCommon: (word) => everyday.has(word), neighbors, choices };
 }
 
 // Returns a Map of word to the number of steps from `from`. It stops at `limit` steps when given.
-export function distances(graph, from, limit = Infinity) {
+// A word in `blocked` is not used, except `from`.
+export function distances(graph, from, limit = Infinity, blocked = new Set()) {
   const dist = new Map([[from, 0]]);
   const queue = [from];
   for (let head = 0; head < queue.length; head++) {
     const word = queue[head];
     if (dist.get(word) >= limit) continue;
     for (const next of graph.neighbors(word)) {
-      if (!dist.has(next)) { dist.set(next, dist.get(word) + 1); queue.push(next); }
+      if (!dist.has(next) && !blocked.has(next)) { dist.set(next, dist.get(word) + 1); queue.push(next); }
     }
   }
   return dist;
 }
 
-export function shortestPath(graph, from, to) {
+// A shortest path from `from` to `to`, with both ends. It never uses a word of `blocked`.
+// When many paths are shortest, it prefers common words. It returns null when no path exists.
+export function shortestPath(graph, from, to, blocked = new Set()) {
   if (from === to) return [from];
-  const back = new Map([[from, null]]);
-  const queue = [from];
-  for (let head = 0; head < queue.length; head++) {
-    for (const next of graph.neighbors(queue[head])) {
-      if (back.has(next)) continue;
-      back.set(next, queue[head]);
-      if (next === to) {
-        const path = [];
-        for (let word = to; word !== null; word = back.get(word)) path.unshift(word);
-        return path;
-      }
-      queue.push(next);
-    }
+  const dist = distances(graph, to, Infinity, new Set([...blocked].filter((word) => word !== from)));
+  if (!dist.has(from)) return null;
+  const path = [from];
+  while (path.at(-1) !== to) {
+    const next = graph.neighbors(path.at(-1)).filter((word) => dist.get(word) === dist.get(path.at(-1)) - 1);
+    path.push(next.find((word) => graph.isCommon(word)) ?? next[0]);
   }
-  return null;
+  return path;
 }
 
-// The next word on a shortest path from the last word of `path`. Null at the target or with no way.
+// The next word on a shortest path from the last word of `path`, with no word of the path.
+// Null at the target, or when no new word leads there.
 export function hint(graph, path, target) {
   const last = path.at(-1);
   if (last === target) return null;
-  const rest = shortestPath(graph, last, target);
+  const rest = shortestPath(graph, last, target, new Set(path));
   return rest ? rest[1] : null;
 }
 
@@ -93,7 +94,7 @@ export function dailySeed(date, level) {
 export function makePuzzle(graph, level, seed) {
   const { letters, min, max } = LEVELS[level];
   const rand = random(mix(seed));
-  const pool = graph.words.filter((word) => letters.includes(word.length) && graph.neighbors(word).length > 0);
+  const pool = graph.common.filter((word) => letters.includes(word.length) && graph.neighbors(word).length > 0);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const steps = min + Math.floor(rand() * (max - min + 1));
   for (let tries = 0; tries < 400; tries++) {
@@ -101,7 +102,7 @@ export function makePuzzle(graph, level, seed) {
     const dist = distances(graph, start, max);
     // Aim at `steps`. A start with no word at that depth tries a shorter depth, down to `min`.
     for (let want = steps; want >= min; want--) {
-      const ends = [...dist].filter(([, d]) => d === want).map(([word]) => word);
+      const ends = [...dist].filter(([word, d]) => d === want && graph.isCommon(word)).map(([word]) => word);
       if (ends.length) {
         const target = pick(ends);
         return { start, target, par: shortestPath(graph, start, target) };

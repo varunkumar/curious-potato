@@ -1,21 +1,20 @@
-// Makes rungs/words.txt. Run it with: node scripts/rungs-words.js
-// It keeps each word of scripts/rungs-common.txt that is in marble-rain/words.txt (ENABLE, public domain).
+// Makes rungs/words.txt and rungs/common.txt. Run it with: node scripts/rungs-words.js
+// words.txt: every word of 3 to 6 letters in marble-rain/words.txt (ENABLE, public domain), without the blocked words.
+// common.txt: the words of scripts/rungs-common.txt that are in words.txt. A puzzle starts and ends on a common word.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const list = (text) => text.split('\n').filter((line) => !line.startsWith('#')).flatMap((line) => line.split(/\s+/)).filter(Boolean);
+const byLength = (a, b) => a.length - b.length || (a < b ? -1 : 1);
 
-const enable = new Set(read('marble-rain/words.txt').split('\n').filter(Boolean));
-const wanted = read('scripts/rungs-common.txt')
-  .split('\n')
-  .filter((line) => !line.startsWith('#'))
-  .flatMap((line) => line.split(/\s+/))
-  .filter(Boolean);
+const blocked = new Set(list(read('scripts/rungs-blocked.txt')));
+const all = list(read('marble-rain/words.txt')).filter((word) => /^[a-z]{3,6}$/.test(word) && !blocked.has(word)).sort(byLength);
+const known = new Set(all);
+const wanted = [...new Set(list(read('scripts/rungs-common.txt')))].filter((word) => /^[a-z]{3,6}$/.test(word));
+const common = wanted.filter((word) => known.has(word)).sort(byLength);
 
-const unique = [...new Set(wanted)].filter((word) => /^[a-z]{3,6}$/.test(word));
-const kept = unique.filter((word) => enable.has(word)).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
-const dropped = unique.filter((word) => !enable.has(word));
-
-writeFileSync(new URL('rungs/words.txt', root), `${kept.join('\n')}\n`);
-for (let n = 3; n <= 6; n++) console.log(`${n} letters: ${kept.filter((word) => word.length === n).length}`);
-console.log(`Dropped (not in the public domain list): ${dropped.join(' ') || 'none'}`);
+writeFileSync(new URL('rungs/words.txt', root), `${all.join('\n')}\n`);
+writeFileSync(new URL('rungs/common.txt', root), `${common.join('\n')}\n`);
+for (let n = 3; n <= 6; n++) console.log(`${n} letters: ${all.filter((w) => w.length === n).length} words, ${common.filter((w) => w.length === n).length} common`);
+console.log(`Not in the public domain list, or blocked: ${wanted.filter((word) => !known.has(word)).join(' ') || 'none'}`);

@@ -1,0 +1,10 @@
+# Words that Rungs never shows: sexual words, vulgar words, slurs and related words.
+# node scripts/rungs-words.js removes them from the word lists.
+anal anally anus anuses arse arses ass asses bimbo bitch bitchy bloody bollox boner boners boob boobed boobie booboo boobs booby bugger
+chink chinks chinky cock cocks cocky cockup coon coons cooch cum cummer cunt cunts dago dagos dagoes dick dicked dicker dickey dickie dicks dicky dildo dildoe dildos dong dongs
+dyke dyked dykes dykey erotic fag fagged faggot faggy fagot fagots fags fetish floozy fuck fucked fucker fucks fuckup gyp gypped gypper gyps gypsy
+harlot homo homos honkey honkie hooker horny hussy incest kike kikes kink kinked kinks kinky knobs labia lust lusted lusts lusty
+molest muff muffs naked nigger nude nudely nuder nudes nudest nympho orgy penis pimp pimped pimps piss pissed pisser pisses poon poons porn porno pornos porns porny
+prick pricks pricky pussy queer queers rape raped raper rapers rapes retard sex sexed sexes sexier sexily sexing sexpot sext sexts sexual sexy shit shits shitty
+slag slaggy slags slut sluts slutty smut smutch smuts smutty snatch spaz spic sperm semen testes testis thong thongs tit tits turd turds twat twats undies vagina vulva whore whores wank wanker wog wop yid yids
+  boning bonk bonked bonks   fondle grope groped gropes jism jugs lecher lewd lube nooky pecker pubes pubic      sleaze sodom sodomy   stripper   teat teats tush tushy undress virgin voyeur wench whorl willy
