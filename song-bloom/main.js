@@ -3,6 +3,7 @@ import { comparison } from './comparison.js'
 import { visualizer } from './visualizer.js'
 import { setup } from './settings.js'
 import { piano, practiceSheet } from './practice.js'
+import { mountHome } from '../shared/buttons.js'
 import { mountHelp } from '../shared/help.js'
 import { encodeWav } from '../shared/wav.js'
 import { names, rate, correctBacking } from './split.js'
@@ -18,6 +19,7 @@ const audio = find('audio'), roll = find('#roll'), status = find('output')
 const input = find('.source input[type=file]'), keys = find('#keys')
 find('#compare').hidden = !experimental
 const compare = experimental ? comparison(audio, analysis) : null
+mountHome()
 mountHelp({ title: 'How to play Song Bloom', sections, onOpen: () => { audio.pause(); compare?.stop() } })
 names.slice(0, 6).forEach((_, i) => {
   find('#flower').insertAdjacentHTML('beforeend', '<i style="--i:' + i + '"></i>')

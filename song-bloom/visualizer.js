@@ -1,3 +1,4 @@
+import { createSpud } from '../shared/spud.js'
 import { scenes } from './scenes.js'
 import { rate, spectrum } from './split.js'
 
@@ -12,6 +13,35 @@ export function visualizer(canvas) {
   const step = height / rows
   let samples, previous
   let bars, peaks, hold
+
+  const spud = createSpud({ calm: true })
+  let energy = 0
+  function dance(levels, time, dt) {
+    const peak = Math.max(...levels)
+    energy = Math.max(peak, energy - dt * 2)
+    const sway = Math.sin(time * 5) * energy
+    const lift = energy * (.65 + .35 * Math.cos(time * 10))
+    const middle = width / 2
+    ctx.save()
+    ctx.translate(middle, 0)
+    for (let i = 0; i < levels.length; i++) {
+      const level = levels[i]
+      const x = (i % 2 ? 1 : -1) * (180 + Math.floor(i / 2) * 9)
+      const h = 8 + level * 260
+      ctx.fillStyle = ['#ff9cb6', '#ffc675', '#aff8dd'][Math.floor(i / 20)]
+      ctx.fillRect(x - 3, 224 - h / 2, 6, h)
+    }
+    ctx.fillStyle = '#180f3666'
+    ctx.beginPath()
+    ctx.ellipse(0, 390, 118 - 24 * lift, 17, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.translate(24 * sway, 264 - 44 * lift)
+    ctx.rotate(sway * .16)
+    spud.react(lift)
+    spud.lookAt(180 * sway, -60 * lift)
+    spud.draw(ctx, { x: 0, y: 0, r: 112 })
+    ctx.restore()
+  }
 
   function waveform(time) {
     const start = Math.round(time * rate) - 128
@@ -30,10 +60,14 @@ export function visualizer(canvas) {
     if (!samples || (!reset && (reduced.matches || Math.abs(time - previous) < .016))) return
     const dt = time - previous
     previous = time
-    ctx.clearRect(0, 0, width, height)
+    ctx.clearRect(0, 0, width, canvas.height)
     if (style.value === 'wave') return waveform(time)
     if (style.value === 'ridge') return views.mountains(samples, time, reset)
     const levels = spectrum(samples, time)
+    if (style.value === 'spud') {
+      if (reset || dt < 0 || dt > .15) energy = 0
+      return dance(levels, time, reset || dt < 0 ? 0 : dt)
+    }
     if (style.value === 'bloom') return views.bloom(levels)
     if (style.value === 'orbit') return views.orbit(levels, time)
     if (reset || !bars || dt < 0 || dt > .15) {
@@ -63,14 +97,16 @@ export function visualizer(canvas) {
     }
   }
 
-  let lastSpectrum = 'retro'
+  let lastSpectrum = style.value
   style.onchange = () => {
     if (style.value !== 'wave') lastSpectrum = style.value
+    canvas.height = style.value === 'spud' ? width / 2 : height
     canvas.dataset.style = style.value
     toggle.setAttribute('aria-pressed', String(style.value === 'wave'))
     canvas.setAttribute('aria-label', style.selectedOptions[0].textContent)
     draw(previous, true)
   }
+  style.onchange()
   toggle.onclick = () => {
     style.value = style.value === 'wave' ? lastSpectrum : 'wave'
     style.onchange()

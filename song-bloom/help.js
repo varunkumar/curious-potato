@@ -11,7 +11,7 @@ export const sections = [{ heading: 'Practice', items: [
   'Extract Part estimates one instrument. Similar instruments can overlap or be missing.',
   'Select your keyboard. Set its voice or tone to the suggested number. No connection is necessary.',
   'Set song BPM or beats per bar to correct the practice guide. Normal plays at the recorded speed. Half speed doubles the time for each note.',
-  'Select a visualizer. Tap the display to switch to the waveform and back.',
+  'Home returns to the toy list. Spud dances to the music. Select a different visualizer to see the sound. Tap the display to switch to the waveform and back.',
   'Play the part and follow the pink key. C4 is middle C.',
   'Each card shows one main note and its start time in seconds. Beats show hits.',
   'Turn on Edit pitches and tap a note to correct it. The piano and both downloads change. A new analysis clears edits.',

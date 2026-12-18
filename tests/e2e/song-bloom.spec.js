@@ -52,7 +52,13 @@ test('spectrum follows the selected audio and seeking', async ({ page }) => {
   const canvas = page.locator('#spectrum')
   await expect(canvas).toBeVisible()
   const picture = () => canvas.evaluate(c => c.toDataURL())
+  await expect(canvas).toHaveAttribute('data-style', 'spud')
   const original = await picture()
+  const player = page.locator('audio')
+  await player.evaluate(a => { a.currentTime = .6 })
+  await expect.poll(picture).not.toBe(original)
+  await player.evaluate(a => { a.currentTime = 0 })
+  await expect.poll(picture).toBe(original)
   const monitor = page.getByRole('button', { name: 'Waveform view' })
   await monitor.click()
   await expect(monitor).toHaveAttribute('aria-pressed', 'true')
@@ -83,6 +89,8 @@ test('spectrum follows the selected audio and seeking', async ({ page }) => {
   await page.getByRole('radio', { name: 'Piano Preview' }).check()
   await page.locator('audio').evaluate(a => { a.currentTime = 2.7 })
   await expect.poll(picture).not.toBe(piano)
+  await page.getByRole('link', { name: 'Home' }).click()
+  await expect(page).toHaveURL('/')
 })
 
 test('the WAV download matches the backing preview at original speed', async ({ page }) => {
