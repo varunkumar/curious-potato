@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StillWing | Curious Potato</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="./forest.css">
+</head>
+<body class="toy">
+  <main>
+    <h1><canvas width="200" height="200" aria-hidden="true"></canvas>Still<span>Wing</span></h1>
+    <div id="grove" aria-label="Birds"></div>
+    <footer>
+      <button class="button" id="pause" aria-label="Pause hops" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M6 3v18l14-9Z"/></svg>
+      </button>
+      <button class="button" id="play" aria-label="Play hops" hidden><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9Z"/></svg></button>
+      <div class="watch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 6V2m-3 0h6m3 6 3-3m-9 5v4l3 2"/></svg>
+        <time role="timer" aria-label="Elapsed time">00:00</time>
+        <span id="result"></span>
+      </div>
+      <button class="button" id="again" aria-label="New flock"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3 6M4 5v7h7"/></svg></button>
+    </footer>
+    <span role="status"></span>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
