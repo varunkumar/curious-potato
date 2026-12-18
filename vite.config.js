@@ -14,6 +14,7 @@ export default defineConfig({
         'marble-rain': resolve(import.meta.dirname, 'marble-rain/index.html'),
         'paper-pond': resolve(import.meta.dirname, 'paper-pond/index.html'),
         'yarn-planet': resolve(import.meta.dirname, 'yarn-planet/index.html'),
+        rungs: resolve(import.meta.dirname, 'rungs/index.html'),
         'gear-garden': resolve(import.meta.dirname, 'gear-garden/index.html'),
         'stillwing': resolve(import.meta.dirname, 'stillwing/index.html'),
       },

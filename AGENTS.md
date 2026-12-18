@@ -22,6 +22,7 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 - `public/`: `robots.txt`, `sitemap.xml`, 404 page and icon.
 - `docs/superpowers/`: designs and plans.
 - `docs/todo.md`: the master to-do list. It links to one list for each toy.
+- `docs/rungs-words.md`: how the word lists of Rungs are made. Read it before you change them.
 
 ## Code rules
 
@@ -32,6 +33,8 @@ Run `npm test` and `npm run e2e` before you say that a change works.
   Third-party data must be public domain or CC0 (example: the word lists of Marble Rain).
   `node scripts/tamil-words.js` makes the Tamil list. Add words to `scripts/tamil-common.txt`.
 - A toy has no accounts or saved scores. Buttons are icons with an `aria-label`.
+  Each icon button also has a tooltip: a `title` with the same text as the `aria-label`.
+- Each toy page shows the name of the toy and Spud, as the home page does.
 - Instructions are only in the help panel (`shared/help.js`), behind the help button.
   Each toy has a `help.js`. Update it when a control changes.
   Marble Rain shows stars for one round only.

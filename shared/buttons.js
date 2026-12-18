@@ -6,6 +6,7 @@ export function mountHome() {
   home.href = '/';
   home.className = 'button home';
   home.setAttribute('aria-label', 'Home');
+  home.title = 'Home';
   home.innerHTML = HOME;
 
   document.body.prepend(home);
@@ -17,6 +18,7 @@ export function mountButtons(sound) {
   mute.type = 'button';
   mute.className = 'button mute';
   mute.setAttribute('aria-label', 'Mute');
+  mute.title = 'Mute';
   mute.setAttribute('aria-pressed', String(sound.isMuted()));
   mute.innerHTML = SPEAKER;
   mute.addEventListener('click', () => {
