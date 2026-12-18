@@ -22,6 +22,7 @@ Run `npm test` and `npm run e2e` before you say that a change works.
 - `public/`: `robots.txt`, `sitemap.xml`, 404 page and icon.
 - `docs/superpowers/`: designs and plans.
 - `docs/todo.md`: the master to-do list. It links to one list for each toy.
+- `docs/rungs-words.md`: how the word lists of Rungs are made. Read it before you change them.
 
 ## Code rules
 
