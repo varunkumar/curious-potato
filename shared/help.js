@@ -20,7 +20,7 @@ export function mountHelp({ title, sections, onOpen }) {
   dialog.setAttribute('closedby', 'any');
   dialog.innerHTML = `
     <header>
-      <h1 id="guide-title">${title}</h1>
+      <h2 id="guide-title">${title}</h2>
       <button type="button" class="button shut" aria-label="Close" title="Close" autofocus>${CLOSE}</button>
     </header>
     <div class="pages">${sections.map(({ heading, items }) => `

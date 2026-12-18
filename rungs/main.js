@@ -5,6 +5,7 @@ import { defaultState, loadState, saveState } from './store.js';
 import { createSound, SCALE } from '../shared/sound.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { createSpud } from '../shared/spud.js';
 import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { HELP } from './help.js';
@@ -27,6 +28,11 @@ const differByOne = (a, b) => a.length === b.length && [...a].filter((c, i) => c
 
 mountButtons(sound);
 mountHelp(HELP);
+mountShare({
+  name: 'Rungs',
+  lines: () => state.path,
+  caption: () => (state.path.at(-1) === puzzle.target ? `${puzzle.start} to ${puzzle.target} in ${state.path.length} words` : `From ${puzzle.start} to ${puzzle.target}`),
+});
 
 const storage = (() => { try { return localStorage; } catch { return undefined; } })();
 const lines = async (url) => (await (await fetch(url)).text()).split('\n').filter(Boolean);
@@ -61,7 +67,6 @@ const tool = (name, label, icon, onClick) => {
   button.className = 'tool';
   button.dataset.tool = name;
   button.setAttribute('aria-label', label);
-  button.title = label;
   button.innerHTML = icon;
   button.addEventListener('click', onClick);
   return button;
@@ -134,7 +139,6 @@ function render(announce) {
 
   tools.level.innerHTML = ICONS.level(levelNames.indexOf(state.level));
   tools.level.setAttribute('aria-label', `Level: ${levelLabel[state.level]}. Tap to change.`);
-  tools.level.title = `Level: ${levelLabel[state.level]}`;
   tools.hint.disabled = done;
 
   const ladder = $('ladder');

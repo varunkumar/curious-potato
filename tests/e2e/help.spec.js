@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const toys = [['/song-bloom/', 'Song Bloom'], ['/key-garden/', 'Key Garden'], ['/jelly-choir/', 'Jelly Choir'], ['/marble-rain/', 'Marble Rain'], ['/paper-pond/', 'Paper Pond'], ['/yarn-planet/', 'Yarn Planet'], ['/lantern-breath/', 'Lantern Breath'], ['/gear-garden/', 'Gear Garden'], ['/stillwing/', 'StillWing']];
+import { TOYS } from '../../shared/pages.js';
+
+const toys = TOYS.map(({ path, name }) => [path, name]);
 
 for (const [path, name] of toys) {
   test(`${name} has a help panel`, async ({ page }) => {

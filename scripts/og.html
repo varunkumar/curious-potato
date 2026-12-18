@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Social image</title>
+<canvas id="card" width="1200" height="630"></canvas>
+<script type="module">
+  import { drawBanner } from '/shared/share-card.js';
+  drawBanner(document.getElementById('card').getContext('2d'));
+  document.body.dataset.ready = 'true';
+</script>

@@ -4,6 +4,7 @@ import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { HELP } from './help.js';
 import { PATTERNS } from './patterns.js';
 import { dominantColor, focusOf, layoutStitches } from './stitches.js';
@@ -136,6 +137,7 @@ finishButton.addEventListener('click', () => work.finish());
 document.body.append(autoButton, finishButton);
 setAuto(false);
 const help = mountHelp({ ...HELP });
+mountShare({ name: 'Yarn Planet', capture: () => [...document.querySelectorAll('canvas[data-layer]')], fill: '#fff', caption: 'A crochet toy, stitch by stitch' });
 choose(new URLSearchParams(location.search).get('object'));
 
 attachPointers(canvas, {

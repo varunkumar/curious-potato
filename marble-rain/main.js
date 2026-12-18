@@ -5,6 +5,7 @@ import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { attachPointers } from '../shared/input.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { HELP } from './help.js';
 import { createWorld } from './world.js';
 import { drawBasket, drawCloud, drawLetter, drawLine, drawMarble } from './draw.js';
@@ -93,6 +94,7 @@ const onBasket = ({ x, y }) => Math.abs(x - basket.x) < basket.width / 2 + 8 && 
 
 mountButtons(sound);
 const help = mountHelp({ ...HELP, onOpen: () => touches.clear() });
+mountShare({ name: 'Marble Rain', capture: () => [...document.querySelectorAll('main canvas')], caption: 'Marbles ring the lines' });
 
 const clear = document.createElement('button');
 clear.type = 'button';

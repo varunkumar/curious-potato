@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { PAGES, TOYS } from '../../shared/pages.js';
 
 test('robots.txt is plain text and names the sitemap', async ({ request }) => {
   const res = await request.get('/robots.txt');
@@ -14,7 +15,7 @@ test('sitemap.xml is XML and every URL returns 200 with no redirect', async ({ r
   const res = await request.get('/sitemap.xml');
   expect(res.headers()['content-type']).toContain('xml');
   const urls = [...(await res.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]));
-  expect(urls.map((u) => u.pathname)).toEqual(['/', '/jelly-choir/', '/marble-rain/', '/key-garden/', '/song-bloom/', '/paper-pond/', '/yarn-planet/', '/lantern-breath/', '/gear-garden/', '/stillwing/', '/rungs/']);
+  expect(urls.map((u) => u.pathname)).toEqual(PAGES.map((page) => page.path));
   for (const u of urls) {
     expect((await request.get(u.pathname, { maxRedirects: 0 })).status()).toBe(200);
   }
@@ -24,10 +25,10 @@ test('an unknown path returns 404', async ({ request }) => {
   expect((await request.get('/nope/')).status()).toBe(404);
 });
 
-for (const [name, path] of [['Song Bloom', /\/song-bloom\/$/], ['Key Garden', /\/key-garden\/$/], ['Jelly Choir', /\/jelly-choir\/$/], ['Marble Rain', /\/marble-rain\/$/], ['Paper Pond', /\/paper-pond\/$/], ['Yarn Planet', /\/yarn-planet\/$/], ['Lantern Breath', /\/lantern-breath\/$/], ['Gear Garden', /\/gear-garden\/$/], ['StillWing', /\/stillwing\/$/], ['Rungs', /\/rungs\/$/]]) {
+for (const { name, path } of TOYS) {
   test(`home links to ${name}`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(path);
+    await page.getByRole('link', { name }).first().click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
   });
 }

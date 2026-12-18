@@ -1,6 +1,7 @@
 import { fitCanvas, startLoop } from '../shared/canvas.js';
 import { mountButtons } from '../shared/buttons.js';
 import { mountHelp } from '../shared/help.js';
+import { mountShare } from '../shared/share.js';
 import { createSound } from '../shared/sound.js';
 import { createSpud } from '../shared/spud.js';
 import { createGarden, gripPoint } from './scene.js';
@@ -24,6 +25,7 @@ let scale, left, top;
 
 mountButtons(sound);
 const help = mountHelp({ title: 'How to play Gear Garden', sections });
+mountShare({ name: 'Gear Garden', capture: () => [canvas], caption: 'Gears open the flowers' });
 
 function oval(x, y, rx, ry, color, tilt = 0) {
   ctx.fillStyle = color;

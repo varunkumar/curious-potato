@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-docs.js\" --hook",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/check-docs.js\" --changed",
             "timeout": 10
           }
         ]

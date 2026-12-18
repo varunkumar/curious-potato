@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "vite build",
     "e2e": "playwright test",
-    "prepare": "node scripts/check-docs.js --install"
+    "prepare": "node scripts/check-docs.js --install",
+    "docs": "node scripts/check-docs.js",
+    "og": "node scripts/make-og.js"
   },
   "type": "module",
   "private": true,

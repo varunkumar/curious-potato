@@ -37,7 +37,7 @@ test('after a first touch, the marbles ring the lines with no action', async ({ 
   await page.getByRole('button', { name: 'Mute' }).click();
   await expect.poll(() => starts(page), { timeout: 10_000 }).toBeGreaterThan(2);
   expect(errors).toEqual([]);
-  expect((await page.locator('body').innerText()).trim()).toBe('');
+  expect((await page.evaluate(() => { document.querySelectorAll('.sr-only').forEach((e) => e.remove()); return document.body.innerText; })).trim()).toBe('');
 });
 
 test('a drag draws a line, and clear removes all lines', async ({ page }) => {
