@@ -77,6 +77,12 @@ test('handles MIDI chords, sustain, zero velocity and disconnect', async ({ page
   await expect(page.locator('output')).toHaveText('C2 C7');
   await page.evaluate(() => window.send(176, 64, 0));
   await expect(page.locator('output')).toHaveText('C7');
+  await page.evaluate(() => {
+    window.send(0x99, 38, 100);
+    window.send(0x98, 42, 100);
+    window.send(0x9b, 40, 100);
+  });
+  await expect(page.locator('output')).toHaveText('C7 E2');
   await page.evaluate(() => window.unplug());
   await expect(page.locator('output')).toBeEmpty();
 });

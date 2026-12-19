@@ -12,7 +12,7 @@ export const sections = [
     [turn, 'Switch to the full keyboard. Drag across it to turn it. Drag up or down to tilt it. Tap the curved arrow to reset the view.'],
   ] },
   { heading: 'Connect', items: [
-    ['<circle cx="12" cy="12" r="10"/><path d="M6 13v1m6-8v1m6 5v1"/>', 'Yamaha PSR-I610: Connect USB TO HOST to your computer with a USB data cable. In a browser with Web MIDI, tap the round plug and allow MIDI. The port name appears. Play notes, chords, or use the sustain pedal. The toy plays its own sound. Mute it to hear only the Yamaha. The toy sends no MIDI back.'],
+    ['<circle cx="12" cy="12" r="10"/><path d="M6 13v1m6-8v1m6 5v1"/>', 'Yamaha PSR-I610: Connect USB TO HOST to your computer with a USB data cable. In a browser with Web MIDI, tap the round plug and allow MIDI. The port name appears. Play notes, chords, or use the sustain pedal. With ACMP on, the chord keys send no MIDI. To use them, set Function 071 Style Out to On and start the Style. The toy plays the Style notes but not the drums. The toy plays its own sound. Mute it to hear only the Yamaha. The toy sends no MIDI back.'],
     [mic, 'Casio CTK-2550: Use the microphone near the speaker. Or set an audio interface with PHONES/OUTPUT connected to its line input as the default input.'],
     [mic, 'Tap the microphone and allow access. Play one clear note at a time. The toy shows the pitch. It does not record or play back the input. Tap again to disconnect.'],
   ] },
