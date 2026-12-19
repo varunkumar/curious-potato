@@ -40,10 +40,13 @@ export function devices({ press, lift, pedal, clear, status }) {
           status.textContent = inputs.map(port => port.name || 'MIDI').join(', ') || 'Waiting for MIDI';
           for (const input of inputs) {
             input.onmidimessage = ({ data: [code, key, value] }) => {
-              const channel = input.id + '/' + (code & 15);
+              const number = code & 15;
+              const channel = input.id + '/' + number;
               const id = channel + '/' + key;
               const type = code >> 4;
-              if (type === 9 && value) press(id, key, value / 127, channel);
+              // Style Out sends the drums on channels 9 and 10. Their notes are not pitches.
+              const drums = number === 8 || number === 9;
+              if (type === 9 && value) { if (!drums) press(id, key, value / 127, channel); }
               else if (type === 8 || type === 9) lift(id);
               else if (type === 11 && key === 64) pedal(channel, value >= 64);
               else if (type === 11 && [120, 123].includes(key)) clear();
