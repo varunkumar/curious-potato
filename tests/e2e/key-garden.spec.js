@@ -87,6 +87,19 @@ test('handles MIDI chords, sustain, zero velocity and disconnect', async ({ page
   await expect(page.locator('output')).toBeEmpty();
 });
 
+test('?midimon shows the raw MIDI messages and skips the clock', async ({ page }) => {
+  await page.goto('/key-garden/?midimon');
+  await page.evaluate(() => {
+    const port = { id: 'usb', name: 'PSR-I610', state: 'connected', type: 'input' };
+    const access = { inputs: new Map([[port.id, port]]) };
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access });
+    window.send = (...data) => port.onmidimessage({ data });
+  });
+  await page.click('#midi');
+  await page.evaluate(() => { window.send(0xF8); window.send(0x9a, 40, 90); window.send(0xFE); });
+  await expect(page.locator('footer')).toHaveText('9a 28 5a');
+});
+
 test('shows the pitch from audio input and closes the stream', async ({ page }) => {
   await page.evaluate(() => {
     const track = { stop: () => { window.stopped = true; } };

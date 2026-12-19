@@ -1,6 +1,7 @@
-import { frequency } from './music.js';
+import { bass, frequency } from './music.js';
 
 let context, master;
+const LEVEL = 0.3;
 let muted = false;
 try { muted = localStorage.getItem('cp-muted') === '1'; } catch { /* Storage is optional. */ }
 
@@ -8,14 +9,14 @@ export const sound = {
   isMuted: () => muted,
   setMuted(value) {
     muted = value;
-    if (master) master.gain.value = muted ? 0 : 0.16;
+    if (master) master.gain.value = muted ? 0 : LEVEL;
     try { localStorage.setItem('cp-muted', muted ? '1' : '0'); } catch { /* Storage is optional. */ }
   },
   unlock() {
     if (!context) {
       context = new AudioContext();
       master = context.createGain();
-      master.gain.value = muted ? 0 : 0.16;
+      master.gain.value = muted ? 0 : LEVEL;
       master.connect(context.createDynamicsCompressor()).connect(context.destination);
     }
     if (context.state !== 'running') context.resume();
@@ -48,9 +49,12 @@ export function play(note, instrument, velocity) {
   const envelope = ctx.createGain();
   envelope.connect(master);
   const gain = envelope.gain;
-  const { attack, tail, parts, vibrato } = voices[instrument];
+  const { attack, tail, parts: base, vibrato } = voices[instrument];
+  // A low note gets more volume and higher partials, so that a small speaker still plays it.
+  const low = bass(frequency(note));
+  const parts = low ? [...base, ...[2, 3, 4].map(ratio => [ratio, .8 * low, 'sine', base[0][3]])] : base;
   gain.setValueAtTime(0, now);
-  gain.linearRampToValueAtTime(velocity, now + attack);
+  gain.linearRampToValueAtTime(velocity * (1 + low), now + attack);
   const oscillators = parts.map(([ratio, level, type, decay]) => {
     const osc = ctx.createOscillator();
     osc.frequency.value = frequency(note) * ratio;

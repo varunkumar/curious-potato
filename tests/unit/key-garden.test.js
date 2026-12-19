@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { frequency, label, layout, pitch } from '../../key-garden/music.js';
+import { bass, frequency, label, layout, pitch } from '../../key-garden/music.js';
 
 test('the keyboard has 36 white keys and 25 black keys', () => {
   const keys = layout(36, 5);
@@ -26,4 +26,10 @@ test('every key has a unique shortcut', async () => {
   const { shortcuts, keyboardNote } = await import('../../key-garden/music.js');
   expect(shortcuts.map(({ code, shift }) => keyboardNote(code, shift)))
     .toEqual(Array.from({ length: 61 }, (_, i) => 36 + i));
+});
+
+test('the bass boost is full for C1, partial for C3 and zero above 160 Hz', () => {
+  expect(bass(frequency(24))).toBe(1);
+  expect(bass(frequency(48))).toBeCloseTo(.27, 1);
+  expect(bass(frequency(60))).toBe(0);
 });

@@ -1,6 +1,8 @@
 const names = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ');
 export const label = n => names[n % 12] + (Math.floor(n / 12) - 1);
 export const frequency = n => 440 * 2 ** ((n - 69) / 12);
+// 0 for 160 Hz and above, 1 for 50 Hz and below. Small speakers cannot play the low notes.
+export const bass = hz => Math.min(1, Math.max(0, (160 - hz) / 110));
 
 export function layout(start, octaves) {
   let whites = 0;
