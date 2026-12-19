@@ -27,9 +27,12 @@ export function devices({ press, lift, pedal, clear, status }) {
     try {
       if (button === midi) {
         if (!navigator.requestMIDIAccess) return stop('MIDI unavailable');
-        const access = await navigator.requestMIDIAccess();
+        // Add ?midimon to the page address to see the raw MIDI messages in the footer.
+        const monitor = new URLSearchParams(location.search).has('midimon');
+        const access = await navigator.requestMIDIAccess(monitor ? { sysex: true } : undefined);
         if (token !== generation) return;
         let inputs = [];
+        const recent = [];
         function detach() {
           for (const input of inputs) input.onmidimessage = null;
         }
@@ -39,7 +42,14 @@ export function devices({ press, lift, pedal, clear, status }) {
           inputs = [...access.inputs.values()].filter(port => port.state === 'connected');
           status.textContent = inputs.map(port => port.name || 'MIDI').join(', ') || 'Waiting for MIDI';
           for (const input of inputs) {
-            input.onmidimessage = ({ data: [code, key, value] }) => {
+            input.onmidimessage = ({ data }) => {
+              const [code, key, value] = data;
+              // Skip the clock (F8) and active sensing (FE) messages. They repeat all the time.
+              if (monitor && code !== 0xF8 && code !== 0xFE) {
+                recent.push([...data.slice(0, 8)].map(byte => byte.toString(16).padStart(2, '0')).join(' '));
+                if (recent.length > 4) recent.shift();
+                status.textContent = recent.join(' | ');
+              }
               const number = code & 15;
               const channel = input.id + '/' + number;
               const id = channel + '/' + key;
