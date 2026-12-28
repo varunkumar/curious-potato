@@ -323,3 +323,18 @@ for (const slug of ['math-copter', 'pip-hops']) {
     await expect(mic).toHaveAttribute('aria-pressed', 'false');
   });
 }
+
+test('a late soft hum can start play without opening the microphone again', async ({ page }) => {
+  await mockVolume(page);
+  await page.goto('/pip-hops/');
+  await page.locator('#mic').click();
+  await page.getByRole('button', { name: 'Use microphone' }).click();
+  await expect(page.locator('#level')).toContainText('No signal', { timeout: 9000 });
+  await expect(page.locator('#mic')).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => (window.volume = 0.00015));
+  await expect(page.locator('#level')).toContainText('Mic on · Hum');
+  expect(await page.locator('#level meter').evaluate((el) => el.value)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => !!window.stopped)).toBe(false);
+  await page.locator('#mic').click();
+  expect(await page.evaluate(() => window.stopped)).toBe(true);
+});

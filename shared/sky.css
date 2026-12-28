@@ -360,3 +360,8 @@ h1 canvas {
     cursor: default;
   }
 }
+#level meter {
+  width: 5em;
+  vertical-align: middle;
+  accent-color: #80ffd6;
+}

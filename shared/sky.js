@@ -1,3 +1,4 @@
+import { voiceCalibration } from './voice-calibration.js';
 import { animateSpud } from './sky-spud.js';
 import { icons, setIcon, toolbarHelp } from './sky-controls.js';
 import { createSound } from './sound.js';
@@ -136,7 +137,7 @@ export function game({
       await ctx.resume();
       if (id !== epoch) return;
       const source = await navigator.mediaDevices.getUserMedia({
-        audio: { autoGainControl: false, echoCancellation: true },
+        audio: { autoGainControl: false, echoCancellation: true, noiseSuppression: false },
       });
       if (id !== epoch) {
         source.getTracks().forEach((t) => t.stop());
@@ -148,13 +149,16 @@ export function game({
       ctx.createMediaStreamSource(source).connect(meter);
       const data = new Float32Array(meter.fftSize);
       $('mic').setAttribute('aria-pressed', 'true');
-      let last = performance.now(),
-        start = last,
-        noise = 0,
-        hum = 0,
+      const calibrate = voiceCalibration();
+      const indicator = document.createElement('meter');
+      indicator.setAttribute('aria-label', 'Microphone input level');
+      const message = document.createElement('span');
+      $('level').replaceChildren(message, indicator);
+      const start = performance.now();
+      let last = start,
         level = 0;
       function report(text) {
-        if ($('level').textContent !== text) $('level').textContent = text;
+        if (message.textContent !== text) message.textContent = text;
       }
       function sample(now) {
         frame = requestAnimationFrame(sample);
@@ -162,16 +166,13 @@ export function game({
           time = now - start;
         last = now;
         meter.getFloatTimeDomainData(data);
-        level = 0.68 * level + 0.32 * Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length);
-        if (time < 1800) {
-          report('Listening · Stay quiet');
-          if (time > 1100) noise = Math.max(noise, level);
-        } else if (time < 4400) {
-          report('Hum steadily now');
-          if (time > 2700) hum += 0.08 * (level - hum);
-        } else if (hum < Math.max(0.0005, noise * 2)) {
-          closeMic();
-          say('Try Voice again in a quiet place, or use the buttons.');
+        const rms = Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length);
+        level = 0.68 * level + 0.32 * rms;
+        // A logarithmic scale keeps soft sounds visible.
+        indicator.value = Math.max(0, 1 + Math.log10(Math.max(level, 0.00001)) / 5);
+        const { prompt, noise, hum } = calibrate(rms, time, dt);
+        if (prompt) {
+          report(prompt);
         } else if (won) {
           report('Mic on · Ready for the next round');
         } else {

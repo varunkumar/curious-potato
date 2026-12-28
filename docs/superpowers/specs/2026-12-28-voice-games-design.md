@@ -49,8 +49,10 @@ Keep input and output separate. Muting playback must leave the input choice unch
 - Measure room noise and a comfortable speaking level. Show a live meter and a test action.
 - Smooth short changes. Use separate start and stop thresholds to prevent repeated triggers.
 - Cap the response at comfortable volume. Offer a rest after each round. Never require shouting or a long breath.
-- If noise hides the signal, pause and offer calibration or buttons. Preserve progress if access fails.
+- If noise hides the signal, keep listening and offer buttons. Preserve progress if access fails.
 - Process sound on the device. Do not record, upload or transcribe it. No camera or account is necessary.
+- Use the median background level. Wait for a steady hum without a time limit.
+- Show the input level while the microphone is on. Keep listening if the room is silent.
 - Keep the microphone and its calibration across levels, new rounds and retries in the same game.
 - Stop microphone tracks on pause, tab hide, input change or exit. Show when the microphone is active.
 - Provide keyboard and touch controls for every goal. Label controls and show focus. Use symbols with colour.
