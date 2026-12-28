@@ -15,6 +15,8 @@ Rules for agents are in `AGENTS.md`. Ideas for later are in `docs/todo.md`.
 | Jelly Choir | `/jelly-choir/` | Poke seven jelly blobs to make them sing. Compose a tune and save it as notes or WAV. |
 | Marble Rain | `/marble-rain/` | Draw lines. Marbles ring them. Catch letters and make words. English and Tamil. |
 | Rungs | `/rungs/` | Change one letter at a time to go down a word ladder. It has 3 levels and a daily puzzle. |
+| Math Copter | `/math-copter/` | Fly to answers in number, fraction and integer puzzles. |
+| Pip Hops | `/pip-hops/` | Use your voice or buttons to move Pip and copy rhythms. |
 | StillWing | `/stillwing/` | Find the bird that stays still. |
 | Gear Garden | `/gear-garden/` | Connect gears to open flowers. |
 | Paper Pond | `/paper-pond/` | Make ripples. Paper boats ring the lilies. Uses Three.js. |

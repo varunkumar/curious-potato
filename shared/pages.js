@@ -25,6 +25,8 @@ export const TOYS = [
   { path: '/jelly-choir/', name: 'Jelly Choir', group: 'music', tagline: 'Poke seven jellies and make a tune.', description: 'Poke seven jelly blobs, pick an instrument and compose your own tune.' },
   { path: '/marble-rain/', name: 'Marble Rain', group: 'play', tagline: 'Draw lines. Catch letters. Make words.', description: 'Draw lines for marbles to ring, then catch letter marbles in a basket and make words from them.' },
   { path: '/rungs/', name: 'Rungs', group: 'play', tagline: 'Change one letter to climb down.', description: 'Change one letter at a time to climb down a word ladder. Three levels, a hint and a daily puzzle.' },
+  { path: '/math-copter/', name: 'Math Copter', group: 'play', tagline: 'Fly through number puzzles.', description: 'Fly a helicopter through fresh number, fraction and integer puzzles with voice, keys or touch.' },
+  { path: '/pip-hops/', name: 'Pip Hops', group: 'play', tagline: 'Hop to the beat with Pip.', description: 'Help Pip hop across islands with your voice or buttons. Play with rhythm, listening and timing.' },
   { path: '/stillwing/', name: 'StillWing', group: 'play', tagline: 'Find the bird that stays still.', description: 'Find the one bird that stays still while the rest of the flock hops around.' },
   { path: '/gear-garden/', name: 'Gear Garden', group: 'play', tagline: 'Connect gears to open flowers.', description: 'Connect gears so that they turn, and open the flowers of a small garden.' },
   { path: '/paper-pond/', name: 'Paper Pond', group: 'calm', tagline: 'Make ripples. Boats ring lilies.', description: 'Calm the water, and watch paper boats ring the lilies.' },

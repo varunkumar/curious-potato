@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Math Copter | Curious Potato</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/sky.css">
+  <link rel="stylesheet" href="./flight.css">
+</head>
+<body>
+<main>
+<div id="art" aria-hidden="true"></div>
+<header><h1><canvas width="200" height="200" aria-hidden="true"></canvas>Math Copter</h1>
+<nav aria-label="Challenge"><select id="world" aria-label="World"></select><select id="skill" aria-label="Skill"></select></nav></header>
+<section id="mission">
+<h2 id="goal"></h2>
+<div id="readout" aria-live="polite"></div>
+<div id="fuel" hidden><strong></strong><div id="tank"></div><span></span></div>
+</section>
+<div id="scene" tabindex="-1" role="group" aria-label="Flight controls" aria-describedby="goal"><div id="route" aria-hidden="true"><svg width="100%" height="100%"><line stroke="white" stroke-dasharray="11 14"/><line id="progress" stroke="#30eda4" pathLength="100" stroke-dasharray="0 100"/></svg></div><div id="player" aria-hidden="true"></div><div id="tiles"></div></div>
+<div id="notice">
+<div id="level" role="status"></div>
+<div id="guide"></div>
+<div id="feedback" role="status"></div>
+</div>
+<div id="deck"><div id="actions"></div>
+<footer>
+<button id="mic" aria-pressed="false">Voice</button>
+<button id="pause">Pause</button>
+<button id="retry">Retry</button>
+<button id="another">Another</button>
+<button id="next">Next skill</button>
+</footer></div>
+<details><summary>Sound and practice</summary>
+
+<label><input id="music" type="checkbox" checked> Music</label>
+<label><input id="effects" type="checkbox" checked> Effects</label>
+<button id="clear">Clear practice history</button></details>
+<dialog id="permission"><h2>Use your voice?</h2><p>Only the sound level is used on this device. No recording. Hum to hover. Use a louder voice to climb. Silence takes you down. Move up or down to line up with an answer. Hum until the bar fills. The craft flies there and back on its own. Stay quiet first, then hum when asked.</p>
+<form method="dialog"><button value="no">Cancel</button> <button value="yes">Use microphone</button></form></dialog>
+</main>
+<script type="module" src="./main.js"></script>
+</body></html>
