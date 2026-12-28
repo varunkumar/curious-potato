@@ -289,3 +289,37 @@ test('Pip waits for a new sound after calibration and teaches each voice action'
   await page.locator('#pause').click();
   expect(await page.evaluate(() => window.stopped)).toBe(true);
 });
+
+for (const slug of ['math-copter', 'pip-hops']) {
+  test(slug + ' keeps the calibrated microphone between rounds until switched off', async ({ page }) => {
+    await mockVolume(page);
+    await page.goto('/' + slug + '/');
+    const mic = page.locator('#mic');
+    const status = page.locator('#level');
+    await mic.click();
+    await page.getByRole('button', { name: 'Use microphone' }).click();
+    await expect(status).toContainText('Hum steadily');
+    await page.evaluate(() => (window.volume = 0.1));
+    await expect(status).toContainText('Mic on', { timeout: 9000 });
+    if (slug === 'math-copter') {
+      const n = (await page.locator('#goal').textContent()).split('●').length - 1;
+      await page.locator('#tiles').getByText(String(n), { exact: true }).click();
+    } else {
+      const n = await page.locator('#tiles span').count();
+      for (let i = 0; i < n; i++) await page.getByRole('button', { name: 'Wake', exact: true }).click();
+    }
+    await expect(status).toContainText('Ready for the next round');
+    await expect(mic).toBeEnabled();
+    for (const id of ['next', 'retry', 'another']) {
+      await page.locator('#' + id).click();
+      await expect(mic).toHaveAttribute('aria-pressed', 'true');
+    }
+    await page.selectOption('#world', '1');
+    await page.evaluate(() => (window.volume = 0));
+    await expect(status).toContainText(slug === 'math-copter' ? 'Descend' : 'Quiet', { timeout: 1500 });
+    expect(await page.evaluate(() => !!window.stopped)).toBe(false);
+    await mic.click();
+    expect(await page.evaluate(() => window.stopped)).toBe(true);
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+  });
+}

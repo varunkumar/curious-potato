@@ -123,6 +123,7 @@ export function game({
     ctx?.close();
     ctx = null;
     $('mic').setAttribute('aria-pressed', 'false');
+    $('mic').disabled = won;
     $('level').textContent = '';
     input(null, 0);
     syncAmbience();
@@ -171,6 +172,8 @@ export function game({
         } else if (hum < Math.max(0.0005, noise * 2)) {
           closeMic();
           say('Try Voice again in a quiet place, or use the buttons.');
+        } else if (won) {
+          report('Mic on · Ready for the next round');
         } else {
           const direction = flight(Math.max(0, level - noise), hum - noise);
           report(
@@ -223,10 +226,11 @@ export function game({
     $('skill').selectedOptions[0].textContent = k + 1 + ' · ' + skills[w][k] + ' ✓';
     mascot.celebrate();
     won = true;
-    closeMic();
+    input(null, 0);
+    syncAmbience();
     fx(880);
     say(message);
-    $('mic').disabled = true;
+    $('mic').disabled = !ctx;
     $('actions').replaceChildren();
     if (controlledAdvance) {
       $('next').disabled = false;
@@ -234,7 +238,7 @@ export function game({
     } else $('next').focus({ preventScroll: true });
   }
   function play(retry = false) {
-    closeMic();
+    // Keep the stream and calibration. Each round creates its own input state.
     stop?.();
     pause(false);
     won = false;

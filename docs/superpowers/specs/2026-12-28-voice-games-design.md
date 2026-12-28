@@ -51,6 +51,7 @@ Keep input and output separate. Muting playback must leave the input choice unch
 - Cap the response at comfortable volume. Offer a rest after each round. Never require shouting or a long breath.
 - If noise hides the signal, pause and offer calibration or buttons. Preserve progress if access fails.
 - Process sound on the device. Do not record, upload or transcribe it. No camera or account is necessary.
+- Keep the microphone and its calibration across levels, new rounds and retries in the same game.
 - Stop microphone tracks on pause, tab hide, input change or exit. Show when the microphone is active.
 - Provide keyboard and touch controls for every goal. Label controls and show focus. Use symbols with colour.
 - Announce the goal, available choices and result in text. Avoid repeated announcements of meter changes.

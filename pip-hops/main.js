@@ -123,7 +123,7 @@ function render({ sequence, widths, tempo }, { w, k, fx, finish, quiet }) {
     if (hidden) return 'What comes next?';
     if (showing) return label(action) + (w === 2 ? ' → ' + action : '');
     const mic = $('mic').getAttribute('aria-pressed') === 'true';
-    if (mic && release) return 'Pause after calibration. Then make your first sound.';
+    if (mic && release) return 'Stay quiet for a moment before your first sound.';
     const hint = mic ? voice[action] : action + ' · ' + keys[action];
     if (w === 2) return label(action) + ' → ' + hint;
     if (action === 'Rest' && !practice && deadline) return 'One silent beat. Wait…';
