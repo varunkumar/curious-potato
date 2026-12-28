@@ -14,6 +14,8 @@ This is the master list. Each toy has its own list.
 | Gear Garden | [gear-garden-todo.md](gear-garden-todo.md) |
 | StillWing | [stillwing-todo.md](stillwing-todo.md) |
 | Rungs | [rungs-todo.md](rungs-todo.md) |
+| Pip Hops | [pip-hops-todo.md](pip-hops-todo.md) |
+| Math Copter | [math-copter-todo.md](math-copter-todo.md) |
 
 ## Rules
 

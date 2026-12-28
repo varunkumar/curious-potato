@@ -1,0 +1,367 @@
+body {
+  background: radial-gradient(ellipse at top, #51448d, #201938 85%);
+  font-weight: 650;
+}
+main {
+  width: min(880px, 98%);
+  margin: auto;
+  text-align: center;
+  padding: calc(8px + env(safe-area-inset-top)) 0 24px;
+}
+h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(22px, 4vw, 38px);
+  letter-spacing: -0.04em;
+}
+h1 canvas {
+  width: 1.65em;
+}
+nav,
+footer,
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 10px auto;
+}
+nav {
+  max-width: calc(100% - 116px);
+}
+main button,
+select {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 18px;
+  padding: 8px 15px;
+  min-height: 44px;
+  background: #fff4db;
+  color: #372246;
+  box-shadow: 0 4px #caa59a;
+}
+select {
+  max-width: 100%;
+  background: #372c64;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #9989da;
+}
+main button:hover,
+main button[aria-pressed='true'],
+#next,
+#actions button {
+  background: #ffd365;
+  box-shadow: 0 4px #d68436;
+}
+main button:active {
+  transform: translateY(3px);
+}
+main :focus-visible {
+  outline: 4px solid #47fbe0;
+  outline-offset: 3px;
+}
+h2 {
+  font-size: clamp(18px, 3vw, 26px);
+  margin: 12px auto;
+  max-width: calc(100% - 98px);
+  overflow-wrap: anywhere;
+}
+#scene {
+  position: relative;
+  height: clamp(270px, 42vh, 410px);
+  overflow: hidden;
+  border-radius: 32px;
+  background: linear-gradient(#69cdf4, #ffe9b1);
+  box-shadow: 0 6px #181430;
+}
+#art svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#player {
+  position: absolute;
+  left: 4%;
+  width: clamp(74px, 21%, 162px);
+  transform: translateY(-50%);
+  top: 50%;
+  pointer-events: none;
+}
+#player svg {
+  display: block;
+  width: 100%;
+}
+#tiles {
+  position: absolute;
+  inset: 4% 5% 4% 32%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+}
+#tiles button {
+  font-size: clamp(17px, 3vw, 28px);
+  font-weight: 850;
+  min-width: 54px;
+  min-height: 54px;
+  border-radius: 50px;
+  border: 3px solid white;
+  padding: 5px 12px;
+}
+#tiles .aim {
+  background: #ffde62;
+  outline: 4px solid #624271;
+}
+#tiles button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#readout {
+  margin: 16px auto 5px;
+  color: #ffe399;
+  font-size: 21px;
+}
+#feedback,
+#level {
+  min-height: 1.5em;
+}
+#level {
+  color: #8af1d7;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: #9168ff;
+}
+dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #382b64;
+  max-width: min(90%, 420px);
+  padding: 22px;
+}
+dialog p {
+  margin-bottom: 18px;
+}
+dialog::backdrop {
+  background: #110d29cc;
+}
+meter {
+  width: 130px;
+  margin-left: 10px;
+}
+#scene.pip #player {
+  width: clamp(54px, 13%, 100px);
+  left: 12%;
+  top: 69%;
+  transform: translate(-50%, -100%);
+}
+.pip #tiles {
+  inset: 8% 3% auto;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#tiles span {
+  border-radius: 16px;
+  padding: 7px;
+  background: #fff6df;
+  color: #311e54;
+}
+#tiles .current {
+  background: #ffd153;
+  outline: 3px solid #463474;
+}
+#tiles .past {
+  background: #99f1bd;
+}
+@media (max-width: 640px) {
+  nav {
+    display: grid;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  select,
+  main button {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  h2 {
+    margin: 8px auto;
+  }
+  #tiles button {
+    padding: 4px 7px;
+    min-width: 44px;
+  }
+  #feedback {
+    font-size: 14px;
+  }
+  footer {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #player {
+    transition: top 0.13s ease;
+  }
+  #rotor {
+    transform-origin: 80px 12px;
+    animation: spin 0.25s infinite alternate ease-in-out;
+  }
+  @keyframes spin {
+    to {
+      transform: scaleX(0.12);
+    }
+  }
+}
+.paused #rotor {
+  animation-play-state: paused;
+}
+#art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#scene.pip #player {
+  will-change: transform;
+}
+#scene.pip #tiles {
+  font-size: clamp(12px, 3vw, 17px);
+}
+@media (max-width: 380px) {
+  .pip #tiles span {
+    padding: 5px;
+  }
+}
+#scene.pip #tiles .past {
+  min-width: 25px;
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  #scene {
+    margin-top: 45px;
+  }
+}
+
+#level:empty {
+  display: none;
+}
+#level:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #241c42;
+  border-radius: 16px;
+  padding: 4px;
+  margin: 8px 0;
+}
+details summary {
+  cursor: pointer;
+  color: #e6dafa;
+  padding: 12px;
+  font-size: 14px;
+}
+#art:before {
+  content: '';
+  position: absolute;
+  right: 12%;
+  top: 8%;
+  width: 16%;
+  max-width: 110px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffac5;
+  box-shadow: 0 0 30px #fff7bc;
+}
+@media (max-height: 680px) {
+  #scene {
+    height: 230px;
+  }
+  #readout {
+    margin: 8px auto 0;
+  }
+  #actions,
+  footer {
+    margin: 6px auto;
+  }
+}
+.gauge {
+  position: absolute;
+  left: 26%;
+  bottom: 10%;
+  height: 80%;
+  width: 18px;
+  border-radius: 12px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #432969;
+  background:
+    repeating-linear-gradient(
+      to top,
+      transparent 0 calc(var(--size) - 2px),
+      #fff calc(var(--size) - 2px) var(--size)
+    ),
+    linear-gradient(to top, #ff9f35 var(--fill), #46356896 var(--fill));
+  pointer-events: none;
+}
+.depth {
+  background: linear-gradient(#dff8ff 50%, #55cadd 50%);
+  width: 24px;
+}
+.depth span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: #291d47;
+  font-weight: 900;
+  text-shadow: 0 0 3px white;
+}
+.depth:after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  bottom: var(--fill);
+  border: 8px solid transparent;
+  border-left: 10px solid #ff4b3d;
+  translate: 7px 50%;
+}
+#tiles button.aim {
+  background: linear-gradient(to right, #9bf4b8 var(--hold, 0%), #ffde62 var(--hold, 0%));
+}
+main .button {
+  position: static;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+main .button svg {
+  width: 24px;
+  height: 24px;
+}
+h1 canvas {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 canvas {
+    cursor: default;
+  }
+}
+#level meter {
+  width: 5em;
+  vertical-align: middle;
+  accent-color: #80ffd6;
+}

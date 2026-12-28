@@ -1,0 +1,337 @@
+main {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: clip;
+  padding: calc(8px + env(safe-area-inset-top)) 0 calc(6px + env(safe-area-inset-bottom));
+  background: linear-gradient(#7ad5ff, #ffefc8 72%);
+}
+#art {
+  z-index: -1;
+  filter: none !important;
+}
+main[data-world='1'] {
+  background: linear-gradient(#87e5ff, #fdfde2);
+}
+main[data-world='1'] #art {
+  filter: hue-rotate(22deg) !important;
+}
+main[data-world='2'] {
+  background: linear-gradient(#282451, #b47cba 55%, #ffb087);
+}
+main[data-world='2'] #art svg {
+  filter: brightness(0.58) hue-rotate(62deg);
+}
+main[data-world='2'] #art:before {
+  background: #fff7d1;
+  box-shadow: 0 0 35px #ffde88;
+}
+header,
+nav,
+footer,
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+header {
+  width: calc(100% - 130px);
+  margin-bottom: 10px;
+}
+nav {
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+h1 {
+  color: #282045;
+  font-size: clamp(19px, 2vw, 30px);
+}
+main[data-world='2'] h1 {
+  color: white;
+}
+#mission,
+#coach {
+  border-radius: 22px;
+  background: #211a40f5;
+  padding: 11px 20px;
+  box-shadow: 0 4px #251c3a35;
+  z-index: 2;
+}
+#mission {
+  max-width: min(730px, calc(100% - 124px));
+}
+#goal {
+  margin: 0;
+  max-width: none;
+  line-height: 1.2;
+  font-size: clamp(18px, 2.1vw, 29px);
+}
+#readout {
+  margin: 5px auto 0;
+  font-size: clamp(14px, 1.5vw, 20px);
+}
+#scene.pip {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  outline: none;
+}
+#scene.pip #player {
+  width: clamp(48px, 8vw, 105px);
+  left: 15%;
+  top: 70%;
+  filter: drop-shadow(0 5px 0 #25204833);
+}
+#course {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#course svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#scene.pip #tiles {
+  inset: 5% 5% auto;
+  gap: 8px;
+  font-size: clamp(14px, 1.65vw, 24px);
+  z-index: 1;
+}
+#tiles span {
+  padding: 8px 14px;
+  box-shadow: 0 4px 0 #24183b66;
+  border: 2px solid #fff9;
+}
+#tiles span.current {
+  outline: 4px solid #432965;
+  background: #ffda65;
+}
+#tiles span.past {
+  background: #a6f3b7;
+}
+#tiles span.future {
+  color: #4a3865;
+  background: #fff9ed;
+}
+#coach {
+  max-width: 96%;
+  min-width: min(96%, 380px);
+  margin: 0 auto 10px;
+}
+#instruction {
+  font-size: clamp(17px, 1.65vw, 23px);
+}
+#level:not(:empty) {
+  padding: 0;
+  background: none;
+  margin: 0;
+  position: static;
+}
+#feedback {
+  color: #ffe39b;
+  min-height: 1.4em;
+}
+#actions {
+  margin: 7px auto 4px;
+  gap: 10px;
+}
+#actions button {
+  background: #fffbeb;
+  box-shadow: 0 4px #c6af9f;
+  font-size: clamp(15px, 1.45vw, 21px);
+}
+#actions button.suggested {
+  background: #ffcf54;
+  box-shadow: 0 4px #e4903f;
+}
+#actions button.example {
+  background: #bcf1eb;
+  box-shadow: 0 4px #59acaa;
+}
+#actions button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+#next:disabled {
+  background: #ded6e2;
+  box-shadow: 0 4px #9a93a8;
+  cursor: default;
+}
+#actions button:hover:not(:disabled) {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+footer {
+  padding: 6px 12px 9px;
+  background: #211a40df;
+  border-radius: 24px;
+}
+details {
+  border-radius: 18px;
+  margin-top: 6px;
+  background: #201936e6;
+}
+details summary {
+  padding: 6px 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #art .scenery {
+    animation: travel var(--period) linear infinite;
+  }
+  main:has(.paused) #art .scenery {
+    animation-play-state: paused;
+  }
+  @keyframes travel {
+    to {
+      transform: translateX(-1800px);
+    }
+  }
+  #player svg {
+    transform-origin: 50% 100%;
+    animation: breathe 2s ease-in-out infinite alternate;
+  }
+  #scene.paused #player svg {
+    animation-play-state: paused;
+  }
+  @keyframes breathe {
+    to {
+      transform: scale(1.04, 0.96);
+    }
+  }
+  #player.glide svg {
+    transform: rotate(-10deg);
+  }
+  #player.glide:before,
+  #player.glide:after {
+    position: absolute;
+    content: '';
+    top: 42%;
+    left: -24%;
+    width: 45%;
+    height: 25%;
+    border-radius: 5% 85%;
+    background: #95ed86;
+    border: 2px solid #3a2443;
+  }
+  #player.glide:after {
+    left: 78%;
+    transform: scaleX(-1);
+  }
+}
+@media (max-width: 760px) {
+  header {
+    gap: 4px;
+  }
+  nav {
+    width: 100%;
+    gap: 4px;
+  }
+  select {
+    font-size: 13px;
+    padding: 4px 3px;
+    min-height: 38px;
+    width: 49%;
+  }
+  #mission {
+    padding: 8px 9px;
+  }
+  #scene.pip #tiles {
+    gap: 5px;
+    inset: 7% 2% auto;
+  }
+  #tiles span {
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+  #coach {
+    padding: 8px 9px;
+  }
+  #actions {
+    gap: 7px;
+  }
+  #actions button {
+    padding: 6px 10px;
+  }
+  #scene.pip #player {
+    width: clamp(48px, 13vw, 75px);
+  }
+}
+@media (max-height: 670px) {
+  #scene.pip {
+    min-height: 156px;
+  }
+  #instruction {
+    font-size: 15px;
+  }
+  #actions {
+    margin-top: 3px;
+  }
+  #coach {
+    padding: 6px 8px;
+  }
+}
+main:after {
+  content: '';
+  position: absolute;
+  inset: 70% 0 0;
+  z-index: -1;
+  background: #248e9c;
+}
+main[data-world='1']:after {
+  background: #268dc6;
+}
+#course {
+  background: linear-gradient(transparent 77.5%, #248e9c 77.5%);
+}
+main[data-world='1'] #course {
+  background: linear-gradient(transparent 77.5%, #268dc6 77.5%);
+}
+@media (max-width: 540px) {
+  header nav {
+    width: calc(100vw - 28px);
+    max-width: calc(100vw - 28px);
+    flex-shrink: 0;
+    margin-top: 20px;
+    padding-right: 50px;
+  }
+  header nav select:first-child {
+    width: 54%;
+  }
+  header nav select:last-child {
+    width: 46%;
+  }
+}
+@media (max-width: 540px) {
+  #scene.pip #tiles {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #scene.pip #tiles span {
+    padding: 5px 6px;
+  }
+  #scene.pip #tiles:has(:nth-child(6)) .future {
+    font-size: 0;
+    padding: 4px;
+  }
+  #scene.pip #tiles:has(:nth-child(6)) .future:after {
+    content: '•';
+    font-size: 13px;
+  }
+  #scene.pip #tiles:has(:nth-child(6)) .past {
+    padding: 4px;
+    min-width: 20px;
+  }
+}
