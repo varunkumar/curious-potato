@@ -2,9 +2,9 @@ import { game, $, button, say } from '../shared/sky.js';
 import { worlds, skills, problem, evaluate } from './problems.js';
 import { sections } from './help.js';
 
-import { scrollLayers } from './parallax.js';
+import { scrollLayers } from '../shared/parallax.js';
 import { rotor } from './rotor.js';
-import { mountains } from './mountains.js';
+import { mountains } from '../shared/mountains.js';
 import { submarine, ocean, splash } from './ocean.js';
 const helicopter = `<svg class="helicopter" viewBox="-6 0 166 110" fill="#ffb833" stroke="#452a51" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 <path d="M80 12v26M72 78l-6 18m48-18 4 18M50 96h83l8-6" fill="none"/>

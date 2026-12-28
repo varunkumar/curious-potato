@@ -1,5 +1,27 @@
 import { test, expect } from '@playwright/test';
 
+async function mockVolume(page) {
+  await page.addInitScript(() => {
+    window.volume = 0;
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: {
+        getUserMedia: async () => ({
+          getTracks: () => [
+            {
+              stop() {
+                window.stopped = true;
+              },
+            },
+          ],
+          getAudioTracks: () => [{}],
+        }),
+      },
+    });
+    AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
+    AnalyserNode.prototype.getFloatTimeDomainData = (data) => data.fill(window.volume);
+  });
+}
+
 test('Math Copter collects dots, retries and changes worlds', async ({ page }) => {
   await page.goto('/math-copter/');
   const goal = page.locator('#goal');
@@ -33,25 +55,7 @@ test('Pip reaches the flag and plays another course', async ({ page }) => {
 });
 
 test('calibrated microphone holds, climbs, descends and stops on pause', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.volume = 0;
-    Object.defineProperty(navigator, 'mediaDevices', {
-      value: {
-        getUserMedia: async () => ({
-          getTracks: () => [
-            {
-              stop() {
-                window.stopped = true;
-              },
-            },
-          ],
-          getAudioTracks: () => [{}],
-        }),
-      },
-    });
-    AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
-    AnalyserNode.prototype.getFloatTimeDomainData = (data) => data.fill(window.volume);
-  });
+  await mockVolume(page);
   await page.goto('/math-copter/');
   await page.locator('#skill').selectOption('3');
   await page.locator('#mic').click();
@@ -226,3 +230,62 @@ for (const slug of ['math-copter', 'pip-hops']) {
     await expect(page.locator('#mic')).toHaveAttribute('title', 'Voice');
   });
 }
+
+test('Pip shows the remaining steps and waits for each correct move', async ({ page }) => {
+  await page.goto('/pip-hops/');
+  await page.selectOption('#skill', '1');
+  await expect(page.locator('#scene')).toBeFocused();
+  await expect(page.locator('#instruction')).toContainText('Walk');
+  await page.keyboard.press('s');
+  await expect(page.locator('#readout')).toContainText('Step 1');
+  await page.keyboard.press('w');
+  await expect(page.locator('#instruction')).toContainText('Stop');
+  const before = await page.locator('#track').getAttribute('transform');
+  await page.keyboard.press('s');
+  expect(await page.locator('#track').getAttribute('transform')).toBe(before);
+  await expect(page.locator('#next')).toBeDisabled();
+  await page.selectOption('#world', '2');
+  await expect(page.locator('#instruction')).toContainText('Arrow → Walk');
+  await page.keyboard.press('w');
+  await expect(page.locator('#instruction')).toContainText('Hand → Stop');
+  await page.getByRole('button', { name: 'Show me' }).click();
+  await expect(page.locator('#readout')).toContainText('Watch Pip');
+  await page.locator('#pause').click();
+  await page.locator('#pause').click();
+  await expect(page.locator('#readout')).toContainText('Step 2');
+});
+
+test('practice mode lets a child copy the river at their own pace', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pip-hops/');
+  await page.selectOption('#world', '1');
+  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  const tap = page.getByRole('button', { name: 'Tap', exact: true });
+  await tap.click();
+  await page.waitForTimeout(1300);
+  await tap.click();
+  await expect(page.locator('#next')).toBeEnabled();
+  await page.locator('#next').click();
+  await expect(page.locator('#skill')).toHaveValue('1');
+});
+
+test('Pip waits for a new sound after calibration and teaches each voice action', async ({ page }) => {
+  await mockVolume(page);
+  await page.goto('/pip-hops/');
+  await page.selectOption('#skill', '1');
+  await page.locator('#mic').click();
+  await page.getByRole('button', { name: 'Use microphone' }).click();
+  await expect(page.locator('#level')).toContainText('Hum steadily');
+  await page.evaluate(() => (window.volume = 0.1));
+  await expect(page.locator('#level')).toContainText('Mic on');
+  await page.waitForTimeout(650);
+  await expect(page.locator('#readout')).toContainText('Step 1');
+  await page.evaluate(() => (window.volume = 0));
+  await expect(page.locator('#instruction')).toContainText('Hum softly');
+  await page.evaluate(() => (window.volume = 0.1));
+  await expect(page.locator('#instruction')).toContainText('Stay quiet');
+  await page.evaluate(() => (window.volume = 0));
+  await expect(page.locator('#readout')).toContainText('Step 3');
+  await page.locator('#pause').click();
+  expect(await page.evaluate(() => window.stopped)).toBe(true);
+});

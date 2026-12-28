@@ -7,16 +7,28 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/base.css">
   <link rel="stylesheet" href="/shared/sky.css">
+  <link rel="stylesheet" href="./course.css">
 </head>
 <body>
 <main>
-<h1><canvas width="200" height="200" aria-hidden="true"></canvas>Pip Hops</h1>
-<nav aria-label="Challenge"><select id="world" aria-label="World"></select><select id="skill" aria-label="Skill"></select></nav>
+<div id="art" aria-hidden="true"></div>
+<header><h1><canvas width="200" height="200" aria-hidden="true"></canvas>Pip Hops</h1>
+<nav aria-label="Challenge"><select id="world" aria-label="World"></select><select id="skill" aria-label="Skill"></select></nav></header>
+<section id="mission">
 <h2 id="goal"></h2>
-<div id="scene"><div id="art"></div><div id="player" aria-hidden="true"></div><div id="tiles"></div></div>
-<div id="level" role="status"></div><div id="readout"></div>
+<div id="readout"></div>
+</section>
+<div id="scene" tabindex="-1" role="group" aria-label="Pip’s course" aria-describedby="goal instruction">
+<div id="tiles" aria-label="Steps"></div>
+<div id="course" aria-hidden="true"></div>
+<div id="player" aria-hidden="true"></div>
+</div>
+<section id="coach">
+<div id="level" role="status"></div>
+<div id="instruction" aria-live="polite"></div>
 <div id="feedback" role="status"></div>
 <div id="actions"></div>
+</section>
 <footer>
 <button id="mic" aria-pressed="false">Voice</button>
 <button id="pause">Pause</button>
@@ -25,9 +37,10 @@
 <button id="next">Next skill</button>
 </footer>
 
+<details><summary>Sound and practice</summary>
 <label><input id="music" type="checkbox" checked> Music</label>
 <label><input id="effects" type="checkbox" checked> Effects</label>
-<details><summary>Practice settings</summary><button id="clear">Clear practice history</button></details>
+<button id="clear">Clear practice history</button></details>
 <dialog id="permission"><h2>Use your voice?</h2><p>Only the sound level is used on this device. No recording. Stay quiet first, then hum when asked.</p>
 <form method="dialog"><button value="no">Cancel</button> <button value="yes">Use microphone</button></form></dialog>
 </main>

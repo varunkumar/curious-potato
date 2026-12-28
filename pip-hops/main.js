@@ -1,5 +1,6 @@
-import { game, $, button, say, landscape } from '../shared/sky.js';
+import { game, $, button, say } from '../shared/sky.js';
 import { worlds, skills, course, response } from './course.js';
+import { stage } from './stage.js';
 import { sections } from './help.js';
 
 $('scene').classList.add('pip');
@@ -10,15 +11,52 @@ $('player').innerHTML = `<svg viewBox="0 0 110 120" stroke="#3a2340" stroke-widt
 <path fill="#fff6d6" stroke="none" d="M24 80Q28 54 51 63Q90 46 96 79Q96 101 58 102T24 80"/>
 <path d="M45 73v8m34-8v8M55 84q7 9 14 0" fill="none" stroke-linecap="round"/>
 <path stroke="#fa8982" stroke-linecap="round" d="M32 85h7m46 0h7"/></svg>`;
-const cues = {
-  Walk: '➜ Go',
-  Stop: '✋ Stop',
-  Jump: '★ Bell',
-  Wait: '◉ Drum',
-  Tap: '● Tap',
-  Rest: '○ Rest',
-  Hold: '▬ Hold',
+const cues = { Walk: '➜ Arrow', Stop: '✋ Hand', Jump: '★ Bell', Wait: '◉ Drum' };
+const voice = {
+  Wake: 'Make a short sound, then pause.',
+  Walk: 'Hum softly, then pause.',
+  Stop: 'Stay quiet for a moment.',
+  Jump: 'Make one short, louder sound.',
+  Glide: 'Hold a louder sound for half a second.',
+  Tap: 'Make one short sound.',
+  Hold: 'Hold a sound for half a second.',
+  Rest: 'Stay quiet for one beat.',
+  Wait: 'Stay quiet for a moment.',
 };
+const keys = {
+  Wake: 'Space',
+  Tap: 'Space',
+  Walk: 'W',
+  Stop: 'S',
+  Jump: 'J',
+  Glide: 'G',
+  Rest: 'R',
+  Hold: 'H',
+  Wait: 'A',
+};
+const lessons = [
+  [
+    'Wake Pip at each flower',
+    'Walk one step, then stop',
+    'Jump over each gap',
+    'Glide over the wide gaps',
+    'Follow the path to the flag',
+  ],
+  [
+    'Copy two taps',
+    'Leave a gap on the empty beat',
+    'Copy short and long sounds',
+    'Stay quiet on the empty beat',
+    'Remember the beat pattern',
+  ],
+  [
+    'Walk on the arrow. Stop at the hand.',
+    'Jump when the bell rings',
+    'Jump for bells. Wait for drums.',
+    'Remember the signs in order',
+    'Match each sign to a move',
+  ],
+];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let input = () => {},
   stop = () => {},
@@ -31,198 +69,230 @@ document.addEventListener('keydown', (e) => {
     e.target.matches('input,select')
   )
     return;
-  if (e.code === 'Space' && e.target.matches('button,a')) return;
+  if (e.code === 'Space' && e.target.matches('button,a,summary')) return;
   key(e);
 });
 function render({ sequence, widths, tempo }, { w, k, fx, finish, quiet }) {
-  const beat = 60000 / tempo,
-    rhythm = w === 1,
-    memory = (rhythm && k === 4) || (w === 2 && k === 3);
-  const positions = [108];
-  const gaps = widths.map((width, j) => (sequence[j] === 'Walk' ? 0 : width));
-  for (const gap of gaps) positions.push(positions.at(-1) + 216 + gap);
-  const player = $('player'),
-    marks = [];
+  const rhythm = w === 1,
+    memory = (rhythm && k === 4) || (w === 2 && k === 3),
+    beat = 60000 / tempo;
+  const courseView = stage(w, sequence, widths, calm);
+  const actions = Object.keys(keys).filter((action) => sequence.includes(action));
+  const controls = new Map();
+  const marks = sequence.map(() => {
+    const el = document.createElement('span');
+    $('tiles').append(el);
+    return el;
+  });
+  let needsDemo = memory;
+  let beatAnimation;
   let i = 0,
     done = false,
     showing = false,
-    animation,
+    hidden = false,
+    practice = calm.matches,
     deadline = 0,
-    hidden = false;
-  let camera;
-  let ignoreUntil = 0;
+    ignoreUntil = 0;
   let tone = null,
     duration = 0,
     silent = 0,
-    locked = false;
+    locked = false,
+    release = true;
   const timers = new Set();
+  const label = (action) => (w === 2 ? cues[action] : action);
+  $('goal').textContent = lessons[w][k];
   function later(fn, ms) {
-    const id = setTimeout(() => {
-      timers.delete(id);
+    const timer = setTimeout(() => {
+      timers.delete(timer);
       fn();
     }, ms);
-    timers.add(id);
+    timers.add(timer);
   }
   function cancel() {
     timers.forEach(clearTimeout);
     timers.clear();
-    quiet(false);
     showing = false;
     deadline = 0;
+    quiet(false);
+    beatAnimation?.cancel();
+    courseView.stop();
   }
-  stop = () => {
-    cancel();
-    animation?.cancel();
-    camera?.getAnimations().forEach((a) => a.cancel());
-    hidden = false;
-    draw();
-  };
-  $('goal').textContent = skills[w][k] + (rhythm ? ' · ' + tempo + ' bpm' : '');
-  sequence.forEach(() => {
-    const el = document.createElement('span');
-    $('tiles').append(el);
-    marks.push(el);
-  });
-  function draw() {
-    marks.forEach((el, j) => {
-      el.className = j < i ? 'past' : j === i ? 'current' : '';
-      el.textContent = j < i ? '✓' : hidden ? '?' : w ? cues[sequence[j]] : sequence[j];
+  function prompt(action) {
+    if (done) return 'Pip reached the flag!';
+    if (needsDemo && !showing) return 'Choose Show me to learn the pattern.';
+    if (hidden) return 'What comes next?';
+    if (showing) return label(action) + (w === 2 ? ' → ' + action : '');
+    const mic = $('mic').getAttribute('aria-pressed') === 'true';
+    if (mic && release) return 'Pause after calibration. Then make your first sound.';
+    const hint = mic ? voice[action] : action + ' · ' + keys[action];
+    if (w === 2) return label(action) + ' → ' + hint;
+    if (action === 'Rest' && !practice && deadline) return 'One silent beat. Wait…';
+    if (!mic && action === 'Hold') return 'Choose Hold once for two beats (H).';
+    return mic ? action + ' · ' + hint : 'Choose ' + action + ' or press ' + keys[action] + '.';
+  }
+  function draw(index = i) {
+    marks.forEach((el, n) => {
+      el.className = n < i ? 'past' : n === index ? 'current' : 'future';
+      el.textContent =
+        n < i ? '✓' : hidden ? '?' : w === 2 && n > index && !showing ? '•' : label(sequence[n]);
     });
-    if (!camera) {
-      const island = (x, width) => `<g transform="translate(${x} 248)">
-      <rect width="${width}" height="116" fill="#ac6555" rx="18"/>
-      <rect width="${width}" height="32" fill="#429858" rx="14"/>
-      <rect width="${width}" height="18" fill="#b2ed61" rx="9"/>
-      <path stroke="#e79a66" stroke-width="9" stroke-linecap="round" d="M27 52h20m48 32h27m30-30h16"/></g>`;
-      const platforms = positions.map((x) => island(x - 108, 216)).join('');
-      landscape(
-        `<g id="track">${platforms}<g transform="translate(${positions.at(-1) + 32} 0)"><path d="M0 249V134" stroke="#533c61" stroke-width="8"/><path fill="#ff536d" d="M4 135l78 22-78 28Z"/></g></g>`,
-      );
-      camera = $('track');
+    $('readout').textContent = done
+      ? 'Flower earned ✿'
+      : (showing ? 'Watch Pip' : 'Step ' + (i + 1) + ' of ' + sequence.length) +
+        (rhythm && !practice ? ' · ' + tempo + ' bpm' : '');
+    $('instruction').textContent = prompt(sequence[index]);
+    example.disabled = showing;
+    example.textContent = showing ? 'Watching…' : 'Show me';
+    for (const [action, el] of controls) {
+      el.disabled = showing || needsDemo;
+      el.classList.toggle('suggested', !hidden && (!needsDemo || showing) && sequence[index] === action);
     }
-    camera.setAttribute('transform', 'translate(' + (108 - positions[i]) + ' 0)');
-    $('readout').textContent = done ? 'Flower earned ✿' : i + ' / ' + sequence.length + ' steps';
   }
-  function echo() {
-    if (done) return;
+  function sound(action) {
+    if (action === 'Rest') return;
+    if (action === 'Wait') fx(105, true, 'kick');
+    else fx({ Jump: 830, Walk: 440, Stop: 220, Hold: 330 }[action] || 660, true);
+  }
+  function cue() {
+    if (done || showing) return;
+    sound(sequence[i]);
+    ignoreUntil = performance.now() + 580;
+  }
+  function demo() {
+    if (done || showing) return;
     cancel();
-    i = 0;
     hidden = false;
     showing = true;
     quiet(true);
-    draw();
-    say('Watch and listen');
+    say('Watch first. Then copy Pip.');
     let time = 0;
-    sequence.forEach((action, j) => {
+    for (let j = i; j < sequence.length; j++) {
+      const action = sequence[j];
       later(() => {
-        marks.forEach((m, n) => (m.className = j === n ? 'current' : ''));
-        if (action !== 'Rest') fx(action === 'Hold' ? 330 : 660, true);
+        draw(j);
+        courseView.step(j, true);
+        sound(action);
+        if (action === 'Hold') later(() => sound(action), beat);
       }, time);
-      time += beat * (action === 'Hold' ? 2 : 1);
-    });
+      time += rhythm ? beat * (action === 'Hold' ? 2 : 1) : 1000;
+    }
     later(() => {
       showing = false;
       quiet(false);
+      needsDemo = false;
       hidden = memory;
       draw();
       say('Your turn');
+      $('scene').focus({ preventScroll: true });
     }, time + 450);
   }
-  function act(action) {
-    if (done || showing || $('scene').inert) return;
+  function act(action, when = performance.now()) {
+    if (done || showing || needsDemo || $('scene').inert) return;
     const target = sequence[i];
+    beatAnimation?.cancel();
     if (action !== target) {
-      say('Try again · ' + (w ? cues[target] : target));
+      deadline = 0;
+      draw();
+      say(w === 2 ? 'Try ' + target + ' for ' + label(target) + '.' : 'Try ' + target + ' again.');
       fx(185);
-      deadline = 0;
       return;
     }
-    if (rhythm && deadline && !calm.matches && Math.abs(performance.now() - deadline) > beat * 0.42) {
-      say(performance.now() < deadline ? 'A little early. Try again.' : 'A little late. Try again.');
+    if (rhythm && !practice && deadline && Math.abs(when - deadline) > beat * 0.42) {
+      const early = when < deadline;
       deadline = 0;
+      draw();
+      say(early ? 'Too soon. Try this beat again.' : 'A little late. Try this beat again.');
       return;
     }
-    const leap = action === 'Jump' || action === 'Glide';
-    const distance = positions[i + 1] - positions[i];
-    if (!calm.matches) {
-      animation?.cancel();
-      const duration = action === 'Glide' ? 750 : 400;
-      const rise = leap ? '-95%' : '-16%';
-      animation = player.animate([{ translate: '0 0' }, { translate: '45% ' + rise }, { translate: '0 0' }], {
-        duration,
-        easing: 'ease-in-out',
-      });
-      const offset = 108 - positions[i];
-      camera.animate(
-        [
-          { transform: 'translateX(' + offset + 'px)' },
-          { transform: 'translateX(' + (offset - distance) + 'px)' },
-        ],
-        { duration, easing: 'ease-in-out' },
-      );
-    }
-    fx(leap ? 740 : 520);
+    courseView.step(i);
+    if (!['Wait', 'Stop', 'Rest'].includes(action)) fx(action === 'Jump' ? 740 : 520);
     i++;
     done = i === sequence.length;
     draw();
-    say('Good!');
     if (done) {
-      cancel();
+      timers.forEach(clearTimeout);
+      timers.clear();
+      quiet(false);
       finish('You crossed the course!');
       return;
     }
-    if (w === 2 && !memory) later(signal, 350);
-    if (rhythm) {
-      deadline = performance.now() + beat * (action === 'Hold' ? 2 : 1);
-      if (sequence[i] === 'Rest' && !calm.matches) {
-        const step = i;
+    say(rhythm && !practice ? 'Keep the beat' : 'Good!');
+    if (w === 2 && !memory) {
+      const step = i;
+      later(() => {
+        if (step === i) cue();
+      }, 300);
+    }
+    if (rhythm && !practice) {
+      deadline = when + beat * (action === 'Hold' ? 2 : 1);
+      if (!calm.matches)
+        beatAnimation = marks[i].animate(
+          [{ boxShadow: 'inset 0 0 #55db95' }, { boxShadow: 'inset 0 -8px #55db95' }],
+          { duration: Math.max(1, deadline - performance.now()), fill: 'forwards' },
+        );
+      if (sequence[i] === 'Rest') {
+        draw();
+        const step = i,
+          due = deadline;
         later(
           () => {
-            if (i === step && deadline) act('Rest');
+            if (i === step && deadline === due) act('Rest', due);
           },
-          beat * (action === 'Hold' ? 2 : 1),
+          Math.max(0, due - performance.now()),
         );
       }
     }
   }
-  function signal() {
-    if (w !== 2 || done || memory) return;
-    const action = sequence[i];
-    ignoreUntil = performance.now() + 850;
-    if (action === 'Wait') fx(105, true, 'kick');
-    else fx(action === 'Jump' ? 830 : action === 'Stop' ? 220 : 440, true);
+  const example = button('actions', 'Show me', demo);
+  example.classList.add('example');
+  if (w === 2 && !memory) button('actions', 'Hear cue', cue);
+  if (rhythm) {
+    const mode = button('actions', practice ? 'Play in time' : 'Practice', () => {
+      beatAnimation?.cancel();
+      practice = !practice;
+      deadline = 0;
+      hidden = false;
+      mode.textContent = practice ? 'Play in time' : 'Practice';
+      draw();
+      say(practice ? 'Take your time.' : 'Your first tap sets the beat.');
+    });
   }
-  const actions = rhythm
-    ? ['Tap', 'Hold', 'Rest']
-    : w === 2
-      ? ['Walk', 'Stop', 'Jump', 'Wait']
-      : k === 0
-        ? ['Wake']
-        : ['Walk', 'Stop', 'Jump', 'Glide'];
-  if (w === 2 && !memory) button('actions', 'Hear cue', signal);
-  if (rhythm || memory) button('actions', 'Play pattern', echo);
-  actions.forEach((a) => button('actions', a, () => act(a)));
+  for (const action of actions)
+    controls.set(
+      action,
+      button('actions', action, () => act(action)),
+    );
+  stop = () => {
+    cancel();
+    hidden = memory && !needsDemo;
+    draw();
+  };
   key = (e) => {
-    const action = {
-      w: 'Walk',
-      s: 'Stop',
-      j: 'Jump',
-      g: 'Glide',
-      h: 'Hold',
-      r: 'Rest',
-      a: 'Wait',
-      ' ': rhythm ? 'Tap' : 'Wake',
-    }[e.key.toLowerCase()];
-    if (actions.includes(action)) {
+    const name = e.code === 'Space' ? 'Space' : e.key.toUpperCase();
+    const action = actions.find((a) => keys[a] === name);
+    if (action) {
       e.preventDefault();
       act(action);
     }
   };
   input = (direction, dt) => {
-    if (direction === null || showing || done || performance.now() < ignoreUntil) {
+    if (!done && !showing) {
+      const message = prompt(sequence[i]);
+      if ($('instruction').textContent !== message) $('instruction').textContent = message;
+    }
+    if (direction === null) release = true;
+    if (direction === null || showing || needsDemo || done || performance.now() < ignoreUntil) {
       tone = null;
       duration = silent = 0;
       locked = false;
+      return;
+    }
+    if (release) {
+      silent = direction === 1 ? silent + dt : 0;
+      if (silent >= 160) {
+        release = false;
+        silent = 0;
+      }
       return;
     }
     if (direction === 1) {
@@ -235,10 +305,11 @@ function render({ sequence, widths, tempo }, { w, k, fx, finish, quiet }) {
           : w === 0 && k === 0
             ? 'Wake'
             : response(tone, duration);
+        const onset = performance.now() - duration - silent;
         tone = null;
         duration = 0;
         locked = false;
-        act(action);
+        act(action, onset);
       } else if (silent > 850 && ['Stop', 'Wait', 'Rest'].includes(sequence[i])) {
         silent = 0;
         act(sequence[i]);
@@ -249,7 +320,10 @@ function render({ sequence, widths, tempo }, { w, k, fx, finish, quiet }) {
       tone = tone === null ? direction : Math.min(direction, tone);
       duration += dt;
       if (duration >= 500) {
-        act(rhythm ? 'Hold' : w === 0 && k === 0 ? 'Wake' : response(tone, duration));
+        act(
+          rhythm ? 'Hold' : w === 0 && k === 0 ? 'Wake' : response(tone, duration),
+          performance.now() - duration,
+        );
         tone = null;
         duration = 0;
         locked = true;
@@ -258,8 +332,16 @@ function render({ sequence, widths, tempo }, { w, k, fx, finish, quiet }) {
     if (silent > 90) locked = false;
   };
   draw();
+  say(
+    rhythm
+      ? 'Show me plays the beat. Copy it when Pip stops.'
+      : w === 2
+        ? 'Hear the cue or follow the sign.'
+        : 'Follow the gold step to the flag.',
+  );
 }
 game({
+  controlledAdvance: true,
   worlds,
   skills,
   sections,
@@ -268,3 +350,6 @@ game({
   input: (...args) => input(...args),
   stop: () => stop(),
 });
+
+for (const id of ['world', 'skill'])
+  $(id).addEventListener('change', () => $('scene').focus({ preventScroll: true }));

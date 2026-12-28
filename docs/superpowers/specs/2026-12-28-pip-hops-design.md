@@ -4,24 +4,33 @@ Use the [shared controls, audio rules and generator checks](2026-12-28-voice-gam
 
 ## Objective
 
-Guide Pip, a small sprout with large feet, across floating platforms to a seed pod.
+Guide Pip, a small sprout with large feet, across floating platforms to a flag.
 Practise timing, listening, rhythm and control of a comfortable voice. Keep this game independent of Math Copter.
 Aim for 30 to 60 seconds per course. Offer a rest or another course at the finish.
 
 ## How to play
 
-- Show a side view with the next landing in sight. Pip bends before a jump and opens two leaves to glide.
-- A soft sound makes Pip walk. Silence stops Pip. A short rise above the walking level starts a jump.
-- A steady sound in the air opens the leaves for up to one second. Release to land.
-- Use a fixed jump height. Louder sounds give no advantage. Allow one jump per sound until the input returns below the threshold.
-- Offer Walk, Jump and Glide buttons. Use Right, Space and hold Space for the same actions.
-- Catch a missed jump with a leaf. Return to the last platform and show the action again.
-- At the seed pod, show the pattern or action the child completed. Grow a flower for a new skill.
+Select a world and skill. Show me plays the remaining steps. It does not change progress.
+Wait for Your turn. Copy the gold step. A tick marks a completed step.
+A wrong action keeps Pip at the same step. Retry starts the same course again. Another makes a new course.
+Voice is optional. After calibration, stop humming before the first step. Leave a quiet gap between sounds.
 
-Use an original soft percussion loop between challenges. Give each island a distinct instrument sound.
-Use a rustle for steps, a spring sound for takeoff and a soft pop for landing.
-During microphone input, show a footprint, a jump arc and a landing ring in place of sound effects.
-In step mode, let the child select actions without a deadline. Replay cue patterns with visible marks.
+| World | What to do | Try it |
+| --- | --- | --- |
+| Find Your Voice | Wake Pip at each flower. Then learn to walk, stop, jump and glide. | Make one short sound or press Space for each Wake. |
+| Rhythm River | Watch the example. Copy the pattern. Practice removes the time limit. | Tap twice at the speed of the two example beats. |
+| Listen Carefully | Match each sign to a move. Select Hear cue to replay a sound. | Walk on an arrow. Stop on a hand. Jump for a bell. Wait for a drum. |
+
+- Walk with a soft hum (W). Be quiet for Stop (S) or Wait (A).
+- Make a short louder sound to jump (J). Hold the louder sound for half a second to glide (G).
+- Tap with a short sound or Space. Use a longer sound or H for a two-beat Hold.
+- Rest takes one silent beat. In Practice, select Rest or press R to advance past it.
+- For Memory and Remember, watch the example first. Then repeat the hidden steps.
+- The microphone uses sound level and duration. It does not recognize words.
+
+Stop background music during the example and microphone input. Pair each sound with a visible cue.
+Keep the character still for Stop, Wait and Rest. Move the scenery at different speeds.
+Stop idle movement when the child pauses or uses reduced motion.
 
 ## First release
 
@@ -35,14 +44,14 @@ Learn the link between a sound and movement on a meadow path.
 2. Walk between two to four marked rest spots. Pause inside each spot.
 3. Cross two to five narrow gaps with short sounds.
 4. Glide across one to three wider gaps. Mark the release point with a leaf.
-5. Mix walking, stopping, jumping and gliding. Stop at the last flower before the pod.
+5. Mix walking, stopping, jumping and gliding. Stop at the last flower at the flag.
 
 Vary distances within the calibrated action limits. Start with broad platforms and a visible arc.
-Give a wider landing after a miss. Keep the same action and show where to start it.
+After a miss, keep the same action and show how to do it.
 
 ### 2. Rhythm River
 
-Listen to a pattern. Repeat it to raise stepping stones. Each matching sound lights one stone.
+Listen to a pattern. Repeat it to hop across the stepping stones.
 
 1. Copy two evenly spaced beats.
 2. Copy three or four beats with one longer interval.
@@ -50,17 +59,17 @@ Listen to a pattern. Repeat it to raise stepping stones. Each matching sound lig
 4. Repeat a pattern with a silent beat.
 5. Remember three to six beats after the guide fades. Offer replay at any time.
 
-Choose a tempo from 60 to 90 beats per minute. Use a count-in and a separate response phase.
-Align the first sound with the first beat. Compare later onsets within a quarter beat on either side.
-Start with a wider window for beginners. Mark early and late sounds on the beat strip.
-Use one or two beats for duration. Insert a rest between sustained sounds. Never require a two-second hold.
+Choose a tempo from 75 to 90 beats per minute. Give the player a separate response phase.
+Align the first sound with the first beat. Allow 42 percent of a beat on either side for later sounds.
+Tell the player if an action was early or late.
+Use one or two beats for duration. Release the sound between actions. Never require a two-second hold.
 For a two-beat sound, use at least 75 beats per minute. Offer taps and holds on the same strip.
 
 ### 3. Listen Carefully
 
 Match signals to actions in a grove of lanterns. Practise waiting for the correct cue.
 
-1. Walk on a green arrow. Stop on a red hand.
+1. Walk on an arrow. Stop on a hand.
 2. Jump after a bell and a star.
 3. Wait through a distractor such as a drum with a circle.
 4. Remember a sequence of two or three actions and perform it after the signal.

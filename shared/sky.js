@@ -17,17 +17,6 @@ export function button(parent, text, fn) {
   return el;
 }
 
-export function landscape(extra = '') {
-  $('art').innerHTML = `<svg viewBox="0 0 900 360" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="#fff" opacity=".75">${[60, 350, 720].map((x, i) => `<path transform="translate(${x} ${76 + (i % 2) * 65})" d="M0 0q0-23 32-20q25-65 78-10q45-8 50 30Z"/>`).join('')}</g>
-  <path fill="#89b7cb" d="M0 270L178 124 340 270 550 145 720 250 860 150 900 180V360H0Z"/>
-  <path fill="#effffa" d="M118 174L178 124 239 179 186 160 168 178 153 163Z"/>
-  <path fill="#409f97" d="M0 240Q125 170 360 304Q620 166 900 246V360H0Z"/>
-  <path fill="#257979" d="M0 260Q220 365 440 283T900 295V360H0Z"/>
-  <path fill="#65c9d3" d="M0 317H900V360H0Z"/>
-  <path stroke="#defbff" stroke-width="5" stroke-linecap="round" d="M50 334h85m150 7h40m170-12h125m80 14h48"/>${extra}</svg>`;
-}
-
 export function game({
   worlds,
   skills,
