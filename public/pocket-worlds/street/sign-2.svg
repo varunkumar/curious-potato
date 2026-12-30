@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="160" viewBox="0 0 512 160"><defs></defs>
+<rect x="0" y="0" width="512" height="160" fill="#0d4a4a"/>
+<rect x="8" y="8" width="496" height="144" fill="#fff1d6" rx="10"/>
+<rect x="24" y="24" width="464" height="112" fill="#14807a" rx="6"/>
+<path d="M26 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M46 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M66 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M86 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M106 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M126 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M146 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M166 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M186 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M206 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M226 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M246 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M266 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M286 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M306 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M326 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M346 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M366 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M386 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M406 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M426 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M446 16l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M466 16l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M26 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M46 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M66 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M86 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M106 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M126 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M146 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M166 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M186 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M206 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M226 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M246 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M266 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M286 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M306 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M326 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M346 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M366 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M386 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M406 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M426 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<path d="M446 144l8 -7l8 7l-8 7z" fill="#14807a" />
+<path d="M466 144l8 -7l8 7l-8 7z" fill="#e2571e" />
+<g ><path d="M34 126Q34 60 78 34M36 96q20 0 24 -18M46 66q16 4 26 -10" fill="none" stroke="#f7c832" stroke-width="4" stroke-linecap="round"/><path d="M36 112q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><path d="M44 84q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><path d="M56 56q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><circle cx="80" cy="34" r="6" fill="#e2571e" /></g>
+<g transform="translate(512 0) scale(-1 1)"><path d="M34 126Q34 60 78 34M36 96q20 0 24 -18M46 66q16 4 26 -10" fill="none" stroke="#f7c832" stroke-width="4" stroke-linecap="round"/><path d="M36 112q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><path d="M44 84q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><path d="M56 56q14 -12 24 0q-10 12 -24 0" fill="#ffb03a" /><circle cx="80" cy="34" r="6" fill="#e2571e" /></g>
+<g id="icon"><g transform="translate(256 80)"><path d="M-64 -4q8 -34 44 -30q26 6 20 34q-10 34 -38 32q-28 -4 -26 -36" fill="#e4572e"/><path d="M4 32q-10 -56 34 -64q34 14 22 48q-14 32 -56 16" fill="#7a3f98"/><path d="M-34 -34q4 -16 18 -16q0 14 -18 16M34 -32q4 -16 20 -16q-2 16 -20 16" fill="#8fd06a"/><path d="M-54 -2q4 -18 18 -20" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/></g><circle cx="164" cy="80" r="9" fill="#ffcf5a"/><circle cx="142" cy="80" r="7" fill="#ffcf5a"/><circle cx="120" cy="80" r="5" fill="#ffcf5a"/><circle cx="348" cy="80" r="9" fill="#ffcf5a"/><circle cx="370" cy="80" r="7" fill="#ffcf5a"/><circle cx="392" cy="80" r="5" fill="#ffcf5a"/><!--end--></g></svg>

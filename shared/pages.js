@@ -6,6 +6,7 @@ export const SITE = {
 };
 
 export const GROUPS = [
+  { id: 'make', name: 'Make a scene' },
   { id: 'music', name: 'Make music' },
   { id: 'play', name: 'Play and puzzle' },
   { id: 'calm', name: 'Watch and relax' },
@@ -32,6 +33,7 @@ export const TOYS = [
   { path: '/paper-pond/', name: 'Paper Pond', group: 'calm', tagline: 'Make ripples. Boats ring lilies.', description: 'Calm the water, and watch paper boats ring the lilies.' },
   { path: '/yarn-planet/', name: 'Yarn Planet', group: 'calm', tagline: 'Spin and grow a crochet toy.', description: 'Swipe to spin, and watch a small crochet toy grow, stitch by stitch.' },
   { path: '/lantern-breath/', name: 'Lantern Breath', group: 'calm', tagline: 'Breathe with a glowing lantern.', description: 'Hold and release to breathe with a glowing lantern that floats in the night.' },
+  { path: '/pocket-worlds/', name: 'Pocket Worlds', group: 'make', tagline: 'Build a 3D picture, layer by layer.', description: 'Put Spud in twelve scenes, then switch 3D styles, layers and camera angles to see what each one does.' },
 ];
 
 export const PAGES = [HOME, ...TOYS];

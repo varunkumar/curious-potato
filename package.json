@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "interestfor": "1.0.14",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "tweakpane": "4.0.5"
   }
 }

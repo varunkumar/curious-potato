@@ -1,0 +1,79 @@
+// The styles and their layers. `group` is the stage of a 3D picture that the layer changes.
+// `phrase` goes into the prompt, `check` is what to see. The render-styles skill has the same phrases.
+export const GROUPS = [
+  { id: 'shapes', label: 'Shapes' }, { id: 'surfaces', label: 'Surfaces' }, { id: 'light', label: 'Light' },
+  { id: 'motion', label: 'Motion' }, { id: 'screen', label: 'Screen' },
+];
+const layer = (group, id, label, phrase, check) => ({ group, id, label, phrase, check });
+const look = (id, name, phrase, quality, layers) => ({ id, name, phrase, quality, layers });
+
+const focus = layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft');
+const others = (phrase) => layer('motion', 'traffic', 'Others', phrase, 'more things move around the driver');
+
+export const LOOKS = [
+  look('cinematic', 'Cinematic', 'real-time cinematic 3D, a monsoon night', 'rich, realistic detail: bevelled edges, many small props, weathered textures, contact shadows', [
+    layer('surfaces', 'textures', 'Textures', 'detailed texture mapping on the ground, structures and props', 'grey shapes become a place'),
+    layer('surfaces', 'wet', 'Wet ground', 'planar reflections on wet ground, blurred and broken, clear only in puddles', 'lights make long streaks and puddles shine'),
+    layer('light', 'glow', 'Glow', 'emissive lighting with bloom on signs, windows and lamps', 'signs glow against a dark sky'),
+    layer('light', 'beams', 'Light beams', 'volumetric light beams from the lamps on the subject', 'a visible cone cuts the dark'),
+    layer('motion', 'bounce', 'Bounce', 'weight and suspension on the subject', 'the subject dips and sways'),
+    others('traffic simulation with other vehicles and creatures'),
+    layer('motion', 'rain', 'Rain', 'particle system for falling rain', 'streaks fall through the whole view'),
+    layer('motion', 'splashes', 'Splashes', 'splash particles and ripples where the subject touches water', 'water flies and rings spread'),
+    layer('motion', 'jump', 'Slow jump', 'time ramping: a jump in slow motion', 'time slows at the top of the jump'),
+    layer('screen', 'blur', 'Motion blur', 'motion blur at speed', 'the surroundings streak and the subject stays sharp'),
+    layer('light', 'shadows', 'Soft shadows', 'soft shadows from one warm key light', 'each object sits on the ground'),
+    layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft'),
+    layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
+    layer('screen', 'grain', 'Film grain', 'fine film grain', 'a fine texture covers the view'),
+  ]),
+  look('miniature', 'Miniature', 'stylized toy miniature 3D, a model world on a table', 'finely modelled toy parts, seams and screws, varied colors, soft contact shadows', [
+    layer('shapes', 'props', 'Giant props', 'giant household objects around the scene for scale', 'a mug and books are taller than the subject'),
+    layer('surfaces', 'plastic', 'Toy plastic', 'glossy injection-moulded plastic materials', 'round highlights move over the surfaces'),
+    layer('light', 'shadows', 'Soft shadows', 'soft shadows from one warm key light', 'each object sits on the ground'),
+    others('other toys that move'),
+    focus,
+    layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
+  ]),
+  look('pixel', 'Pixel', 'pixel art drawn from real-time 3D', 'dense hand-placed detail that still reads at low resolution, strong silhouettes', [
+    layer('surfaces', 'colors', 'Few colors', 'a limited palette with ordered dithering', 'flat color areas with dot patterns'),
+    layer('light', 'evening', 'Evening', 'evening time of day with lit windows', 'the sky darkens and windows light up'),
+    others('many small moving things'),
+    layer('motion', 'rain', 'Rain', 'pixel rain', 'short bright streaks fall'),
+    layer('screen', 'lowres', 'Low resolution', 'render at low resolution and upscale with nearest neighbour', 'square pixels with hard edges'),
+    layer('screen', 'outlines', 'Outlines', 'dark one-pixel outlines', 'each shape has a clear edge'),
+    layer('screen', 'labels', 'Labels', 'map labels over places', 'small name tags stay readable'),
+  ]),
+  look('paper', 'Paper art', 'layered paper craft diorama', 'many stacked paper sheets, clean cut shapes, small folded details', [
+    layer('surfaces', 'cutout', 'Cut paper', 'flat matte paper cut-out shapes with hard facets', 'each face is one flat sheet'),
+    layer('light', 'shadows', 'Layer shadows', 'soft drop shadows between paper layers', 'sheets float above each other'),
+    others('paper puppets that move'),
+    layer('motion', 'rain', 'Paper rain', 'rain made of hanging paper strips', 'short pale strips fall'),
+    layer('screen', 'grain', 'Paper grain', 'visible paper grain and fibres', 'a fine texture covers each sheet'),
+    layer('screen', 'torn', 'Torn edges', 'torn white paper edges around each shape', 'shapes get a rough pale border'),
+  ]),
+  look('stopmotion', 'Stop motion', 'stop motion animation with a hand-made clay set', 'hand-made sets full of small clay details, fingerprints and felt', [
+    layer('shapes', 'wobble', 'Hand shaped', 'uneven hand-pressed forms that boil between frames', 'edges shift a little on each frame'),
+    layer('surfaces', 'clay', 'Clay', 'matte modelling clay materials', 'no sharp highlights remain'),
+    layer('light', 'shadows', 'Studio light', 'one warm studio lamp with soft shadows', 'it looks like a table set'),
+    layer('motion', 'steps', '12 frames', 'animate on twos at 12 frames per second', 'motion goes in small jumps'),
+    others('clay figures that move'),
+    focus,
+  ]),
+  look('toon', 'Toon', 'cel-shaded cartoon', 'bold simple forms, clear silhouettes, a few rich accents', [
+    layer('light', 'cel', 'Flat light', 'cel shading with three flat light steps', 'light changes in bands, not smoothly'),
+    others('cartoon side characters that move'),
+    layer('screen', 'ink', 'Ink lines', 'bold black ink outlines', 'each shape has a drawn edge'),
+    layer('screen', 'bright', 'Comic color', 'saturated comic book colors', 'colors become strong'),
+    layer('screen', 'dots', 'Halftone', 'halftone dot shading', 'shadows are made of dots'),
+    layer('screen', 'speed', 'Speed lines', 'comic speed lines from the edges', 'white lines point at the subject'),
+  ]),
+  look('blueprint', 'Blueprint', 'technical blueprint of the 3D scene', 'precise construction, every part modelled and visible', [
+    layer('shapes', 'wire', 'Wireframe', 'wireframe of every triangle', 'you see how each shape is built'),
+    layer('shapes', 'edges', 'Edge lines', 'white edge lines on deep blue', 'outlines appear like a drawing'),
+    layer('surfaces', 'xray', 'X-ray', 'see-through faces', 'hidden parts show'),
+    others('other moving parts'),
+    layer('screen', 'grid', 'Drafting grid', 'a drafting grid over the drawing', 'thin squares cover the view'),
+    layer('screen', 'labels', 'Labels', 'map labels over places', 'small name tags stay readable'),
+  ]),
+];

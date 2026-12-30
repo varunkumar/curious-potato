@@ -21,6 +21,7 @@ export default defineConfig({
         'math-copter': resolve(import.meta.dirname, 'math-copter/index.html'),
         'pip-hops': resolve(import.meta.dirname, 'pip-hops/index.html'),
         'stillwing': resolve(import.meta.dirname, 'stillwing/index.html'),
+        'pocket-worlds': resolve(import.meta.dirname, 'pocket-worlds/index.html'),
       },
     },
   },

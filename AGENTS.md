@@ -9,7 +9,8 @@ Read this page first. Then open the detail page that fits your task.
 
 - Run `npm test` and `npm run e2e` before you say that a change works.
 - Use plain JavaScript (ES modules), HTML and CSS. Do not add a UI framework.
-- Make all art and sound in code. All names, art and sound must be original.
+- Make art in code, or use generated images that are original. Make sound in code. Use a CC0 recording only where code cannot make it sound real.
+- All names, art and sound must be original. A CC0 recording is the exception. List its source beside the file.
 - Write in ASD-STE100 Simplified Technical English. Do not use em dashes.
 - Keep each doc at 200 lines or less.
 - Do not edit `dist/` or `graphify-out/`. Git does not track them.

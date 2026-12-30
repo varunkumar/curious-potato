@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384"><defs></defs>
+<rect x="0" y="0" width="256" height="384" fill="#4c2616" />
+<rect x="14" y="14" width="228" height="370" fill="#6f3c20" />
+<rect x="26" y="30" width="96" height="354" fill="#8a4e2a" />
+<rect x="35" y="42" width="78" height="70" fill="#5f3018" />
+<rect x="41" y="48" width="66" height="58" fill="#9b5c33" />
+<circle cx="74" cy="77" r="15" fill="#7a4222"/>
+<circle cx="74" cy="77" r="7" fill="#e0ac45"/>
+<rect x="35" y="126" width="78" height="70" fill="#5f3018" />
+<rect x="41" y="132" width="66" height="58" fill="#9b5c33" />
+<circle cx="74" cy="161" r="15" fill="#7a4222"/>
+<circle cx="74" cy="161" r="7" fill="#e0ac45"/>
+<rect x="35" y="210" width="78" height="70" fill="#5f3018" />
+<rect x="41" y="216" width="66" height="58" fill="#9b5c33" />
+<circle cx="74" cy="245" r="15" fill="#7a4222"/>
+<circle cx="74" cy="245" r="7" fill="#e0ac45"/>
+<rect x="35" y="294" width="78" height="70" fill="#5f3018" />
+<rect x="41" y="300" width="66" height="58" fill="#9b5c33" />
+<circle cx="74" cy="329" r="15" fill="#7a4222"/>
+<circle cx="74" cy="329" r="7" fill="#e0ac45"/>
+<rect x="134" y="30" width="96" height="354" fill="#8a4e2a" />
+<rect x="143" y="42" width="78" height="70" fill="#5f3018" />
+<rect x="149" y="48" width="66" height="58" fill="#9b5c33" />
+<circle cx="182" cy="77" r="15" fill="#7a4222"/>
+<circle cx="182" cy="77" r="7" fill="#e0ac45"/>
+<rect x="143" y="126" width="78" height="70" fill="#5f3018" />
+<rect x="149" y="132" width="66" height="58" fill="#9b5c33" />
+<circle cx="182" cy="161" r="15" fill="#7a4222"/>
+<circle cx="182" cy="161" r="7" fill="#e0ac45"/>
+<rect x="143" y="210" width="78" height="70" fill="#5f3018" />
+<rect x="149" y="216" width="66" height="58" fill="#9b5c33" />
+<circle cx="182" cy="245" r="15" fill="#7a4222"/>
+<circle cx="182" cy="245" r="7" fill="#e0ac45"/>
+<rect x="143" y="294" width="78" height="70" fill="#5f3018" />
+<rect x="149" y="300" width="66" height="58" fill="#9b5c33" />
+<circle cx="182" cy="329" r="15" fill="#7a4222"/>
+<circle cx="182" cy="329" r="7" fill="#e0ac45"/>
+<rect x="126" y="30" width="4" height="354" fill="#2c130a" />
+<circle cx="114" cy="210" r="7" fill="#f0c050"/>
+<circle cx="142" cy="210" r="7" fill="#f0c050"/>
+<path d="M4 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M25 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<path d="M46 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M67 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<path d="M88 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M109 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<path d="M130 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M151 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<path d="M172 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M193 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<path d="M214 8q8 30 9 40q9 -12 8 -40z" fill="#6ca342" />
+<path d="M235 8q8 30 9 40q9 -12 8 -40z" fill="#4f8a35" />
+<rect x="0" y="4" width="256" height="8" fill="#f2a02c" /></svg>
