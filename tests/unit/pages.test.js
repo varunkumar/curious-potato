@@ -86,3 +86,8 @@ test('the home page links each toy in its group, with its tagline', () => {
   }
   expect((html.match(/<li [^>]*><a href=/g) ?? []).length).toBe(TOYS.length);
 });
+
+test('the scene builder has its own section at the top of the home page', () => {
+  expect(GROUPS[0]).toMatchObject({ id: 'make', name: 'Make a scene' });
+  expect(TOYS.filter((toy) => toy.group === 'make').map((toy) => toy.path)).toEqual(['/pocket-worlds/']);
+});

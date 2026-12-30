@@ -1,0 +1,36 @@
+.controls { position: fixed; z-index: 1; left: 0; right: 0; }
+.controls.top { top: calc(14px + env(safe-area-inset-top)); display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+/* The words are drawn on the canvas. The text stays for screen readers. */
+.controls h1 { height: 52px; filter: drop-shadow(0 0 6px rgb(24 17 52 / 0.75)); }
+.controls h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* One button names the scene. It opens a grid of pictures. */
+.scene { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 16px; border: 2px solid #ffd43b; border-radius: 18px; background: rgb(24 17 52 / 0.86); color: #fff; font: 700 0.9rem inherit; font-family: inherit; cursor: pointer; }
+.scene::after { content: ''; border: 5px solid transparent; border-top-color: #ffd43b; margin-top: 5px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.grid button { display: grid; gap: 6px; padding: 4px 4px 8px; border: 3px solid transparent; border-radius: 14px; background: #f1edfb; color: var(--ink); font: 700 0.85rem inherit; font-family: inherit; cursor: pointer; }
+.grid button[aria-pressed='true'] { border-color: #ffd43b; background: #fff3bf; }
+.grid img { width: 100%; height: auto; border-radius: 9px; }
+.sheet { bottom: 0; margin: 0 auto; max-width: 460px; padding: 0 8px calc(8px + env(safe-area-inset-bottom)); }
+.bar { display: flex; align-items: flex-end; gap: 6px; }
+/* Tweakpane, with rows that are big enough for a finger. */
+.pane { flex: 1; min-width: 0; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: 10px;
+  --tp-base-background-color: rgb(24 17 52 / 0.92); --tp-base-font-family: ui-monospace, monospace; --tp-container-unit-size: 34px; }
+.pane .tp-rotv { font-size: 12px; }
+.icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: rgb(24 17 52 / 0.92); color: #fff; cursor: pointer; }
+.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.prompt textarea { width: 100%; font: 0.8rem/1.45 ui-monospace, monospace; border: 1px solid #cfc6ea; border-radius: 12px; padding: 10px; }
+.nogl { display: none; position: fixed; top: 34%; left: 24px; right: 24px; text-align: center; font-weight: 700; }
+body[data-view='flat'] .nogl { display: block; }
+body[data-view='flat'] canvas[data-layer='gl'], body[data-view='flat'] .horn { visibility: hidden; }
+.labels { position: fixed; inset: 0; pointer-events: none; }
+.tag { position: absolute; top: 0; left: 0; margin: -10px 0 0 -40px; padding: 2px 8px; border-radius: 4px; background: #fff; color: var(--ink); font: 700 0.7rem/1.4 ui-monospace, monospace; white-space: nowrap; }
+canvas[data-layer='gl'] { cursor: grab; }
+.actions { position: absolute; bottom: calc(100% + 8px); left: 8px; right: 8px; display: flex; justify-content: flex-end; pointer-events: none; }
+.acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: auto; }
+.actions button { min-height: 36px; min-width: 44px; padding: 4px 11px; border: 0; border-radius: 10px; background: rgb(24 17 52 / 0.8); color: #fff; font: 700 0.8rem inherit; font-family: inherit; cursor: pointer; }
+body[data-view='flat'] .actions { display: none; }
+@media (min-width: 900px) {
+  .sheet { left: auto; right: 14px; bottom: 14px; margin: 0; width: 330px; max-width: none; padding: 0; }
+  .pane { max-height: 62dvh; }
+}
+.controls h1 canvas { position: static; display: block; margin: 0 auto; }

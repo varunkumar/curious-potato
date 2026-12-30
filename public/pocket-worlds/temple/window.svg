@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs></defs>
+<rect x="0" y="0" width="256" height="256" fill="#5b2e18" />
+<rect x="20" y="20" width="216" height="216" fill="#2a1a18" />
+<rect x="20" y="20" width="216" height="216" fill="#e8a44a" opacity="0.25" />
+<rect x="34" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="39" cy="128" r="9" fill="#b87440"/>
+<rect x="64" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="69" cy="128" r="9" fill="#b87440"/>
+<rect x="94" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="99" cy="128" r="9" fill="#b87440"/>
+<rect x="124" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="129" cy="128" r="9" fill="#b87440"/>
+<rect x="154" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="159" cy="128" r="9" fill="#b87440"/>
+<rect x="184" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="189" cy="128" r="9" fill="#b87440"/>
+<rect x="214" y="20" width="10" height="216" fill="#9a5b32" />
+<circle cx="219" cy="128" r="9" fill="#b87440"/>
+<rect x="20" y="70" width="216" height="8" fill="#7c4524" />
+<rect x="20" y="178" width="216" height="8" fill="#7c4524" /></svg>

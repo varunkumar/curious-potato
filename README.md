@@ -1,7 +1,7 @@
 # Curious Potato
 
 A website of small toys for touch and mouse. Spud, a curious potato, is the mascot.
-The toys have sound and use very little text. All art and sound are made in code.
+The toys have sound and use very little text. Art is made in code or is an original generated image. Sound is made in code, but for a few CC0 animal and sea recordings.
 
 The site is at `https://curious-potato.varunkumar.dev`.
 Rules for agents are in `AGENTS.md`. Ideas for later are in `docs/todo.md`.
@@ -21,9 +21,10 @@ Rules for agents are in `AGENTS.md`. Ideas for later are in `docs/todo.md`.
 | Gear Garden | `/gear-garden/` | Connect gears to open flowers. |
 | Paper Pond | `/paper-pond/` | Make ripples. Paper boats ring the lilies. Uses Three.js. |
 | Yarn Planet | `/yarn-planet/` | Swipe to spin the work. A crochet toy grows, stitch by stitch. |
+| Pocket Worlds | `/pocket-worlds/` | Twelve scenes. Switch styles, layers and cameras. Copy a prompt. |
 | Lantern Breath | `/lantern-breath/` | Hold to breathe in and release to breathe out. A lantern fills and floats. |
 
-The home page groups the toys: Make music, Play and puzzle, Watch and relax.
+The home page groups the toys: Make a scene, Make music, Play and puzzle, Watch and relax.
 In each toy, the **?** button opens the instructions.
 
 ## Architecture
@@ -34,7 +35,7 @@ The site is a static multi-page app. There is no server code and no UI framework
 - Each toy has `index.html`, `main.js` and `help.js`. Toy logic is pure, so Vitest can test it.
 - `shared/` has the code that toys use together (buttons, help, sound, Spud, share, analytics).
 - Three.js draws Spud and Paper Pond. A toy falls back to flat drawing without WebGL2.
-- Sound uses the Web Audio API. Samples are made in code.
+- Sound uses the Web Audio API. Samples are made in code. `public/pocket-worlds/sounds/SOURCES.md` lists the recordings.
 - Cloudflare Workers serves the files in `dist/` as static assets (`wrangler.jsonc`).
 
 ## One list of pages

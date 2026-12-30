@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 512 256"><defs></defs>
+<rect x="0" y="0" width="64" height="256" fill="#c8293c" />
+<path d="M32 90l18 34l-18 34l-18 -34z" fill="#f6c13c" />
+<circle cx="32" cy="124" r="8" fill="#f5efe0"/>
+<rect x="64" y="0" width="64" height="256" fill="#f6c13c" />
+<path d="M96 90l18 34l-18 34l-18 -34z" fill="#f5efe0" />
+<circle cx="96" cy="124" r="8" fill="#2d8a56"/>
+<rect x="128" y="0" width="64" height="256" fill="#f5efe0" />
+<path d="M160 90l18 34l-18 34l-18 -34z" fill="#2d8a56" />
+<circle cx="160" cy="124" r="8" fill="#c8293c"/>
+<rect x="192" y="0" width="64" height="256" fill="#2d8a56" />
+<path d="M224 90l18 34l-18 34l-18 -34z" fill="#c8293c" />
+<circle cx="224" cy="124" r="8" fill="#f6c13c"/>
+<rect x="256" y="0" width="64" height="256" fill="#c8293c" />
+<path d="M288 90l18 34l-18 34l-18 -34z" fill="#f6c13c" />
+<circle cx="288" cy="124" r="8" fill="#f5efe0"/>
+<rect x="320" y="0" width="64" height="256" fill="#f6c13c" />
+<path d="M352 90l18 34l-18 34l-18 -34z" fill="#f5efe0" />
+<circle cx="352" cy="124" r="8" fill="#2d8a56"/>
+<rect x="384" y="0" width="64" height="256" fill="#f5efe0" />
+<path d="M416 90l18 34l-18 34l-18 -34z" fill="#2d8a56" />
+<circle cx="416" cy="124" r="8" fill="#c8293c"/>
+<rect x="448" y="0" width="64" height="256" fill="#2d8a56" />
+<path d="M480 90l18 34l-18 34l-18 -34z" fill="#c8293c" />
+<circle cx="480" cy="124" r="8" fill="#f6c13c"/>
+<rect x="0" y="0" width="512" height="26" fill="#8c1a34" />
+<rect x="0" y="200" width="512" height="8" fill="#f2c14a" />
+<path d="M0 208h32l-16 48z" fill="#f2c14a" />
+<path d="M32 208h32l-16 48z" fill="#c8293c" />
+<path d="M64 208h32l-16 48z" fill="#f2c14a" />
+<path d="M96 208h32l-16 48z" fill="#c8293c" />
+<path d="M128 208h32l-16 48z" fill="#f2c14a" />
+<path d="M160 208h32l-16 48z" fill="#c8293c" />
+<path d="M192 208h32l-16 48z" fill="#f2c14a" />
+<path d="M224 208h32l-16 48z" fill="#c8293c" />
+<path d="M256 208h32l-16 48z" fill="#f2c14a" />
+<path d="M288 208h32l-16 48z" fill="#c8293c" />
+<path d="M320 208h32l-16 48z" fill="#f2c14a" />
+<path d="M352 208h32l-16 48z" fill="#c8293c" />
+<path d="M384 208h32l-16 48z" fill="#f2c14a" />
+<path d="M416 208h32l-16 48z" fill="#c8293c" />
+<path d="M448 208h32l-16 48z" fill="#f2c14a" />
+<path d="M480 208h32l-16 48z" fill="#c8293c" />
+<circle cx="16" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="48" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="80" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="112" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="144" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="176" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="208" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="240" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="272" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="304" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="336" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="368" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="400" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="432" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="464" cy="13" r="6" fill="#f2c14a"/>
+<circle cx="496" cy="13" r="6" fill="#f2c14a"/></svg>

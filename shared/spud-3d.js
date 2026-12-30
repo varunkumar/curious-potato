@@ -19,6 +19,10 @@ uniform vec2 eye;      // -1..1, x right, y down (as the toy gives it)
 uniform float blink;   // 0..1
 uniform float happy;   // 0..1
 uniform float away;    // 0..1, 1 shows his back
+uniform mat3 view;     // turns the camera around him
+uniform vec3 sunColor;
+uniform float rim;     // 0..1, edge light in the sun color
+uniform float ground;  // 0..1, the soft shadow below him
 out vec4 outColor;
 
 const float SPAN = ${SPAN}; // half the view
@@ -174,16 +178,17 @@ vec3 albedo(vec3 p, float id) {
 vec3 shade(vec3 p, vec3 rd, float id) {
   vec3 n = normal(p);
   vec3 base = albedo(p, id);
-  vec3 sun = normalize(vec3(-0.55, 0.65, 0.60));
+  vec3 sun = view * normalize(vec3(-0.55, 0.65, 0.60)); // the light stays with the camera
   float wrap = clamp((dot(n, sun) + 0.35) / 1.35, 0.0, 1.0);
   float sh = shadow(p + n * 0.02, sun);
   float ao = occlusion(p, n);
-  vec3 light = vec3(1.00, 0.93, 0.82) * wrap * mix(0.35, 1.0, sh) * 1.25;
+  vec3 light = sunColor * wrap * mix(0.35, 1.0, sh) * 1.25;
   light += mix(vec3(0.42, 0.24, 0.18), vec3(0.50, 0.56, 0.72), 0.5 + 0.5 * n.y) * 0.62 * ao; // sky and ground bounce
   float fres = pow(clamp(1.0 + dot(n, rd), 0.0, 1.0), 3.0);
   vec3 col = base * light;
   col += fres * ao * vec3(1.0, 0.72, 0.55) * 0.20;                                             // soft matte rim
   col += pow(clamp(dot(n, normalize(sun - rd)), 0.0, 1.0), 8.0) * sh * 0.045;                  // very wide, weak sheen
+  col += rim * fres * sunColor * 1.4;
   if (id == 2.0) col = mix(col, base, 0.25);
   return col;
 }
@@ -192,7 +197,7 @@ void main() {
   float px = 2.0 * SPAN / res.y;
   vec2 uv = (gl_FragCoord.xy / res - 0.5) * 2.0 * SPAN;
   uv.y += ${RAISE};
-  vec3 ro = vec3(uv, 3.0), rd = vec3(0.0, 0.0, -1.0);
+  vec3 ro = view * vec3(uv, 3.0), rd = view * vec3(0.0, 0.0, -1.0);
   float t = 1.0, near = 1e3, nearT = 1.0, id = 0.0;
   bool inReach = abs(uv.x) < 1.45 && uv.y > -1.2 && uv.y < 1.7;
   for (int i = 0; i < 110 && inReach; i++) {
@@ -205,7 +210,7 @@ void main() {
   // A ray that stops within the hit distance is fully on Spud.
   float cover = 1.0 - smoothstep(0.001, px * 1.2, near);
   // Soft shadow on the floor below Spud.
-  float floorShade = 0.30 * (1.0 - smoothstep(0.25, 1.0, length((uv - vec2(0.05, -1.19)) / vec2(0.95, 0.15))));
+  float floorShade = 0.30 * ground * (1.0 - smoothstep(0.25, 1.0, length((uv - vec2(0.05, -1.19)) / vec2(0.95, 0.15))));
   vec4 under = vec4(vec3(0.23, 0.12, 0.10) * floorShade, floorShade);
   vec3 col = vec3(0.0);
   if (cover > 0.0) col = pow(clamp(shade(ro + rd * nearT, rd, id), 0.0, 1.0), vec3(1.0 / 2.2));
@@ -230,7 +235,26 @@ function build(gl) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  return Object.fromEntries(['res', 'eye', 'blink', 'happy', 'away'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  return Object.fromEntries(['res', 'eye', 'blink', 'happy', 'away', 'view', 'sunColor', 'rim', 'ground'].map((n) => [n, gl.getUniformLocation(program, n)]));
+}
+
+const step = (value, steps) => Math.round(value * steps) / steps;
+const TURN = 72 / (2 * Math.PI); // 72 pictures in one full turn
+
+// The pose, in steps. A change smaller than one step does not redraw him.
+function snap({ eyeX, eyeY, blink, happy, away = 0, yaw = 0, pitch = 0, light = [1, 0.93, 0.82], rim = 0, floor = 1 }) {
+  return {
+    eye: [step(eyeX, 40), step(eyeY, 40)], blink: step(blink, 10), happy: step(happy, 40), away: step(away, 20),
+    yaw: step(yaw, TURN), pitch: step(pitch, TURN), light: light.map((c) => step(c, 50)), rim: step(rim, 20), ground: floor,
+  };
+}
+
+export const viewKey = (pose, size) => `${size},${JSON.stringify(snap(pose))}`;
+
+// Column major: first the tilt (positive looks down on him), then the turn.
+function viewMatrix(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return [cy, 0, -sy, -sy * sp, cp, -cy * sp, sy * cp, sp, cy * cp];
 }
 
 // Returns null where Spud cannot be 3D. render() returns null while the context is lost.
@@ -252,21 +276,20 @@ export function createBody(doc = globalThis.document) {
   });
 
   // side is in CSS pixels. The shader runs only when the pose or the size changes.
-  function render({ eyeX, eyeY, blink, happy, away = 0 }, side) {
+  function render(pose, side) {
     if (!uniforms || gl.isContextLost()) return null;
     const size = Math.min(MAX_SIDE, Math.ceil(side * Math.min(globalThis.devicePixelRatio || 1, 2)));
-    const step = (value, steps) => Math.round(value * steps) / steps;
-    const pose = [step(eyeX, 40), step(eyeY, 40), step(blink, 10), step(happy, 40), step(away, 20)];
-    const key = `${size},${pose}`;
+    const key = viewKey(pose, size);
     if (key !== drawn) {
       drawn = key;
+      const now = snap(pose);
       if (canvas.width !== size) canvas.width = canvas.height = size;
       gl.viewport(0, 0, size, size);
       gl.uniform2f(uniforms.res, size, size);
-      gl.uniform2f(uniforms.eye, pose[0], pose[1]);
-      gl.uniform1f(uniforms.blink, pose[2]);
-      gl.uniform1f(uniforms.happy, pose[3]);
-      gl.uniform1f(uniforms.away, pose[4]);
+      gl.uniform2f(uniforms.eye, ...now.eye);
+      for (const name of ['blink', 'happy', 'away', 'rim', 'ground']) gl.uniform1f(uniforms[name], now[name]);
+      gl.uniform3f(uniforms.sunColor, ...now.light);
+      gl.uniformMatrix3fv(uniforms.view, false, viewMatrix(now.yaw, now.pitch));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     return canvas;

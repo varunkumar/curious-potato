@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pocket Worlds | Curious Potato</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/pocket-worlds/style.css">
+</head>
+<body class="toy">
+  <main>
+    <canvas data-layer="gl" role="img" aria-label="Spud in a 3D scene"></canvas>
+    <p class="nogl">This studio needs 3D graphics (WebGL2). You can still make and copy a prompt.</p>
+    <div class="labels" aria-hidden="true" hidden></div>
+    <header class="controls top">
+      <h1><span>Pocket Worlds</span><canvas aria-hidden="true"></canvas></h1>
+      <button type="button" class="scene" aria-haspopup="dialog"><span></span></button>
+    </header>
+    <footer class="controls sheet">
+      <div class="actions"><div role="group" aria-label="Actions" class="acts"></div></div>
+      <div class="bar">
+        <div class="pane"></div>
+        <button type="button" class="icon horn" aria-label="Horn" title="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4zM17 9q2 3 0 6"/></svg></button>
+        <button type="button" class="icon copy" aria-label="Copy prompt" title="Copy prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button>
+      </div>
+    </footer>
+    <dialog class="guide scenes" aria-labelledby="scenes-title">
+      <header>
+        <h2 id="scenes-title">Pick a scene</h2>
+        <button type="button" class="button shut" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="pages"><div role="group" aria-label="Scene" class="grid"></div></div>
+    </dialog>
+    <dialog class="guide prompt" aria-labelledby="prompt-title">
+      <header>
+        <h2 id="prompt-title">Your prompt</h2>
+        <button type="button" class="button shut" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="pages">
+        <label for="own">Your own scene (optional)</label>
+        <textarea id="own" rows="3" placeholder="Subject, action, what is near, middle and far"></textarea>
+        <p role="status"></p>
+        <textarea readonly rows="12" aria-label="Prompt text"></textarea>
+      </div>
+    </dialog>
+  </main>
+  <script type="module" src="/pocket-worlds/main.js"></script>
+</body>
+</html>
