@@ -7,6 +7,8 @@ One file for each scene: `scenes/<id>.js`. It exports one function, `create({ TH
 
 Get every material from `paint.material(name, { color, map, glow, opacity, shine })`.
 The styles change these materials, so never make your own. `map` is an art name. `glow` lights the material at night.
+A small mesh with `glow` of 1 or more is a lamp: it gets haze, and no PBR maps. The material name selects the PBR
+surface (see `surfaces.js`), so name it for what it is: `brick`, `gold`, `plaster`, `wood`, `cloth`.
 
 ## The return value
 

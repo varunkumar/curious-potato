@@ -8,8 +8,10 @@ Quality: "rich, realistic detail: bevelled edges, many small props, weathered te
 | --- | --- | --- |
 | Surfaces | "detailed texture mapping on the ground, structures and props" | grey shapes become a place |
 | Surfaces | "planar reflections on wet ground, blurred and broken, clear only in puddles" | lights make long streaks and puddles shine |
+| Surfaces | "PBR materials with color, roughness, metalness and normal maps: brick relief, rust and scratches" | light catches bumps, and metal shines where it is clean |
 | Light | "emissive lighting with bloom on signs, windows and lamps" | signs glow against a dark sky |
 | Light | "volumetric light beams from the lamps on the subject" | a visible cone cuts the dark |
+| Light | "volumetric light scattered in hazy air around each lamp" | each lamp has a soft ball of light in the air |
 | Light | "soft shadows from one warm key light" | each object sits on the ground |
 | Motion | "weight and suspension on the subject" | the subject dips and sways |
 | Motion | "traffic simulation with other vehicles and creatures" | more things move around the driver |
@@ -19,6 +21,7 @@ Quality: "rich, realistic detail: bevelled edges, many small props, weathered te
 | Screen | "motion blur at speed" | the surroundings streak and the subject stays sharp |
 | Screen | "shallow depth of field with a tilt-shift blur" | the top and bottom of the view are soft |
 | Screen | "warm late-afternoon color grade" | the light turns golden |
+| Screen | "cinematic color grading with a different color for shadows and highlights" | shadows and highlights take different colors |
 | Screen | "fine film grain" | a fine texture covers the view |
 
 ## Notes
@@ -28,3 +31,21 @@ Quality: "rich, realistic detail: bevelled edges, many small props, weathered te
 - Ask for dark first. Glow and beams need a dark sky.
 - Do not ask only for "reflections". You get a flat mirror. Say blurred, broken and puddles.
 - A true fluid simulation is too slow on a phone. Ask for splash particles and ripples.
+
+## Surfaces, haze and grade
+
+- PBR: ask for color, roughness, metalness and normal maps, and name what to see: brick relief, rust, scratches.
+- Instancing: ask for many instanced details (windows, cables, poles, pots) with varied size, color and turn.
+- Haze: ask for light that the air scatters around each lamp. A cone alone is not volumetric light.
+- Grade: name the colors of the shadows and highlights, for example teal shadows and orange highlights.
+
+## One prompt for each layer
+
+Start from grey shapes, the camera and the action. Then send one prompt, look at the result, and send the next.
+
+1. Procedural instancing: the repeated details.
+2. PBR textures.
+3. Planar reflections, on paved or still water surfaces only.
+4. Emissive bloom.
+5. Volumetric light and haze.
+6. Color grading.

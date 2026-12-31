@@ -13,9 +13,11 @@ const others = (phrase) => layer('motion', 'traffic', 'Others', phrase, 'more th
 export const LOOKS = [
   look('cinematic', 'Cinematic', 'real-time cinematic 3D, a monsoon night', 'rich, realistic detail: bevelled edges, many small props, weathered textures, contact shadows', [
     layer('surfaces', 'textures', 'Textures', 'detailed texture mapping on the ground, structures and props', 'grey shapes become a place'),
+    layer('surfaces', 'pbr', 'PBR surfaces', 'PBR materials with color, roughness, metalness and normal maps: brick relief, rust and scratches', 'light catches bumps, and metal shines where it is clean'),
     layer('surfaces', 'wet', 'Wet ground', 'planar reflections on wet ground, blurred and broken, clear only in puddles', 'lights make long streaks and puddles shine'),
     layer('light', 'glow', 'Glow', 'emissive lighting with bloom on signs, windows and lamps', 'signs glow against a dark sky'),
     layer('light', 'beams', 'Light beams', 'volumetric light beams from the lamps on the subject', 'a visible cone cuts the dark'),
+    layer('light', 'haze', 'Haze', 'volumetric light scattered in hazy air around each lamp', 'each lamp has a soft ball of light in the air'),
     layer('motion', 'bounce', 'Bounce', 'weight and suspension on the subject', 'the subject dips and sways'),
     others('traffic simulation with other vehicles and creatures'),
     layer('motion', 'rain', 'Rain', 'particle system for falling rain', 'streaks fall through the whole view'),
@@ -25,6 +27,7 @@ export const LOOKS = [
     layer('light', 'shadows', 'Soft shadows', 'soft shadows from one warm key light', 'each object sits on the ground'),
     layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft'),
     layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
+    layer('screen', 'grade', 'Color grade', 'cinematic color grading with a different color for shadows and highlights', 'shadows and highlights take different colors'),
     layer('screen', 'grain', 'Film grain', 'fine film grain', 'a fine texture covers the view'),
   ]),
   look('miniature', 'Miniature', 'stylized toy miniature 3D, a model world on a table', 'finely modelled toy parts, seams and screws, varied colors, soft contact shadows', [

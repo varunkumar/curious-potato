@@ -11,14 +11,17 @@ import { viewOf } from './camera.js';
 import { createDriver } from './driver.js';
 import { createBeams, createMirror, createRain, createSplashes } from './effects.js';
 import * as kit from './kit.js';
+import { createHaze } from './haze.js';
+import { isPhone, limitsFor } from './pace.js';
 import { boil, createPaint } from './paint.js';
+import { SCENES } from './scenes/list.js';
 import { FINISH } from './pixel.js';
 
 const MODULES = import.meta.glob('./scenes/*.js');
 const SPEED = 5; // scene units in one second
 const PIXEL = 0.4;
 const JUMP_EVERY = 6, AIR = 1.1;
-const SCREEN = ['focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid'];
+const SCREEN = ['grade', 'focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid'];
 
 export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -54,7 +57,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
   let wanted = '';
   const has = (id) => !!state?.on.includes(id);
   let size = { width: 1, height: 1, inset: 0 };
-  let ratio = Math.min(devicePixelRatio || 1, 2);
+  let ratio = Math.min(devicePixelRatio || 1, limitsFor(isPhone()).ratio);
   let moved = 0, clock = 0, jumpClock = 0;
   // What the person changed with a finger: a turn, a tilt and a zoom on top of the camera angle.
   const hand = { turn: 0, tilt: 0, zoom: 1 };
@@ -101,6 +104,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     scene.remove(now.root);
     now.root.traverse((o) => o.geometry?.dispose());
     now.mirror?.dispose();
+    now.haze.dispose();
     now.paint.dispose();
     for (const t of Object.values(now.skies)) t?.dispose();
     now = null;
@@ -130,8 +134,11 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     base.position.y = -0.4; // below the deepest wave
     root.add(base);
     if (mirror) root.add(mirror);
+    root.updateMatrixWorld(true);
+    const haze = createHaze([made.world, made.rider, made.others]);
+    root.add(haze.mesh);
     scene.add(root);
-    now = { ...made, root, base, base_color: made.base, lift, paint, splashes, beams, mirror, skies: {} };
+    now = { ...made, root, base, base_color: made.base, lift, paint, splashes, beams, mirror, haze, grade: SCENES.find((s) => s.id === id).grade, skies: {} };
     for (const [key, name] of [['day', made.sky.dayArt], ['night', made.sky.nightArt]]) {
       if (!name) continue;
       const self = now;
@@ -163,7 +170,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     const blueprint = state.look === 'blueprint';
     const night = has('glow') || has('evening');
     const painted = !blueprint && ['textures', 'plastic', 'colors', 'cutout', 'clay', 'cel', 'bright'].some(has);
-    now.paint.set({ painted, night, blueprint, plastic: has('plastic'), clay: has('clay'), paper: has('cutout'), wire: has('wire'), xray: has('xray') });
+    now.paint.set({ painted, night, blueprint, pbr: has('pbr'), plastic: has('plastic'), clay: has('clay'), paper: has('cutout'), wire: has('wire'), xray: has('xray') });
     if (has('wet')) now.wetNeeded = true;
     const backdrop = painted ? now.skies[night ? 'night' : 'day'] : null;
     const color = blueprint ? 0x12397a : night ? now.sky.night : painted ? (has('rain') ? 0x747b8c : now.sky.day) : 0xb4b8c2;
@@ -185,6 +192,10 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     rain.group.visible = has('rain');
     now.splashes.group.visible = has('splashes');
     now.beams.visible = has('beams');
+    now.haze.mesh.visible = has('haze');
+    now.haze.strength.value = night ? 0.024 : 0.008; // daylight hides most of it
+    finish.uniforms.shadowTint.value = now.grade.shadow;
+    finish.uniforms.lightTint.value = now.grade.light;
     if (now.mirror) now.mirror.visible = has('wet');
     boil.amount.value = has('wobble') ? 0.018 : 0;
     labels.hidden = !has('labels');
@@ -276,6 +287,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     driver.update({ ...pose, yaw: view.yaw, pitch: view.pitch, ...(night ? { rim: 0.7, light: [0.82, 0.62, 0.92] } : {}) });
     driver.sprite.material.color.set(has('warm') ? 0xffe4c0 : 0xffffff);
 
+    if (now.haze.mesh.visible) now.haze.update(); // the lamps move with the world
     if (rain.group.visible) {
       rain.group.position.set(now.rider.position.x, now.rider.position.y, now.rider.position.z);
       rain.update(time, has('lowres') ? 0.25 : 0.45);

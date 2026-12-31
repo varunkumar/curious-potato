@@ -1,5 +1,20 @@
 // The scenes. Each one is a Scene block for the prompt. `others` names the Motion layer that adds more things.
-const scene = (id, name, others, audio, text) => ({ id, name, others, audio, ...text });
+// `grade` is the color of the shadows and of the highlights.
+const GRADES = {
+  street: { shadow: [0.82, 0.98, 1.16], light: [1.14, 1.0, 0.86] },
+  track: { shadow: [0.94, 0.96, 1.08], light: [1.08, 1.03, 0.94] },
+  backwater: { shadow: [0.86, 1.04, 1.02], light: [1.1, 1.04, 0.88] },
+  hill: { shadow: [0.86, 0.96, 1.14], light: [1.08, 1.03, 0.92] },
+  market: { shadow: [0.9, 0.88, 1.18], light: [1.18, 0.98, 0.8] },
+  train: { shadow: [0.9, 0.98, 1.1], light: [1.12, 1.02, 0.86] },
+  safari: { shadow: [0.92, 1.02, 0.94], light: [1.08, 1.02, 0.9] },
+  temple: { shadow: [0.98, 0.9, 1.08], light: [1.14, 1.02, 0.82] },
+  marina: { shadow: [0.86, 0.96, 1.14], light: [1.16, 0.99, 0.84] },
+  entry: { shadow: [0.82, 0.96, 1.12], light: [1.2, 0.98, 0.76] },
+  cricket: { shadow: [0.94, 0.98, 1.06], light: [1.1, 1.03, 0.9] },
+  chepauk: { shadow: [0.9, 0.95, 1.12], light: [1.12, 1.05, 0.82] },
+};
+const scene = (id, name, others, audio, text) => ({ id, name, others, audio, grade: GRADES[id], ...text });
 
 export const SCENES = [
   scene('street', 'Street', 'Traffic', 'engine', {

@@ -10,7 +10,7 @@ export const sceneOf = (id) => SCENES.find((scene) => scene.id === id);
 export const camerasOf = (id) => CAMERAS.map((c) => (c.id === 'chase' && sceneOf(id).first ? { ...c, label: 'First person', phrase: sceneOf(id).first } : c));
 
 // The first style starts with its textures on. Each other style starts with no layers.
-const startOn = (look) => (look === LOOKS[0].id ? ['textures'] : []);
+const startOn = (look) => (look === LOOKS[0].id ? ['textures', 'pbr', 'grade'] : []);
 export const initialState = () => ({ scene: SCENES[0].id, look: LOOKS[0].id, camera: CAMERAS[0].id, on: startOn(LOOKS[0].id) });
 
 export const setLook = (state, id) => (lookOf(id) && id !== state.look ? { ...state, look: id, on: startOn(id) } : state);
