@@ -81,3 +81,16 @@ test('the moon is dim enough to stay a clear disc with glow on', () => {
   const core = new THREE.Color(moonOf('temple', 'night').core);
   expect(0.2126 * core.r + 0.7152 * core.g + 0.0722 * core.b).toBeLessThan(0.75); // the bloom starts at 0.82
 });
+
+test('the front wheel starts one track, and the back wheel runs in it', async () => {
+  const made = await marina();
+  made.update({ time: 1, dt: 0, moved: 1, camera: new THREE.Vector3(0, 3, 5) });
+  const tracks = made.world.getObjectByName('tracks'), m = new THREE.Matrix4();
+  const marks = Array.from({ length: tracks.count }, (_, i) => { tracks.getMatrixAt(i, m); return new THREE.Vector3().setFromMatrixPosition(m); });
+  const [front, back] = made.wheels.map((w) => w[1]);
+  expect(Math.min(...marks.map((p) => p.z))).toBeGreaterThanOrEqual(front);
+  expect(Math.min(...marks.map((p) => p.z))).toBeLessThan(front + 0.2); // it starts under the front wheel
+  expect(marks.filter((p) => p.z < back).length).toBeGreaterThan(5); // it shows between the wheels
+  expect(new Set(marks.map((p) => p.z.toFixed(2))).size).toBe(marks.length); // never two marks side by side
+  expect(Math.max(...marks.map((p) => Math.abs(p.x)))).toBeLessThan(0.05);
+});

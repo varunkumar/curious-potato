@@ -961,16 +961,16 @@ export default function create({ THREE, paint, kit }) {
   };
   pedal(0);
 
-  // Two thin tyre tracks in the sand behind the cycle. They move back with the ground.
-  const STEP = 0.14, MARKS = 90;
-  const tracks = instanced(world, M.track, new THREE.BoxGeometry(0.06, 0.004, 0.1), MARKS * 2, false);
+  // One tyre track in the sand. It starts at the front wheel, and the back wheel runs in it.
+  const STEP = 0.14, MARKS = 100;
+  const tracks = instanced(world, M.track, new THREE.BoxGeometry(0.07, 0.004, 0.11), MARKS, false);
   tracks.name = 'tracks';
   const roll = (moved) => {
-    for (let i = 0; i < MARKS * 2; i++) {
-      const side = i % 2 ? 1 : -1, k = floor(i / 2), z = BACK + 0.12 + k * STEP + (moved % STEP), ground = z - moved;
+    for (let k = 0; k < MARKS; k++) {
+      const z = FRONT + 0.04 + k * STEP + (moved % STEP), ground = z - moved;
       const fade = 1 - (k / MARKS) ** 2;
-      matrix.compose(at.set(side * 0.05 * sin(ground * 1.7), 0.022, z), turn.setFromEuler(euler.set(0, side * 0.08 * cos(ground * 1.7), 0)), size.set(fade, 1, 1));
-      tracks.setMatrixAt(i, matrix);
+      matrix.compose(at.set(0.02 * sin(ground * 1.7), 0.022, z), turn.setFromEuler(euler.set(0, 0.034 * cos(ground * 1.7), 0)), size.set(fade, 1, 1));
+      tracks.setMatrixAt(k, matrix);
     }
     tracks.instanceMatrix.needsUpdate = true;
   };
