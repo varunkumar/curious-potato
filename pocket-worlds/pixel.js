@@ -1,15 +1,18 @@
 // The last pass over the picture. It does every Screen effect of all the styles.
-const FLAGS = ['focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid', 'blueprint'];
+const FLAGS = ['focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid', 'blueprint', 'grade'];
 
 export const FINISH = {
   uniforms: {
     tDiffuse: { value: null }, pixel: { value: [1, 1] }, subject: { value: [0.5, 0.5] }, time: { value: 0 },
+    // The grade of the scene: a color for the shadows and one for the highlights.
+    shadowTint: { value: [1, 1, 1] }, lightTint: { value: [1, 1, 1] },
     ...Object.fromEntries(FLAGS.map((name) => [name, { value: 0 }])),
   },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform vec2 pixel, subject; uniform float time;
     uniform float ${FLAGS.join(', ')};
+    uniform vec3 shadowTint, lightTint;
     varying vec2 vUv;
     float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -44,6 +47,11 @@ export const FINISH = {
         c = sum / 11.0;
       }
       if (warm > 0.0) c = c * vec3(1.18, 1.0, 0.76) + vec3(0.04, 0.015, 0.0);
+      if (grade > 0.0) {
+        c *= mix(shadowTint, lightTint, smoothstep(0.08, 0.7, luma(c)));
+        c = (c - 0.5) * 1.1 + 0.5;
+        c = max(mix(vec3(luma(c)), c, 1.12), 0.0);
+      }
       if (cel > 0.0) { float l = max(luma(c), 0.001); c *= (floor(l * 3.5 + 0.5) / 3.5 + 0.06) / l; }
       if (bright > 0.0) c = clamp(mix(vec3(luma(c)), c, 1.65) * 1.05, 0.0, 1.0);
       if (dots > 0.0) {

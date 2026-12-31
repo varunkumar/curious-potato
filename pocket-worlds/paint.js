@@ -1,5 +1,6 @@
 // Every material of a scene comes from here, so that a style can change them all.
 import * as THREE from 'three';
+import { kindOf, mapsOfArt, tileOf } from './surfaces.js';
 
 export const boil = { amount: { value: 0 }, step: { value: 0 } }; // stop motion shapes
 
@@ -13,7 +14,19 @@ const grey = (color) => {
 export function createPaint(art) {
   const made = new Map();
   const textures = new Map();
-  let mode = {}; // { painted, night, plastic, clay, paper, blueprint, wire, xray }
+  let mode = {}; // { painted, night, pbr, plastic, clay, paper, blueprint, wire, xray }
+  const maps = new Map(); // PBR maps, one set for each picture or kind of surface
+  // A material with no picture and no known kind stays smooth, and so do lamps.
+  function pbrOf(material) {
+    const { map, glow } = material.userData;
+    if (!mode.pbr || !mode.painted || mode.blueprint || glow >= 1) return null;
+    const kind = kindOf(material.name) ?? (map ? kindOf(map) : null);
+    const canvas = map && material.map ? material.map.image : null;
+    const key = canvas ? `art:${map}:${kind}` : kind;
+    if (!key) return null;
+    if (!maps.has(key)) maps.set(key, canvas ? mapsOfArt(canvas, kind) : tileOf(kind));
+    return maps.get(key);
+  }
 
   function texture(name) {
     if (!textures.has(name)) {
@@ -45,6 +58,13 @@ export function createPaint(art) {
     material.metalness = mode.plastic ? 0.05 : 0;
     material.flatShading = !!mode.paper;
     material.wireframe = !!mode.wire;
+    const pbr = pbrOf(material);
+    material.normalMap = pbr?.normal ?? null;
+    material.roughnessMap = material.metalnessMap = pbr?.surface ?? null;
+    if (pbr) {
+      material.roughness = 1; // the map gives the value
+      material.metalness = pbr.metal;
+    }
     const see = mode.xray ? 0.35 : opacity;
     material.transparent = see < 1;
     material.opacity = see;
@@ -58,7 +78,7 @@ export function createPaint(art) {
 
   function material(name, { color = 0x999999, map = null, glow = 0, opacity = 1, shine = 0.25 } = {}) {
     if (!made.has(name)) {
-      const m = new THREE.MeshStandardMaterial({ side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
+      const m = new THREE.MeshStandardMaterial({ name, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
       m.userData = { color, map, glow, opacity, shine };
       m.onBeforeCompile = (shader) => {
         shader.uniforms.boilAmount = boil.amount;
@@ -82,6 +102,7 @@ export function createPaint(art) {
   const dispose = () => {
     for (const m of made.values()) m.dispose();
     for (const t of textures.values()) t?.dispose();
+    for (const { normal, surface } of maps.values()) { normal.dispose(); surface.dispose(); }
   };
 
   return { material, set, dispose };

@@ -24,8 +24,8 @@ test('the styles, scenes and cameras are the ones of the design', () => {
 });
 
 test('the page starts cinematic with textures on', () => {
-  expect(initialState()).toMatchObject({ look: 'cinematic', on: ['textures'] });
-  expect(setLook(setLook(initialState(), 'toon'), 'cinematic').on).toEqual(['textures']);
+  expect(initialState()).toMatchObject({ look: 'cinematic', on: ['textures', 'pbr', 'grade'] });
+  expect(setLook(setLook(initialState(), 'toon'), 'cinematic').on).toEqual(['textures', 'pbr', 'grade']);
 });
 
 test('a new style clears the layers, a new scene keeps them', () => {

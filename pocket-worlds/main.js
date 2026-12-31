@@ -10,7 +10,7 @@ import { createPanel } from './panel.js';
 import { SCENES } from './scenes/list.js';
 import { buildPrompt, initialState, lookOf, sceneOf, setCamera, setLook, setScene, toggleLayer } from './prompt.js';
 import { createStudioSound } from './sound.js';
-import { createPace } from './pace.js';
+import { createGate, createPace, isPhone, limitsFor } from './pace.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas[data-layer="gl"]');
@@ -21,6 +21,7 @@ const studioSound = createStudioSound();
 const sound = createSound({ onAudioChange: studioSound.attach });
 const spud = createSpud({ calm });
 const pace = createPace();
+const gate = createGate(limitsFor(isPhone()).fps);
 // A link can name a picture: ?scene=track&style=cinematic&on=textures,glow&camera=side
 function fromLink(query) {
   const asked = new URLSearchParams(query);
@@ -173,7 +174,9 @@ canvas.addEventListener('webglcontextrestored', start);
 const hush = () => studioSound.update(0, { audio: state.scene, speed: 0, quiet: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); }); // the loop stops there
 
-startLoop((dt) => {
+startLoop((tick) => {
+  const dt = gate(tick);
+  if (!dt) return;
   const { speed } = panel.values;
   if (!help.isOpen) {
     spud.update(dt);
