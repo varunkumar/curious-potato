@@ -44,6 +44,8 @@ surface (see `surfaces.js`), so name it for what it is: `brick`, `gold`, `plaste
 - Rich and realistic: many varied, detailed models. Use lathe, extrude, tube and rounded shapes, not only plain boxes.
 - Repeat props with changes of size, color and turn. Add small life: cables, plants, cloth, clutter, people or animals.
 - Draw detailed SVG art for faces, signs, ground and sky. Layer the depth: near, middle and far (see `list.js`).
+- A sky picture goes all around the camera. Do not put a moon, a sun or stars in it: `../sky.js` draws them.
+- A rider that drives a part (pedals, oars) needs the limbs that drive it. A vehicle on soft ground leaves a track.
 - The picture is a portrait phone screen. The bottom third is under the controls. Frame each camera for this.
 - With no layers on, the scene shows as grey shapes. With `textures` on, it must look finished.
 

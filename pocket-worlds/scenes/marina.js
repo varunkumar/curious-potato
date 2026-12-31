@@ -1,6 +1,7 @@
 // Chennai's Marina beach on an evening. The bicycle stays at the origin and the beach moves past it.
 // The sea is at -x. The shops, the beach road and the city are at +x.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { knee } from '../legs.js';
 
 const LENGTH = 54, AHEAD = 37; // the beach repeats after 54. New things start behind the headland.
 const TILE = 6; // the sand and water pictures repeat after 6
@@ -18,6 +19,8 @@ export default function create({ THREE, paint, kit }) {
   const rnd = (lo = 0, hi = 1) => { seed = (seed * 16807) % 2147483647; return lo + (hi - lo) * (seed / 2147483647); };
 
   const M = {
+    spudLeg: mat('spud-leg', 0xc48a52, { shine: 0.1 }),
+    track: mat('track', 0x7d5f3d, { shine: 0.02 }),
     sand: mat('sand', 0xdcb880, { map: 'sand', shine: 0.03 }),
     wet: mat('wet', 0x80603f, { opacity: 0.6, shine: 0.82 }),
     water: mat('water', 0x33808a, { map: 'water', shine: 0.72 }),
@@ -928,8 +931,49 @@ export default function create({ THREE, paint, kit }) {
   ring(crankShape, M.steel, 0.09, 0.012, 0.05, 0, 0, 0, PI / 2);
   for (const s of [-1, 1]) { crankShape.put(M.steel, bar([s * 0.08, 0, 0], [s * 0.09, s * 0.17, 0], 0.012, 5)); crankShape.put(M.black, B(0.1, 0.025, 0.07), s * 0.14, s * 0.17, 0); }
   const crank = crankShape.into();
+  crank.name = 'crank';
   crank.position.set(...CRANK);
   rider.add(crank);
+
+  // Spud's legs. The feet stay on the two pedals, and the knees follow.
+  const THIGH = 0.45, SHIN = 0.45, UP = V(0, 1, 0);
+  const limb = (r0, r1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 8), M.spudLeg); m.castShadow = true; rider.add(m); return m; };
+  const span = (mesh, a, b) => {
+    const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    mesh.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    mesh.scale.set(1, d.length(), 1);
+    mesh.quaternion.setFromUnitVectors(UP, d.normalize());
+  };
+  const legs = [-1, 1].map((s) => {
+    const foot = new THREE.Mesh(B(0.11, 0.06, 0.17), M.red);
+    foot.name = s < 0 ? 'foot-left' : 'foot-right';
+    rider.add(foot);
+    return { s, foot, thigh: limb(0.065, 0.05), shin: limb(0.05, 0.035) };
+  });
+  const pedal = (angle) => {
+    for (const { s, foot, thigh, shin } of legs) {
+      const at = [s * 0.14, CRANK[1] + s * 0.17 * cos(angle) + 0.035, CRANK[2] + s * 0.17 * sin(angle)];
+      const hip = [s * 0.12, 1.08, 0.18], bend = knee(hip, at, THIGH, SHIN);
+      foot.position.set(...at);
+      span(thigh, hip, bend);
+      span(shin, bend, at);
+    }
+  };
+  pedal(0);
+
+  // Two thin tyre tracks in the sand behind the cycle. They move back with the ground.
+  const STEP = 0.14, MARKS = 90;
+  const tracks = instanced(world, M.track, new THREE.BoxGeometry(0.06, 0.004, 0.1), MARKS * 2, false);
+  tracks.name = 'tracks';
+  const roll = (moved) => {
+    for (let i = 0; i < MARKS * 2; i++) {
+      const side = i % 2 ? 1 : -1, k = floor(i / 2), z = BACK + 0.12 + k * STEP + (moved % STEP), ground = z - moved;
+      const fade = 1 - (k / MARKS) ** 2;
+      matrix.compose(at.set(side * 0.05 * sin(ground * 1.7), 0.022, z), turn.setFromEuler(euler.set(0, side * 0.08 * cos(ground * 1.7), 0)), size.set(fade, 1, 1));
+      tracks.setMatrixAt(i, matrix);
+    }
+    tracks.instanceMatrix.needsUpdate = true;
+  };
 
   fine = false;
 
@@ -1020,6 +1064,8 @@ export default function create({ THREE, paint, kit }) {
     // The bicycle rolls and leans a little.
     for (const wheel of wheels) wheel.rotation.x = -(moved / R) % TAU;
     crank.rotation.x = (-moved * 0.9) % TAU;
+    pedal(crank.rotation.x);
+    roll(moved);
     rider.rotation.z = 0.022 * sin(time * 2.1);
     rider.rotation.y = 0.02 * sin(time * 1.05);
     rider.position.y = 0.008 * sin(moved * 2.7);
