@@ -25,6 +25,10 @@ Draw sign text in code. Generated text is often wrong.
 
 Shared style: "flat stylized illustration, warm colors, Indian city street, original design, no text, no logos".
 
+A sky must turn with the camera. Put its picture on a dome around the scene, not flat on the screen.
+Draw the moon, sun and stars in code, at fixed places, so that they keep their shape.
+Keep the moon dimmer than the bloom limit, or the glow hides its edge.
+
 | File | Size | Content |
 | --- | --- | --- |
 | `front-1.svg`, `front-2.svg`, `front-3.svg` | 512x768 | Three shop houses: shutter or open shop below, windows and balconies above, pipes, awning |

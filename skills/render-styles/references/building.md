@@ -26,3 +26,4 @@
 ## Check
 - Take screenshots at several moments, close up, and with every layer off.
 - Test on a real phone. A desktop screenshot does not show speed.
+- Animate cause and effect together: feet on pedals, hands on oars, tracks behind wheels.

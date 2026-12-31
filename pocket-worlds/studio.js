@@ -11,6 +11,7 @@ import { viewOf } from './camera.js';
 import { createDriver } from './driver.js';
 import { createBeams, createMirror, createRain, createSplashes } from './effects.js';
 import * as kit from './kit.js';
+import { drawDome, moonOf } from './sky.js';
 import { createHaze } from './haze.js';
 import { isPhone, limitsFor } from './pace.js';
 import { boil, createPaint } from './paint.js';
@@ -106,7 +107,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     now.mirror?.dispose();
     now.haze.dispose();
     now.paint.dispose();
-    for (const t of Object.values(now.skies)) t?.dispose();
+    for (const t of Object.values(now.skies)) { t?.flat.dispose(); t?.dome.dispose(); }
     now = null;
   }
 
@@ -144,9 +145,14 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
       const self = now;
       art(name).then((image) => {
         if (!image || now !== self) return;
-        const t = new THREE.CanvasTexture(image);
-        t.colorSpace = THREE.SRGBColorSpace;
-        self.skies[key] = t;
+        const flat = new THREE.CanvasTexture(image);
+        const canvas = document.createElement('canvas');
+        canvas.width = isPhone() ? 2048 : 4096;
+        canvas.height = canvas.width / 2;
+        const dome = new THREE.CanvasTexture(drawDome(canvas, image, moonOf(id, key), key === 'night'));
+        dome.mapping = THREE.EquirectangularReflectionMapping;
+        flat.colorSpace = dome.colorSpace = THREE.SRGBColorSpace;
+        self.skies[key] = { flat, dome };
         apply();
       });
     }
@@ -174,7 +180,8 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     if (has('wet')) now.wetNeeded = true;
     const backdrop = painted ? now.skies[night ? 'night' : 'day'] : null;
     const color = blueprint ? 0x12397a : night ? now.sky.night : painted ? (has('rain') ? 0x747b8c : now.sky.day) : 0xb4b8c2;
-    scene.background = backdrop ?? new THREE.Color(color);
+    now.backdrop = backdrop;
+    scene.background = backdrop?.dome ?? new THREE.Color(color);
     scene.fog = new THREE.Fog(color, ...(now.fog ?? [28, 60]));
     now.base.material.color.set(blueprint ? 0x0f2f66 : painted ? now.base_color : 0xa3a7b0);
     const soft = has('shadows');
@@ -275,6 +282,8 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     now.update({ time, dt: step, moved: gone, camera: local, night: has('glow') || has('evening'), first: !!view.first });
     now.rider.updateMatrixWorld();
     const camera = aim(view);
+    // A dome needs a perspective view. The isometric view shows the flat picture.
+    if (now.backdrop) scene.background = view.ortho ? now.backdrop.flat : now.backdrop.dome;
     const bumps = has('bounce') && !calm ? Math.sin(time * 11) * 0.035 + Math.max(0, Math.sin(time * 2.3)) ** 8 * 0.16 : 0;
     now.lift.visible = !view.first; // nobody sees their own body in the way
     now.lift.position.y = lift + bumps;
