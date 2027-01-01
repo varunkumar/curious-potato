@@ -1,22 +1,22 @@
 import { expect, test } from 'vitest';
 import { buildPrompt, initialState, looksFor, setLook, setScene } from '../../pocket-worlds/prompt.js';
-import { offsetOf, SHEETS, TILE } from '../../pocket-worlds/flat/marina.js';
+import { TILE } from '../../pocket-worlds/flat/kit.js';
+import { layoutOf, offsetOf } from '../../pocket-worlds/flat/studio.js';
+import { SCENES } from '../../pocket-worlds/scenes/list.js';
 import { paintShape } from '../../pocket-worlds/flat/media.js';
+import { paintRider } from '../../pocket-worlds/flat/spud.js';
 
 const marina = () => setScene(initialState(), 'marina');
 
 test('only a scene with flat sheets offers the flat styles', () => {
   const ids = (scene) => looksFor(scene).map((l) => l.id);
   expect(ids('marina')).toEqual(expect.arrayContaining(['collage', 'watercolor', 'cinematic']));
-  expect(ids('street')).not.toContain('collage');
-  expect(setLook(initialState(), 'collage').look).toBe('cinematic');
+  expect(ids('street')).toContain('watercolor');
   expect(setLook(marina(), 'collage').look).toBe('collage');
 });
 
-test('a flat style ends when the next scene has no flat sheets', () => {
-  const next = setScene(setLook(marina(), 'watercolor'), 'street');
-  expect(next.look).toBe('cinematic');
-  expect(next.on).toEqual(initialState().on);
+test('a flat style stays when the next scene is picked', () => {
+  expect(setScene(setLook(marina(), 'watercolor'), 'street').look).toBe('watercolor');
 });
 
 test('the prompt of a flat style names a flat view, not a 3D camera', () => {
@@ -26,13 +26,39 @@ test('the prompt of a flat style names a flat view, not a 3D camera', () => {
   expect(text).not.toContain('Three.js');
 });
 
-test('Marina has sheets from far to near, and near sheets move more', () => {
-  expect(SHEETS.length).toBeGreaterThanOrEqual(6);
-  const depths = SHEETS.map((s) => s.depth);
-  expect(depths).toEqual([...depths].sort((a, b) => a - b));
-  for (const sheet of SHEETS) expect(sheet.shapes.length).toBeGreaterThan(0);
+test('a near sheet moves more than a far sheet, and repeats with its tile', () => {
   expect(offsetOf(0.2, 500)).toBeLessThan(offsetOf(1, 500));
   expect(offsetOf(1, TILE + 5)).toBe(offsetOf(1, 5));
+  expect(offsetOf(1, 4805, 4800)).toBe(5);
+});
+
+const EFFECTS = ['surge', 'ring', 'rise', 'fall', 'cross', 'hop'];
+test.each(SCENES.map((s) => s.id))('%s has a flat layout that the renderer can draw', async (id) => {
+  const layout = await layoutOf(id);
+  expect(layout, 'a file in pocket-worlds/flat/scenes').toBeDefined();
+  expect(layout.sheets.length).toBeGreaterThanOrEqual(6);
+  const depths = layout.sheets.map((s) => s.depth);
+  expect(depths).toEqual([...depths].sort((a, b) => a - b));
+  expect(layout.sheets.map((s) => s.id)).toContain('path');
+  const all = [...layout.sheets, ...layout.puppets ?? []].flatMap((s) => s.shapes);
+  for (const { color, points } of all) {
+    expect(color).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(points.length).toBeGreaterThan(2);
+    expect(points.flat().every(Number.isFinite)).toBe(true);
+  }
+  for (const p of layout.puppets ?? []) expect(layout.sheets.map((s) => s.id)).toContain(p.on);
+  expect(layout.sky.day).toHaveLength(2);
+  expect(layout.sky.evening).toHaveLength(2);
+  expect(layout.ground).toMatch(/^#/);
+  expect(layout.ride.paint).toBeTypeOf('function');
+  expect(layout.actions.length).toBeGreaterThanOrEqual(2);
+  for (const { label, effect } of layout.actions) {
+    expect(label).toBeTruthy();
+    expect(EFFECTS).toContain(effect.type);
+  }
+  const { ctx, done } = recorder();
+  paintRider(ctx, layout.ride, { medium: 'collage', on: ['torn'], spin: 1, clock: 1, blink: false, eyeX: 0, eyeY: 0 });
+  expect(done.length).toBeGreaterThan(10);
 });
 
 // A canvas context that records what is filled and stroked.

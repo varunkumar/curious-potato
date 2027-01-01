@@ -58,6 +58,5 @@ Screenshot it with the script that the task names.
 
 ## Flat pictures
 
-- A scene with `flat: true` in `list.js` also offers the flat styles. Its sheets are in `../flat/`.
-- `../flat/marina.js` holds the shapes, `media.js` paints them, and `studio.js` moves the sheets.
-- Marina is the only flat scene today. The flat studio imports its file directly.
+- A scene with `flat: true` in `list.js` also offers the flat styles.
+- Each scene has a second layout for them. Read [`../flat/README.md`](../flat/README.md).
