@@ -56,6 +56,15 @@ export function createSplashes(wheels) {
   return { group, update };
 }
 
+// A lamp on the ride is a few steps from the camera. At street strength it hides the ride in its own glow.
+const OWN = 0.9;
+export function dimOwnLamps(rider) {
+  rider.traverse((part) => {
+    const data = part.material?.userData;
+    if (data?.glow > OWN) data.glow = OWN;
+  });
+}
+
 export function createBeams(lamps) {
   const group = new THREE.Group();
   const cone = new THREE.ConeGeometry(1.5, 7, 24, 1, true).translate(0, -3.5, 0).rotateX(Math.PI / 2);

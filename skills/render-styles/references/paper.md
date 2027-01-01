@@ -10,8 +10,10 @@ Quality: "many stacked paper sheets, clean cut shapes, small folded details".
 | Light | "soft drop shadows between paper layers" | sheets float above each other |
 | Motion | "paper puppets that move" | more things move around the driver |
 | Motion | "rain made of hanging paper strips" | short pale strips fall |
-| Screen | "visible paper grain and fibres" | a fine texture covers each sheet |
+| Screen | "paper grain and fibres that differ on each sheet" | two sheets next to each other show different grain |
 | Screen | "torn white paper edges around each shape" | shapes get a rough pale border |
+
+Give each material its own grain size, strength and fibre angle. One grain over the whole view flattens the layers.
 
 ## Notes
 

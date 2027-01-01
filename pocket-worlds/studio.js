@@ -9,10 +9,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { artOf } from './art.js';
 import { viewOf } from './camera.js';
 import { createDriver } from './driver.js';
-import { createBeams, createMirror, createRain, createSplashes } from './effects.js';
+import { createBeams, createMirror, createRain, createSplashes, dimOwnLamps } from './effects.js';
 import * as kit from './kit.js';
 import { drawDome, moonOf } from './sky.js';
 import { createHaze } from './haze.js';
+import { grain } from './grain.js';
 import { isPhone, limitsFor } from './pace.js';
 import { boil, createPaint } from './paint.js';
 import { SCENES } from './scenes/list.js';
@@ -48,7 +49,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
   const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 90);
   const composer = new EffectComposer(renderer);
   const main = new RenderPass(scene, perspective);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.5, 0.82);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.4, 0.88);
   const output = new OutputPass();
   const finish = new ShaderPass(FINISH);
   for (const pass of [main, bloom, output, finish]) composer.addPass(pass);
@@ -70,7 +71,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
   const zoom = (factor) => { hand.zoom = clamp(hand.zoom * factor, 0.45, 2.2); };
   const center = () => Object.assign(hand, { turn: 0, tilt: 0, zoom: 1 });
   // The sliders. Angles come in degrees. They add to what a finger did.
-  let tuned = { brightness: 1, sun: 0, glow: 0.75, zoom: 1, turn: 0, tilt: 0 };
+  let tuned = { brightness: 1, sun: 0, glow: 0.45, zoom: 1, turn: 0, tilt: 0 };
   const RAD = Math.PI / 180;
   function tune(values) {
     tuned = { ...tuned, ...values };
@@ -136,7 +137,8 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     root.add(base);
     if (mirror) root.add(mirror);
     root.updateMatrixWorld(true);
-    const haze = createHaze([made.world, made.rider, made.others]);
+    dimOwnLamps(made.rider);
+    const haze = createHaze([made.world, made.others]); // no halo on the ride
     root.add(haze.mesh);
     scene.add(root);
     now = { ...made, root, base, base_color: made.base, lift, paint, splashes, beams, mirror, haze, grade: SCENES.find((s) => s.id === id).grade, skies: {} };
@@ -194,6 +196,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     scene.environmentIntensity = night ? 0.18 : 0.45;
     renderer.toneMappingExposure = tuned.brightness;
     bloom.enabled = has('glow');
+    grain.kind.value = has('grain') ? (has('cutout') || state.look === 'paper' ? 1 : 2) : 0;
     now.others.visible = has('traffic');
     now.props.visible = has('props');
     rain.group.visible = has('rain');
@@ -278,6 +281,7 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     const time = has('steps') ? Math.floor(clock * 12) / 12 : clock;
     const gone = has('steps') ? Math.floor(clock * 12) / 12 * SPEED : moved;
     boil.step.value = Math.floor(clock * 12);
+    grain.time.value = calm ? 0 : clock;
 
     const view = handled(viewOf(state.camera, calm ? 0 : time, now));
     const local = eye.set(...view.position).clone();

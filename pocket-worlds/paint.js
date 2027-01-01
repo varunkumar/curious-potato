@@ -1,5 +1,6 @@
 // Every material of a scene comes from here, so that a style can change them all.
 import * as THREE from 'three';
+import { addGrain, grainOf } from './grain.js';
 import { kindOf, mapsOfArt, tileOf } from './surfaces.js';
 
 export const boil = { amount: { value: 0 }, step: { value: 0 } }; // stop motion shapes
@@ -81,6 +82,7 @@ export function createPaint(art) {
       const m = new THREE.MeshStandardMaterial({ name, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
       m.userData = { color, map, glow, opacity, shine };
       m.onBeforeCompile = (shader) => {
+        addGrain(shader, grainOf(name));
         shader.uniforms.boilAmount = boil.amount;
         shader.uniforms.boilStep = boil.step;
         shader.vertexShader = `uniform float boilAmount; uniform float boilStep;\n${shader.vertexShader}`.replace(

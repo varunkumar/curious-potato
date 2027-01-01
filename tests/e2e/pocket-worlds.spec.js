@@ -58,6 +58,17 @@ for (const scene of SCENES) {
   });
 }
 
+test('each label in the pane stays on one line', async ({ page }) => {
+  await open(page);
+  await tap(folder(page, 'Controls'));
+  for (const title of ['Style', 'Layers', 'Light', 'Camera', 'Motion']) await tap(folder(page, title));
+  await page.waitForTimeout(400);
+  const broken = await page.locator('.pane .tp-lblv_l').evaluateAll((labels) => labels
+    .filter((el) => el.offsetParent && (el.scrollWidth > el.clientWidth || el.getClientRects()[0].height > 40))
+    .map((el) => el.textContent));
+  expect(broken).toEqual([]);
+});
+
 test('a finger turns the view and Reset puts the sliders back', async ({ page, isMobile }) => {
   const errors = await open(page);
   await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
