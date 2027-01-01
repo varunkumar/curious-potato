@@ -1,5 +1,5 @@
 // The last pass over the picture. It does every Screen effect of all the styles.
-const FLAGS = ['focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid', 'blueprint', 'grade'];
+const FLAGS = ['focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid', 'blueprint', 'grade', 'bars'];
 
 export const FINISH = {
   uniforms: {
@@ -78,6 +78,8 @@ export const FINISH = {
         float ray = hash(vec2(floor(atan(away.y, away.x) * 60.0), floor(time * 14.0)));
         c = mix(c, vec3(1.0), step(0.83, ray) * smoothstep(0.28, 0.55, length(away)) * 0.85);
       }
+      // Cinema framing. A fixed limit keeps a tall screen usable.
+      if (bars > 0.0 && abs(vUv.y - 0.5) > 0.5 - clamp((1.0 - pixel.y / pixel.x / 2.39) / 2.0, 0.06, 0.11)) c = vec3(0.0);
       gl_FragColor = vec4(c, 1.0);
     }`,
 };

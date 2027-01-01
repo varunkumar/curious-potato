@@ -5,6 +5,7 @@
 | "chase camera that follows close behind the subject" | show speed |
 | "side tracking shot that moves beside the subject" | show a character |
 | "low hero shot that looks up at the subject from ground level, wide lens" | make a subject look big |
+| "high three-quarter view that looks down on the subject like a model on a table, long lens" | show a toy world |
 | "top-down view that looks straight down on the layout" | show the plan of a place |
 | "isometric view, fixed tilt, orthographic with no perspective" | show a map or a tiny city |
 | "slow orbit that circles around the subject" | reveal one thing |

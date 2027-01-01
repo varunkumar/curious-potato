@@ -23,6 +23,12 @@ Quality: "rich, realistic detail: bevelled edges, many small props, weathered te
 | Screen | "warm late-afternoon color grade" | the light turns golden |
 | Screen | "cinematic color grading with a different color for shadows and highlights" | shadows and highlights take different colors |
 | Screen | "fine film grain" | a fine texture covers the view |
+| Screen | "wide cinema framing with black bars above and below" | a black bar covers the top and the bottom |
+
+## Start set
+
+A night scene, a low hero camera, glow, haze, soft shadows, shallow focus, black bars and a teal and orange grade.
+Add planar reflections when the ground is paved. This set keeps it apart from a miniature.
 
 ## Notes
 
