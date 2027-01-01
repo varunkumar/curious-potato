@@ -28,3 +28,7 @@
 ## Scene description order
 
 Say what is near, what is in the middle and what is far. Then say where the camera is and what it follows.
+
+## Flat pictures
+
+A flat style has one view: "flat side view of layered sheets; the view pans, and near sheets move more than far sheets".

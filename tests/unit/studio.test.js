@@ -17,7 +17,7 @@ import { WET } from '../../pocket-worlds/wet.js';
 const skill = (name) => readFileSync(`skills/render-styles/${name}`, 'utf8');
 
 test('the styles, scenes and cameras are the ones of the design', () => {
-  expect(LOOKS.map((l) => l.id)).toEqual(['cinematic', 'miniature', 'pixel', 'paper', 'stopmotion', 'toon', 'blueprint']);
+  expect(LOOKS.map((l) => l.id)).toEqual(['cinematic', 'miniature', 'pixel', 'paper', 'stopmotion', 'toon', 'blueprint', 'collage', 'watercolor']);
   expect(SCENES.map((s) => s.id)).toEqual(['street', 'track', 'backwater', 'hill', 'market', 'train', 'safari', 'temple', 'marina', 'entry', 'cricket', 'chepauk']);
   for (const look of LOOKS) for (const l of look.layers) expect(GROUPS.map((g) => g.id)).toContain(l.group);
   expect(CAMERAS.map((c) => c.id)).toEqual(['chase', 'side', 'low', 'high', 'top', 'iso', 'orbit']);

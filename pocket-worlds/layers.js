@@ -10,6 +10,9 @@ const look = (id, name, phrase, quality, layers, start) => ({ id, name, phrase, 
 const focus = layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft');
 const others = (phrase) => layer('motion', 'traffic', 'Others', phrase, 'more things move around the driver');
 
+// A flat style draws 2D sheets, not a 3D scene. Only a scene with flat sheets offers it.
+const flatLook = (id, name, phrase, quality, layers, on) => ({ ...look(id, name, phrase, quality, layers, { camera: 'flat', on }), flat: true });
+
 export const LOOKS = [
   look('cinematic', 'Cinematic', 'real-time cinematic 3D, a monsoon night', 'rich, realistic detail: bevelled edges, many small props, weathered textures, contact shadows', [
     layer('surfaces', 'textures', 'Textures', 'detailed texture mapping on the ground, structures and props', 'grey shapes become a place'),
@@ -80,4 +83,19 @@ export const LOOKS = [
     layer('screen', 'grid', 'Drafting grid', 'a drafting grid over the drawing', 'thin squares cover the view'),
     layer('screen', 'labels', 'Labels', 'map labels over places', 'small name tags stay readable'),
   ]),
+  flatLook('collage', 'Paper collage', 'flat paper collage, cut and torn sheets glued in layers', 'many clean cut pieces, strong shapes, hand-made details', [
+    layer('shapes', 'tape', 'Tape and stitches', 'strips of tape and small stitches that hold the pieces', 'tape holds tall pieces and a stitched line runs along the ground'),
+    layer('surfaces', 'fibre', 'Paper fibre', 'paper fibre texture that differs on each sheet', 'two sheets next to each other show different fibres'),
+    layer('surfaces', 'torn', 'Torn edges', 'torn white paper edges around each shape', 'shapes get a rough pale border'),
+    layer('light', 'shadows', 'Layer shadows', 'soft drop shadows between paper layers', 'sheets float above each other'),
+    layer('light', 'evening', 'Evening', 'evening time of day with lit windows', 'the sky darkens and windows light up'),
+    others('paper puppets that move'),
+  ], ['tape', 'fibre', 'torn', 'shadows', 'traffic']),
+  flatLook('watercolor', 'Watercolor', 'hand-painted watercolor picture in flat layers', 'soft washes, light paper showing through, loose edges', [
+    layer('surfaces', 'paper', 'Cold press paper', 'cold press watercolor paper with a visible tooth', 'a fine grain shows in every wash'),
+    layer('surfaces', 'pigment', 'Pigment edges', 'pigment that gathers in a darker line at the edge of each wash', 'each shape has a deeper rim'),
+    layer('surfaces', 'bleed', 'Bleeding color', 'wet colors that bleed past their edges', 'soft color spreads outside the shapes'),
+    layer('light', 'evening', 'Evening', 'evening time of day with lit windows', 'the sky darkens and windows light up'),
+    others('painted figures that move'),
+  ], ['paper', 'pigment', 'bleed', 'traffic']),
 ];

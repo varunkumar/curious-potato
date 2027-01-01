@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LOOKS } from '../../pocket-worlds/layers.js';
+import { looksFor } from '../../pocket-worlds/prompt.js';
 import { SCENES } from '../../pocket-worlds/scenes/list.js';
 import { buildPrompt, initialState, toggleLayer } from '../../pocket-worlds/prompt.js';
 
@@ -46,7 +46,7 @@ for (const scene of SCENES) {
     const errors = await open(page, { query: `?scene=${scene.id}` });
     await expect(page.locator('body')).toHaveAttribute('data-view', 'gl');
     await tap(folder(page, 'Controls'));
-    for (const look of LOOKS) {
+    for (const look of looksFor(scene.id)) {
       await pick(page, 'Style', look.name);
       await page.waitForTimeout(100);
       await page.evaluate(() => document.querySelectorAll('.pane input[type="checkbox"]').forEach((b) => b.click()));
@@ -141,4 +141,20 @@ test('the controls do not cover the corner buttons on a narrow phone', async ({ 
     }).map((el) => el.textContent.trim().slice(0, 20));
   });
   expect(covered).toEqual([]);
+});
+
+test('Marina draws flat sheets for a flat style, and the 3D controls go away', async ({ page }) => {
+  const errors = await open(page, { query: '?scene=marina&style=collage' });
+  await expect(page.locator('body')).toHaveAttribute('data-paint', 'flat');
+  await expect(page.locator('canvas[data-layer="flat"]')).toBeVisible();
+  await expect(page.locator('canvas[data-layer="gl"]')).toBeHidden();
+  await tap(folder(page, 'Controls'));
+  await expect(folder(page, 'Light')).toBeVisible();
+  await tap(folder(page, 'Camera'));
+  await expect(row(page, 'View')).toHaveCount(0);
+  await expect(row(page, 'Distance')).toBeVisible();
+  await tap(folder(page, 'Style'));
+  await pick(page, 'Style', 'Cinematic');
+  await expect(page.locator('body')).toHaveAttribute('data-paint', 'gl');
+  expect(errors).toEqual([]);
 });

@@ -14,6 +14,7 @@ import { createGate, createPace, isPhone, limitsFor } from './pace.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas[data-layer="gl"]');
+const flatCanvas = $('canvas[data-layer="flat"]');
 const labels = $('.labels');
 const sheet = $('.sheet');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +33,12 @@ function fromLink(query) {
   return next;
 }
 let state = fromLink(location.search);
-let studio = null;
+let studio = null; // the 3D one, when the browser can show it
+let flat = null; // the 2D one, made at the first flat style
+let loadingFlat = false;
+const isFlat = () => !!lookOf(state.look).flat;
+const current = () => (isFlat() ? flat : studio);
+const surface = () => (isFlat() ? flatCanvas : canvas);
 let time = 0;
 let lacks = []; // layers that this scene cannot show
 const shownState = () => ({ ...state, on: state.on.filter((id) => !lacks.includes(id)) });
@@ -50,8 +56,8 @@ const panel = createPanel($('.pane'), {
   style: (id) => change(setLook(state, id)),
   camera: (id) => change(setCamera(state, id)),
   layer: (id) => { change(toggleLayer(state, id)); spud.react(); },
-  tune: () => studio?.tune(panel.values),
-  reset: () => { studio?.tune(panel.values); studio?.center(); },
+  tune: () => current()?.tune(panel.values),
+  reset: () => { current()?.tune(panel.values); current()?.center(); },
 });
 // The pane is made again when its rows change. This waits for its own event to end.
 const relist = () => queueMicrotask(() => panel.show(state, { others: sceneOf(state.scene).others, lacks }));
@@ -66,10 +72,31 @@ function markScene() {
 function change(next) {
   if (next === state) return;
   const rows = next.look !== state.look || next.scene !== state.scene;
+  const wasFlat = isFlat();
   state = next;
   if (rows) { markScene(); relist(); }
-  studio?.setState(state);
+  if (wasFlat === isFlat()) current()?.setState(state);
+  else swap();
 }
+
+// Shows the canvas of the style, and gives its studio the state.
+async function swap() {
+  document.body.dataset.paint = isFlat() ? 'flat' : 'gl';
+  if (isFlat()) {
+    labels.hidden = true;
+    if (!flat && !loadingFlat) {
+      loadingFlat = true;
+      const { createFlatStudio } = await import('./flat/studio.js');
+      flat = createFlatStudio(flatCanvas, { onScene: (made) => { flatActions = made.actions; if (isFlat()) showActions(made); } });
+      loadingFlat = false;
+    } else if (flat) showActions({ actions: flatActions });
+  } else if (solid) showActions(solid);
+  fit();
+  current()?.setState(state);
+  current()?.tune(panel.values);
+}
+let flatActions = [];
+let solid = null; // what the 3D scene offers
 
 $('.grid').replaceChildren(...SCENES.map((s) => {
   const b = button(s.name, () => { change(setScene(state, s.id)); scenes.close(); });
@@ -102,7 +129,7 @@ own.addEventListener('input', () => { result.value = buildPrompt(shownState(), o
 $('.copy').addEventListener('click', () => { dialog.showModal(); copy(); });
 // The buttons of a scene. The scene moves things, and the studio makes the sound.
 function showActions(made) {
-  lacks = [!made.ground?.paved && 'wet', !made.wheels?.length && 'splashes', !made.lamps?.length && 'beams'].filter(Boolean);
+  lacks = isFlat() ? [] : [!made.ground?.paved && 'wet', !made.wheels?.length && 'splashes', !made.lamps?.length && 'beams'].filter(Boolean);
   relist();
   $('.acts').replaceChildren(...(made.actions ?? []).map(({ label, sound: name, run }) => button(label, () => {
     run();
@@ -114,21 +141,23 @@ function showActions(made) {
 // One finger turns the view, two fingers or the mouse wheel zoom, a double tap puts it back.
 const fingers = new Map();
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-canvas.addEventListener('pointerdown', (event) => {
-  canvas.setPointerCapture(event.pointerId);
-  fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-});
-canvas.addEventListener('pointermove', (event) => {
-  const last = fingers.get(event.pointerId);
-  if (!last) return;
-  const before = fingers.size === 2 ? spread() : 0;
-  fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (fingers.size === 2) studio?.zoom(before / Math.max(1, spread()));
-  else studio?.drag(event.clientX - last.x, event.clientY - last.y);
-});
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (event) => fingers.delete(event.pointerId));
-canvas.addEventListener('wheel', (event) => { event.preventDefault(); studio?.zoom(Math.exp(event.deltaY * 0.001)); }, { passive: false });
-canvas.addEventListener('dblclick', () => studio?.center());
+for (const view of [canvas, flatCanvas]) {
+  view.addEventListener('pointerdown', (event) => {
+    view.setPointerCapture(event.pointerId);
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  });
+  view.addEventListener('pointermove', (event) => {
+    const last = fingers.get(event.pointerId);
+    if (!last) return;
+    const before = fingers.size === 2 ? spread() : 0;
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.size === 2) current()?.zoom(before / Math.max(1, spread()));
+    else current()?.drag(event.clientX - last.x, event.clientY - last.y);
+  });
+  for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, (event) => fingers.delete(event.pointerId));
+  view.addEventListener('wheel', (event) => { event.preventDefault(); current()?.zoom(Math.exp(event.deltaY * 0.001)); }, { passive: false });
+  view.addEventListener('dblclick', () => current()?.center());
+}
 
 $('.horn').addEventListener('click', () => { studioSound.horn(); spud.react(); });
 
@@ -136,13 +165,13 @@ mountButtons(sound);
 const help = mountHelp({ ...HELP });
 mountShare({
   name: 'Pocket Worlds',
-  capture: () => (studio ? [canvas] : []),
+  capture: () => (current() ? [surface()] : []),
   caption: () => `${sceneOf(state.scene).name}, ${lookOf(state.look).name}`,
 });
 
 const side = matchMedia('(min-width: 900px)'); // the panel is at the side there, so it hides nothing
-const fit = () => studio?.resize(canvas.clientWidth, canvas.clientHeight, side.matches ? 0 : sheet.offsetHeight);
-new ResizeObserver(fit).observe(canvas);
+const fit = () => current()?.resize(surface().clientWidth, surface().clientHeight, side.matches ? 0 : sheet.offsetHeight);
+for (const view of [canvas, flatCanvas]) new ResizeObserver(fit).observe(view);
 new ResizeObserver(fit).observe(sheet);
 
 async function start() {
@@ -152,11 +181,9 @@ async function start() {
     const [{ createStudio }, { createBody }] = await Promise.all([import('./studio.js'), import('../shared/spud-3d.js')]);
     const spudBody = createBody();
     if (!spudBody) return; // no 3D Spud, so no 3D scene
-    studio = createStudio(canvas, { spudBody, labels, onScene: showActions, sfx: (name) => studioSound.cue?.(name) });
-    fit();
-    studio.setState(state);
-    studio.tune(panel.values);
+    studio = createStudio(canvas, { spudBody, labels, onScene: (made) => { solid = made; if (!isFlat()) showActions(made); }, sfx: (name) => studioSound.cue?.(name) });
     document.body.dataset.view = 'gl';
+    if (!isFlat()) swap();
   } catch (error) {
     console.warn('Pocket Worlds stays flat:', error);
     studio = null;
@@ -170,6 +197,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
   labels.hidden = true;
 });
 canvas.addEventListener('webglcontextrestored', start);
+if (isFlat()) swap(); // a flat picture needs no 3D graphics
 
 const hush = () => studioSound.update(0, { audio: state.scene, speed: 0, quiet: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); }); // the loop stops there
@@ -185,9 +213,10 @@ startLoop((tick) => {
   const strain = state.on.includes('jump') && time % 6 < 1.1 ? 1 : state.on.includes('bounce') ? Math.max(0, Math.sin(time * 2.3)) ** 8 : 0;
   studioSound.update(dt, { audio: state.scene, speed: calm ? 0 : speed, rain: state.on.includes('rain'), quiet: help.isOpen || document.hidden, strain });
   if (state.on.includes('splashes') && speed && !calm && Math.random() < dt * 1.5) studioSound.cue('puddle');
-  if (!studio) return;
+  const shown = current();
+  if (!shown) return;
   const { eyeX, eyeY, blink, bounce } = spud.state;
-  studio.render({ dt: help.isOpen ? 0 : dt, calm, pose: { eyeX, eyeY, blink, happy: Math.abs(bounce) }, speed });
-  if (pace(performance.now())) studio.soften();
+  shown.render({ dt: help.isOpen ? 0 : dt, calm, pose: { eyeX, eyeY, blink, happy: Math.abs(bounce) }, speed });
+  if (pace(performance.now())) shown.soften();
 });
 start();

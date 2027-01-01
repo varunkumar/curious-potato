@@ -71,6 +71,8 @@ Three rules make the parts fit together:
 | A retro look, a tiny city | [pixel](references/pixel.md) |
 | A cube-built world, object or logo | [isometric voxel](references/voxel.md) |
 | A craft diorama, a story book | [paper art](references/paper.md) |
+| A flat layered paper picture | [paper collage](references/collage.md) |
+| A soft hand-painted picture | [watercolor](references/watercolor.md) |
 | A hand-made animated set | [stop motion](references/stopmotion.md) |
 | A comic or cartoon | [toon](references/toon.md) |
 | To show how it is built | [blueprint](references/blueprint.md) |
