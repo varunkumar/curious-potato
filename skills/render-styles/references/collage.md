@@ -23,3 +23,6 @@ The camera is "flat side view of layered sheets; the view pans, and near sheets 
 - Draw each sheet once into its own canvas. In each frame, only move it. Figures that move get their own small canvas.
 - A sheet that repeats needs a shape that fits: the left edge meets the right edge.
 - Do not offer camera angles, sun direction or bloom. A flat picture cannot show them.
+- In the evening, darken the moving subject with the same colour as the sheets. Paint lit windows after that.
+- Indoors, build the wall around the windows, so that the sky shows day and night.
+- Judge each scene on a narrow screen also. Only a small part of the width shows there.

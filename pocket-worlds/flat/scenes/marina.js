@@ -1,39 +1,7 @@
-// Marina Beach as flat sheets. The units are those of a picture 900 high; the picture repeats each TILE.
-import { random } from './media.js';
+// Marina Beach as flat sheets.
+import { band, box, building, cloud, cut, HEIGHT, oval, palm, PATH, person, random, TILE } from '../kit.js';
+import { cycle } from '../cycle.js';
 
-export const TILE = 1600;
-export const HEIGHT = 900;
-export const PATH = 760; // the line that the wheels roll on
-export const SKY = { day: ['#7fc4e8', '#fbe3b8'], evening: ['#1c2450', '#c2657a'] };
-export const GROUND = '#e3bd7c'; // below the picture
-
-// How far a sheet at this depth has moved.
-export const offsetOf = (depth, gone) => (((gone * depth) % TILE) + TILE) % TILE;
-
-const cut = (color, points, more) => ({ color, points, ...more });
-const box = (color, x, y, w, h, more) => cut(color, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], more);
-const oval = (color, x, y, rx, ry, more) => cut(color, Array.from({ length: 14 }, (_, i) => [x + Math.cos((i / 14) * Math.PI * 2) * rx, y + Math.sin((i / 14) * Math.PI * 2) * ry]), more);
-// A strip of land or water. The wave on its top repeats with the tile.
-function band(color, top, bottom, wave, turns, more) {
-  const points = [];
-  for (let i = 0; i <= 40; i += 1) points.push([-40 + (i * (TILE + 80)) / 40, top + Math.sin(((-40 + (i * (TILE + 80)) / 40) / TILE) * Math.PI * 2 * turns) * wave]);
-  points.push([TILE + 40, bottom], [-40, bottom]);
-  return cut(color, points, more);
-}
-
-function cloud(x, y, s) {
-  return [oval('#fdf8ef', x - 40 * s, y + 8 * s, 40 * s, 22 * s), oval('#fdf8ef', x + 40 * s, y + 10 * s, 46 * s, 20 * s), oval('#ffffff', x, y, 48 * s, 32 * s)];
-}
-function building(x, base, w, h, color, seed) {
-  const next = random(seed);
-  const shapes = [box(color, x, base - h, w, h), box('#9a5b43', x - 5, base - h - 10, w + 10, 12)];
-  for (let row = 0; row < Math.floor((h - 20) / 30); row += 1) {
-    for (let col = 0; col < Math.floor((w - 12) / 26); col += 1) {
-      shapes.push(box('#5d6f86', x + 12 + col * 26, base - h + 14 + row * 30, 12, 16, { lit: next() > 0.5 }));
-    }
-  }
-  return shapes;
-}
 function lighthouse(x, base) {
   const shapes = [cut('#f6f1e6', [[x - 34, base], [x - 20, base - 270], [x + 20, base - 270], [x + 34, base]], { tape: true })];
   for (let i = 0; i < 3; i += 1) {
@@ -43,33 +11,12 @@ function lighthouse(x, base) {
   shapes.push(box('#333d52', x - 28, base - 284, 56, 14), box('#ffd971', x - 16, base - 318, 32, 34, { lit: true }), cut('#c8412f', [[x - 24, base - 318], [x, base - 352], [x + 24, base - 318]]));
   return shapes;
 }
-function palm(x, base, s, seed) {
-  const next = random(seed);
-  const lean = (next() - 0.5) * 50 * s, top = base - 180 * s;
-  const shapes = [cut('#8a5a34', [[x - 9 * s, base], [x - 5 * s + lean, top], [x + 5 * s + lean, top], [x + 9 * s, base]])];
-  for (let i = 0; i < 6; i += 1) {
-    const a = Math.PI * (1.05 + i * 0.18), len = (80 + next() * 30) * s;
-    const tip = [x + lean + Math.cos(a) * len, top + Math.sin(a) * len * 0.6 + 26 * s];
-    const mid = [x + lean + Math.cos(a) * len * 0.55, top + Math.sin(a) * len * 0.75];
-    shapes.push(cut(i % 2 ? '#2f7d46' : '#3f9656', [[x + lean, top], [mid[0], mid[1] - 10 * s], tip, [mid[0], mid[1] + 14 * s]]));
-  }
-  shapes.push(oval('#6b4a23', x + lean - 7 * s, top + 8 * s, 8 * s, 9 * s), oval('#6b4a23', x + lean + 8 * s, top + 9 * s, 8 * s, 9 * s));
-  return shapes;
-}
 function umbrella(x, base, s, color, other) {
   const y = base - 90 * s;
   return [
     box('#6e4b2c', x - 3 * s, y, 6 * s, 90 * s),
     cut(color, [[x - 70 * s, y + 12 * s], [x - 50 * s, y - 20 * s], [x, y - 38 * s], [x + 50 * s, y - 20 * s], [x + 70 * s, y + 12 * s]], { tape: true }),
     cut(other, [[x - 24 * s, y + 10 * s], [x, y - 38 * s], [x + 24 * s, y + 10 * s]]),
-  ];
-}
-export function person(x, base, s, shirt, legs, skin = '#a8673f') {
-  return [
-    cut(legs, [[x - 13 * s, base], [x - 9 * s, base - 44 * s], [x + 9 * s, base - 44 * s], [x + 13 * s, base], [x + 5 * s, base], [x, base - 30 * s], [x - 5 * s, base]]),
-    cut(shirt, [[x - 14 * s, base - 42 * s], [x - 11 * s, base - 82 * s], [x + 11 * s, base - 82 * s], [x + 14 * s, base - 42 * s]]),
-    oval(skin, x, base - 96 * s, 12 * s, 13 * s),
-    oval('#2a1c14', x, base - 104 * s, 13 * s, 8 * s),
   ];
 }
 // A push cart: a flat top, two wheels and a striped roof on two posts.
@@ -127,7 +74,7 @@ function tuft(x, y, s, color) {
 }
 
 // From far to near. `depth` is how fast a sheet moves: 1 is the path under the wheels.
-export const SHEETS = [
+const SHEETS = [
   { id: 'clouds', depth: 0.03, shapes: [...cloud(180, 130, 1.1), ...cloud(640, 80, 0.8), ...cloud(1040, 170, 0.9), ...cloud(1420, 100, 1)] },
   { id: 'sea', depth: 0.06, shapes: [band('#2f86a8', 410, 620, 2, 5), band('#3f9cba', 452, 620, 5, 9), band('#58b3c8', 498, 620, 7, 12)] },
   { id: 'foam', depth: 0.1, wave: true, shapes: [band('#f4fbf8', 536, 600, 10, 14), band('#79c7d1', 548, 600, 9, 14)] },
@@ -159,9 +106,23 @@ export const SHEETS = [
 ];
 
 // Figures that walk on their own. `on` is the sheet behind them, `walk` their own speed.
-export const PUPPETS = [
+const PUPPETS = [
   { on: 'beach', x: 780, walk: 16, shapes: person(0, 668, 0.66, '#5b7fd6', '#39506b') },
   { on: 'carts', x: 700, walk: -28, shapes: person(0, 724, 0.95, '#e4572e', '#4a3d5c') },
   { on: 'carts', x: 1500, walk: 20, shapes: balloonSeller(0, 722) },
   { on: 'carts', x: 180, walk: 55, shapes: horse(0, 726) },
 ];
+
+export default {
+  sky: { day: ['#7fc4e8', '#fbe3b8'], evening: ['#1c2450', '#c2657a'] },
+  orb: { day: '#ffd56a', evening: '#f4efd8' },
+  ground: '#e3bd7c',
+  sheets: SHEETS,
+  puppets: PUPPETS,
+  ride: cycle,
+  actions: [
+    { label: 'Big wave', sound: 'splash', effect: { type: 'surge', sheet: 'foam', by: 90 } },
+    { label: 'Cycle bell', sound: 'horn', effect: { type: 'ring', at: [196, 142] } },
+    { label: 'Release balloons', sound: 'cheer', effect: { type: 'rise', colors: ['#e4572e', '#f3a712', '#4f9d69', '#5b7fd6', '#b45fb0'], count: 14, size: [20, 25] } },
+  ],
+};

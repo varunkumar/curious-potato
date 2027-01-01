@@ -34,15 +34,15 @@ function trace(ctx, points, rough, seed, grow = 0) {
 
 const fill = (ctx, color) => { ctx.fillStyle = color; ctx.fill(); };
 
-function shade(ctx, on) {
+function shade(ctx, on, soft) {
   ctx.shadowColor = on ? 'rgba(40, 24, 8, 0.38)' : 'transparent';
-  ctx.shadowBlur = on ? 9 : 0;
+  ctx.shadowBlur = on && soft ? 9 : 0;
   ctx.shadowOffsetX = on ? 3 : 0;
   ctx.shadowOffsetY = on ? 5 : 0;
 }
 
-function collage(ctx, { color, points }, on, seed) {
-  shade(ctx, on.includes('shadows'));
+function collage(ctx, { color, points }, on, seed, soft) {
+  shade(ctx, on.includes('shadows'), soft);
   // The torn edge suits the size of the piece. A wide edge on a small head hides it.
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const tear = Math.min(1, Math.max(0.2, Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 70));
@@ -74,8 +74,8 @@ function watercolor(ctx, { color, points }, on, seed) {
   ctx.globalAlpha = 1;
 }
 
-export function paintShape(ctx, shape, { medium, on, seed }) {
-  (medium === 'watercolor' ? watercolor : collage)(ctx, shape, on, seed);
+export function paintShape(ctx, shape, { medium, on, seed, soft = true }) {
+  (medium === 'watercolor' ? watercolor : collage)(ctx, shape, on, seed, soft);
 }
 
 // A piece of tape that holds the top of a shape.
