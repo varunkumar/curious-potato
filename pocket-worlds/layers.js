@@ -28,7 +28,7 @@ export const LOOKS = [
     layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft'),
     layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
     layer('screen', 'grade', 'Color grade', 'cinematic color grading with a different color for shadows and highlights', 'shadows and highlights take different colors'),
-    layer('screen', 'grain', 'Film grain', 'fine film grain', 'a fine texture covers the view'),
+    layer('screen', 'grain', 'Film grain', 'film grain that is coarser in the distance and in the shadows', 'the grain differs between near and far'),
     layer('screen', 'bars', 'Black bars', 'wide cinema framing with black bars above and below', 'a black bar covers the top and the bottom'),
   ], { camera: 'low', on: ['textures', 'pbr', 'wet', 'glow', 'haze', 'shadows', 'focus', 'grade', 'bars'] }),
   look('miniature', 'Miniature', 'stylized toy miniature 3D, a model world on a table', 'finely modelled toy parts, seams and screws, varied colors, soft contact shadows', [
@@ -53,7 +53,7 @@ export const LOOKS = [
     layer('light', 'shadows', 'Layer shadows', 'soft drop shadows between paper layers', 'sheets float above each other'),
     others('paper puppets that move'),
     layer('motion', 'rain', 'Paper rain', 'rain made of hanging paper strips', 'short pale strips fall'),
-    layer('screen', 'grain', 'Paper grain', 'visible paper grain and fibres', 'a fine texture covers each sheet'),
+    layer('screen', 'grain', 'Paper grain', 'paper grain and fibres that differ on each sheet', 'two sheets next to each other show different grain'),
     layer('screen', 'torn', 'Torn edges', 'torn white paper edges around each shape', 'shapes get a rough pale border'),
   ]),
   look('stopmotion', 'Stop motion', 'stop motion animation with a hand-made clay set', 'hand-made sets full of small clay details, fingerprints and felt', [

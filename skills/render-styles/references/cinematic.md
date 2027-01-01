@@ -22,7 +22,7 @@ Quality: "rich, realistic detail: bevelled edges, many small props, weathered te
 | Screen | "shallow depth of field with a tilt-shift blur" | the top and bottom of the view are soft |
 | Screen | "warm late-afternoon color grade" | the light turns golden |
 | Screen | "cinematic color grading with a different color for shadows and highlights" | shadows and highlights take different colors |
-| Screen | "fine film grain" | a fine texture covers the view |
+| Screen | "film grain that is coarser in the distance and in the shadows" | the grain differs between near and far |
 | Screen | "wide cinema framing with black bars above and below" | a black bar covers the top and the bottom |
 
 ## Start set
@@ -35,6 +35,7 @@ Add planar reflections when the ground is paved. This set keeps it apart from a 
 - Ask for a wet ground only on paved ground (street, stone). Soil, sand, grass and water do not need it.
 
 - Ask for dark first. Glow and beams need a dark sky.
+- Keep bloom soft, and dimmer on the subject than on the street. A strong lamp on the subject hides it.
 - Do not ask only for "reflections". You get a flat mirror. Say blurred, broken and puddles.
 - A true fluid simulation is too slow on a phone. Ask for splash particles and ripples.
 

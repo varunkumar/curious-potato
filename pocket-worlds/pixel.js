@@ -66,7 +66,7 @@ export const FINISH = {
         vec2 rough = (vec2(hash(floor(px / 3.0)), hash(floor(px / 3.0) + 7.0)) - 0.5) * pixel * 5.0;
         c = mix(c, vec3(0.97, 0.94, 0.86), smoothstep(0.14, 0.26, edge(vUv + rough, 1.8)) * 0.85);
       }
-      if (grain > 0.0) c *= 0.86 + 0.2 * hash(floor(px / 2.0)) + 0.08 * hash(floor(vec2(px.x / 14.0, px.y / 2.0)));
+      if (grain > 0.0) c *= 0.97 + 0.06 * hash(floor(px / 2.0)); // faint, for the sky. Each material adds its own.
       if (edges > 0.0) c = mix(c, vec3(0.86, 0.93, 1.0), smoothstep(0.012, 0.05, edge(vUv, 1.4)));
       if (blueprint > 0.0) c = mix(vec3(0.02, 0.13, 0.34), c, 0.82);
       if (grid > 0.0) {
