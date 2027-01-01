@@ -55,3 +55,9 @@ Open `http://localhost:5173/pocket-worlds/?scene=<id>&style=cinematic&on=texture
 Screenshot it with the script that the task names.
 
 `base` is the color of the wide ground under the scene. The studio puts it at `y = -0.4`, so water does not go below it.
+
+## Flat pictures
+
+- A scene with `flat: true` in `list.js` also offers the flat styles. Its sheets are in `../flat/`.
+- `../flat/marina.js` holds the shapes, `media.js` paints them, and `studio.js` moves the sheets.
+- Marina is the only flat scene today. The flat studio imports its file directly.

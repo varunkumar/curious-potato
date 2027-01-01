@@ -41,7 +41,7 @@ export const SCENES = [
   scene('temple', 'Temple street', 'Devotees', 'crowd', {
     subject: 'a small potato pilgrim in a white veshti with a pooja plate', action: 'walks past temple shops toward a tall temple tower',
     near: 'stone paving, white kolam patterns, flower and lamp stalls', middle: 'old houses with raised verandas and tiled roofs, a temple chariot and festoons', far: 'a tall, tiered, carved and painted temple tower at the end of the street under a warm sky' }),
-  scene('marina', 'Marina beach', 'Beach crowd', 'water', {
+  scene('marina', 'Marina beach', 'Beach crowd', 'water', { flat: true,
     subject: 'a small potato on a sundal seller\u2019s bicycle', action: 'rides along a wide city beach on an evening',
     near: 'sand with footprints, hand-pushed corn roast carts with glowing coals, mango sellers with trays and beach balls', middle: 'snack shops, a small giant wheel, horse rides, waves and people walking', far: 'the open sea, a striped lighthouse and the city skyline' }),
   scene('entry', 'Hero entry', 'Convoy', 'crowd', {

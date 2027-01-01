@@ -32,6 +32,12 @@ canvas[data-layer='gl'] { cursor: grab; }
 .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: auto; }
 .actions button { min-height: 36px; min-width: 44px; padding: 4px 11px; border: 0; border-radius: 10px; background: rgb(24 17 52 / 0.8); color: #fff; font: 700 0.8rem inherit; font-family: inherit; cursor: pointer; }
 body[data-view='flat'] .actions { display: none; }
+/* A flat style draws on its own canvas, and needs no 3D graphics. */
+body:not([data-paint='flat']) canvas[data-layer='flat'], body[data-paint='flat'] canvas[data-layer='gl'] { display: none; }
+body[data-paint='flat'] .nogl { display: none; }
+body[data-paint='flat'] .horn { visibility: visible; }
+body[data-paint='flat'] .actions { display: block; }
+canvas[data-layer='flat'] { cursor: grab; }
 @media (min-width: 900px) {
   .sheet { left: auto; right: 14px; bottom: 14px; margin: 0; width: 390px; max-width: none; padding: 0; }
   .pane { max-height: 62dvh; }

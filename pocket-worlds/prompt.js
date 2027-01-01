@@ -9,19 +9,24 @@ export const sceneOf = (id) => SCENES.find((scene) => scene.id === id);
 // A scene can replace the chase camera with the eyes of a person (`first`).
 export const camerasOf = (id) => CAMERAS.map((c) => (c.id === 'chase' && sceneOf(id).first ? { ...c, label: 'First person', phrase: sceneOf(id).first } : c));
 
+export const FLAT_VIEW = 'flat side view of layered sheets; the view pans, and near sheets move more than far sheets';
+export const looksFor = (scene) => LOOKS.filter((look) => !look.flat || sceneOf(scene).flat);
+
 // A style can open with its own camera and layers (`start`). The others open plain, behind the subject.
 const startOn = (look) => [...(lookOf(look).start?.on ?? [])];
 // A first-person scene always opens with the eyes of the person.
-const startCamera = (look, scene) => (sceneOf(scene).first ? 'chase' : lookOf(look).start?.camera ?? 'chase');
+const startCamera = (look, scene) => (sceneOf(scene).first && !lookOf(look).flat ? 'chase' : lookOf(look).start?.camera ?? 'chase');
 export const initialState = () => ({ scene: SCENES[0].id, look: LOOKS[0].id, camera: startCamera(LOOKS[0].id, SCENES[0].id), on: startOn(LOOKS[0].id) });
 
-export const setLook = (state, id) => (lookOf(id) && id !== state.look ? { ...state, look: id, camera: startCamera(id, state.scene), on: startOn(id) } : state);
+export const setLook = (state, id) => (looksFor(state.scene).some((l) => l.id === id) && id !== state.look ? { ...state, look: id, camera: startCamera(id, state.scene), on: startOn(id) } : state);
 export function setScene(state, id) {
   if (!sceneOf(id) || id === state.scene) return state;
+  // A flat style ends at a scene with no flat sheets.
+  if (lookOf(state.look).flat && !sceneOf(id).flat) return setLook({ ...state, scene: id }, LOOKS[0].id);
   const eyes = !!sceneOf(id).first !== !!sceneOf(state.scene).first; // into or out of a first-person scene
   return { ...state, scene: id, camera: eyes ? startCamera(state.look, id) : state.camera };
 }
-export const setCamera = (state, id) => (CAMERAS.some((c) => c.id === id) && id !== state.camera ? { ...state, camera: id } : state);
+export const setCamera = (state, id) => (!lookOf(state.look).flat && CAMERAS.some((c) => c.id === id) && id !== state.camera ? { ...state, camera: id } : state);
 
 export function toggleLayer(state, id) {
   if (!lookOf(state.look).layers.some((l) => l.id === id)) return state;
@@ -38,8 +43,9 @@ export function sceneBlock({ scene }, own = '') {
 
 // Motion layers move things. The other stages change how the picture looks.
 export function buildPrompt(state, own = '', values) {
-  const tuned = tuneWords(values);
-  const { phrase, quality, layers } = lookOf(state.look);
+  const { phrase, quality, layers, flat } = lookOf(state.look);
+  // A flat picture has no sun to turn and no camera to move around.
+  const tuned = tuneWords(flat ? { ...values, sun: undefined, glow: undefined, turn: undefined, tilt: undefined } : values);
   const active = layers.filter((l) => state.on.includes(l.id));
   const stages = GROUPS.filter((g) => g.id !== 'motion').flatMap((g) => {
     const mine = active.filter((l) => l.group === g.id);
@@ -55,7 +61,7 @@ export function buildPrompt(state, own = '', values) {
     `Quality: ${quality}.`,
     '',
     '# Camera',
-    `${[camerasOf(state.scene).find((c) => c.id === state.camera).phrase, ...tuned.camera].join('; ')}.`,
+    `${[flat ? FLAT_VIEW : camerasOf(state.scene).find((c) => c.id === state.camera).phrase, ...tuned.camera].join('; ')}.`,
     '',
     '# Layers, in build order',
     ...(stages.length ? stages : ['None. Use plain grey shapes.']),
@@ -65,10 +71,11 @@ export function buildPrompt(state, own = '', values) {
     motion.length || tuned.motion.length ? `${[...motion, ...tuned.motion].join('; ')}.` : 'Only the action of the scene.',
     '',
     '# How to build',
-    '- Make all 3D models and art yourself. Draw textures and skies as art files.',
-    '- Build grey shapes, the camera and the action first. Then add one layer at a time.',
+    flat ? '- Make all art yourself. Each sheet is a set of cut shapes.' : '- Make all 3D models and art yourself. Draw textures and skies as art files.',
+    flat ? '- Build plain sheets, the pan and the action first. Then add one layer at a time.' : '- Build grey shapes, the camera and the action first. Then add one layer at a time.',
     '- Give each layer a switch. Take a screenshot with it off and on.',
-    '- Three.js and WebGL2, 30 frames per second on a phone, all art original.',
+    flat ? '- A 2D canvas, 30 frames per second on a phone, all art original. Draw each sheet once, then only move it.'
+      : '- Three.js and WebGL2, 30 frames per second on a phone, all art original.',
     ...(active.length ? ['', '# Checks', ...active.map((l) => `- With ${l.label} on, ${l.check}.`)] : []),
   ].join('\n');
 }
