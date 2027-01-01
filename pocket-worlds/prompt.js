@@ -9,12 +9,18 @@ export const sceneOf = (id) => SCENES.find((scene) => scene.id === id);
 // A scene can replace the chase camera with the eyes of a person (`first`).
 export const camerasOf = (id) => CAMERAS.map((c) => (c.id === 'chase' && sceneOf(id).first ? { ...c, label: 'First person', phrase: sceneOf(id).first } : c));
 
-// The first style starts with its textures on. Each other style starts with no layers.
-const startOn = (look) => (look === LOOKS[0].id ? ['textures', 'pbr', 'grade'] : []);
-export const initialState = () => ({ scene: SCENES[0].id, look: LOOKS[0].id, camera: CAMERAS[0].id, on: startOn(LOOKS[0].id) });
+// A style can open with its own camera and layers (`start`). The others open plain, behind the subject.
+const startOn = (look) => [...(lookOf(look).start?.on ?? [])];
+// A first-person scene always opens with the eyes of the person.
+const startCamera = (look, scene) => (sceneOf(scene).first ? 'chase' : lookOf(look).start?.camera ?? 'chase');
+export const initialState = () => ({ scene: SCENES[0].id, look: LOOKS[0].id, camera: startCamera(LOOKS[0].id, SCENES[0].id), on: startOn(LOOKS[0].id) });
 
-export const setLook = (state, id) => (lookOf(id) && id !== state.look ? { ...state, look: id, on: startOn(id) } : state);
-export const setScene = (state, id) => (sceneOf(id) && id !== state.scene ? { ...state, scene: id } : state);
+export const setLook = (state, id) => (lookOf(id) && id !== state.look ? { ...state, look: id, camera: startCamera(id, state.scene), on: startOn(id) } : state);
+export function setScene(state, id) {
+  if (!sceneOf(id) || id === state.scene) return state;
+  const eyes = !!sceneOf(id).first !== !!sceneOf(state.scene).first; // into or out of a first-person scene
+  return { ...state, scene: id, camera: eyes ? startCamera(state.look, id) : state.camera };
+}
 export const setCamera = (state, id) => (CAMERAS.some((c) => c.id === id) && id !== state.camera ? { ...state, camera: id } : state);
 
 export function toggleLayer(state, id) {

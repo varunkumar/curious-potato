@@ -739,7 +739,7 @@ export default function create({ THREE, paint, kit }) {
     lane: 2.6, // the camera stays between the shops
     views: {
       chase: { position: [0, 2.9, 5], target: [0, 2.85, -3], fov: 62 },
-      low: { position: [1.3, 0.5, 3.3], target: [-0.1, 2.9, -3], fov: 64 },
+      low: { position: [1.5, 0.5, 3.9], target: [-0.1, 2.1, -3], fov: 66 },
       side: { position: [2.5, 2.1, 3.2], target: [-0.3, 1.4, -0.6], fov: 58 },
     },
   };

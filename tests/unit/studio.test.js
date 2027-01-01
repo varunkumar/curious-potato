@@ -20,12 +20,26 @@ test('the styles, scenes and cameras are the ones of the design', () => {
   expect(LOOKS.map((l) => l.id)).toEqual(['cinematic', 'miniature', 'pixel', 'paper', 'stopmotion', 'toon', 'blueprint']);
   expect(SCENES.map((s) => s.id)).toEqual(['street', 'track', 'backwater', 'hill', 'market', 'train', 'safari', 'temple', 'marina', 'entry', 'cricket', 'chepauk']);
   for (const look of LOOKS) for (const l of look.layers) expect(GROUPS.map((g) => g.id)).toContain(l.group);
-  expect(CAMERAS.map((c) => c.id)).toEqual(['chase', 'side', 'low', 'top', 'iso', 'orbit']);
+  expect(CAMERAS.map((c) => c.id)).toEqual(['chase', 'side', 'low', 'high', 'top', 'iso', 'orbit']);
 });
 
-test('the page starts cinematic with textures on', () => {
-  expect(initialState()).toMatchObject({ look: 'cinematic', on: ['textures', 'pbr', 'grade'] });
-  expect(setLook(setLook(initialState(), 'toon'), 'cinematic').on).toEqual(['textures', 'pbr', 'grade']);
+const CINEMA = ['textures', 'pbr', 'wet', 'glow', 'haze', 'shadows', 'focus', 'grade', 'bars'];
+const TOY = ['props', 'plastic', 'shadows', 'focus'];
+
+test('cinematic and miniature each open with their own camera and layers', () => {
+  expect(initialState()).toMatchObject({ look: 'cinematic', camera: 'low', on: CINEMA });
+  const toy = setLook(initialState(), 'miniature');
+  expect(toy).toMatchObject({ camera: 'high', on: TOY });
+  expect(toy.on).not.toContain('wet');
+  expect(setLook(toy, 'cinematic')).toMatchObject({ camera: 'low', on: CINEMA });
+  expect(setLook(toy, 'toon')).toMatchObject({ camera: 'chase', on: [] });
+});
+
+test('a first-person scene keeps the eyes of the person, and the style camera comes back after it', () => {
+  const tour = setScene(initialState(), 'chepauk');
+  expect(tour.camera).toBe('chase');
+  expect(setLook(tour, 'miniature').camera).toBe('chase');
+  expect(setScene(tour, 'street').camera).toBe('low');
 });
 
 test('a new style clears the layers, a new scene keeps them', () => {
@@ -66,7 +80,7 @@ test('a first-person scene never asks for a chase camera, and its other cameras 
   expect(buildPrompt(tour)).toContain('first-person walk at eye height');
   expect(buildPrompt(tour)).not.toContain('chase camera');
   expect(buildPrompt({ ...tour, camera: 'side' })).toContain('side tracking shot');
-  expect(buildPrompt(initialState())).toContain('chase camera');
+  expect(buildPrompt({ ...initialState(), camera: 'chase' })).toContain('chase camera');
 });
 
 test('the skill has each phrase of the styles and cameras', () => {

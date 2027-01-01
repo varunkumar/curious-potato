@@ -57,7 +57,7 @@ test('PBR gives normal, roughness and metalness maps, and only when it is on', (
 
 test('cinematic has the PBR, haze and grade layers, and the page starts with PBR and grade', () => {
   expect(LOOKS[0].layers.map((l) => l.id)).toEqual(expect.arrayContaining(['pbr', 'haze', 'grade']));
-  expect(initialState().on).toEqual(['textures', 'pbr', 'grade']);
+  expect(initialState().on).toEqual(expect.arrayContaining(['pbr', 'grade']));
 });
 
 test('each scene has its own shadow and highlight colors', () => {

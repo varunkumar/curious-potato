@@ -22,7 +22,7 @@ const MODULES = import.meta.glob('./scenes/*.js');
 const SPEED = 5; // scene units in one second
 const PIXEL = 0.4;
 const JUMP_EVERY = 6, AIR = 1.1;
-const SCREEN = ['grade', 'focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid'];
+const SCREEN = ['grade', 'focus', 'warm', 'blur', 'colors', 'outlines', 'grain', 'torn', 'cel', 'ink', 'bright', 'dots', 'speed', 'edges', 'grid', 'bars'];
 
 export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -200,9 +200,11 @@ export function createStudio(canvas, { spudBody, labels, onScene, sfx = () => {}
     now.splashes.group.visible = has('splashes');
     now.beams.visible = has('beams');
     now.haze.mesh.visible = has('haze');
-    now.haze.strength.value = night ? 0.024 : 0.008; // daylight hides most of it
-    finish.uniforms.shadowTint.value = now.grade.shadow;
-    finish.uniforms.lightTint.value = now.grade.light;
+    now.haze.strength.value = night ? 0.015 : 0.008; // daylight hides most of it
+    // Cinematic leans each scene's own grade to teal shadows and orange highlights.
+    const lean = (own, to) => own.map((v, i) => v + (to[i] - v) * 0.6);
+    finish.uniforms.shadowTint.value = lean(now.grade.shadow, [0.68, 1.02, 1.18]);
+    finish.uniforms.lightTint.value = lean(now.grade.light, [1.22, 1.02, 0.76]);
     if (now.mirror) now.mirror.visible = has('wet');
     boil.amount.value = has('wobble') ? 0.018 : 0;
     labels.hidden = !has('labels');

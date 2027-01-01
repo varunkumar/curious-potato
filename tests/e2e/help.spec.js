@@ -6,6 +6,8 @@ const toys = TOYS.map(({ path, name }) => [path, name]);
 
 for (const [path, name] of toys) {
   test(`${name} has a help panel`, async ({ page }) => {
+    // A browser with no graphics chip draws the 3D toy at a few frames a second, so each click waits seconds.
+    test.slow(path === '/pocket-worlds/');
     await page.goto(path);
     const help = page.getByRole('button', { name: 'Help' });
     const panel = page.getByRole('dialog', { name: `How to play ${name}` });

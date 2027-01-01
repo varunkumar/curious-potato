@@ -13,6 +13,11 @@ Quality: "finely modelled toy parts, seams and screws, varied colors, soft conta
 | Screen | "shallow depth of field with a tilt-shift blur" | the top and bottom of the view are soft |
 | Screen | "warm late-afternoon color grade" | the light turns golden |
 
+## Start set
+
+Bright day, a high camera, tilt-shift blur, glossy plastic and giant household objects.
+Do not add night, glow, haze, black bars or a wet ground. These make it look cinematic.
+
 ## Notes
 
 - The toy feel comes from scale and camera as much as from materials. Put very large objects near the subject.

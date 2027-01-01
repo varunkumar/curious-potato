@@ -5,7 +5,7 @@ export const GROUPS = [
   { id: 'motion', label: 'Motion' }, { id: 'screen', label: 'Screen' },
 ];
 const layer = (group, id, label, phrase, check) => ({ group, id, label, phrase, check });
-const look = (id, name, phrase, quality, layers) => ({ id, name, phrase, quality, layers });
+const look = (id, name, phrase, quality, layers, start) => ({ id, name, phrase, quality, layers, start });
 
 const focus = layer('screen', 'focus', 'Blurred background', 'shallow depth of field with a tilt-shift blur', 'the top and bottom of the view are soft');
 const others = (phrase) => layer('motion', 'traffic', 'Others', phrase, 'more things move around the driver');
@@ -29,7 +29,8 @@ export const LOOKS = [
     layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
     layer('screen', 'grade', 'Color grade', 'cinematic color grading with a different color for shadows and highlights', 'shadows and highlights take different colors'),
     layer('screen', 'grain', 'Film grain', 'fine film grain', 'a fine texture covers the view'),
-  ]),
+    layer('screen', 'bars', 'Black bars', 'wide cinema framing with black bars above and below', 'a black bar covers the top and the bottom'),
+  ], { camera: 'low', on: ['textures', 'pbr', 'wet', 'glow', 'haze', 'shadows', 'focus', 'grade', 'bars'] }),
   look('miniature', 'Miniature', 'stylized toy miniature 3D, a model world on a table', 'finely modelled toy parts, seams and screws, varied colors, soft contact shadows', [
     layer('shapes', 'props', 'Giant props', 'giant household objects around the scene for scale', 'a mug and books are taller than the subject'),
     layer('surfaces', 'plastic', 'Toy plastic', 'glossy injection-moulded plastic materials', 'round highlights move over the surfaces'),
@@ -37,7 +38,7 @@ export const LOOKS = [
     others('other toys that move'),
     focus,
     layer('screen', 'warm', 'Warm color', 'warm late-afternoon color grade', 'the light turns golden'),
-  ]),
+  ], { camera: 'high', on: ['props', 'plastic', 'shadows', 'focus'] }),
   look('pixel', 'Pixel', 'pixel art drawn from real-time 3D', 'dense hand-placed detail that still reads at low resolution, strong silhouettes', [
     layer('surfaces', 'colors', 'Few colors', 'a limited palette with ordered dithering', 'flat color areas with dot patterns'),
     layer('light', 'evening', 'Evening', 'evening time of day with lit windows', 'the sky darkens and windows light up'),
@@ -47,7 +48,7 @@ export const LOOKS = [
     layer('screen', 'outlines', 'Outlines', 'dark one-pixel outlines', 'each shape has a clear edge'),
     layer('screen', 'labels', 'Labels', 'map labels over places', 'small name tags stay readable'),
   ]),
-  look('paper', 'Paper art', 'layered paper craft diorama', 'many stacked paper sheets, clean cut shapes, small folded details', [
+  look('paper', 'Paper craft 3D', 'layered paper craft diorama', 'many stacked paper sheets, clean cut shapes, small folded details', [
     layer('surfaces', 'cutout', 'Cut paper', 'flat matte paper cut-out shapes with hard facets', 'each face is one flat sheet'),
     layer('light', 'shadows', 'Layer shadows', 'soft drop shadows between paper layers', 'sheets float above each other'),
     others('paper puppets that move'),

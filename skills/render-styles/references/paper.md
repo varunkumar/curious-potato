@@ -1,4 +1,4 @@
-# Paper art
+# Paper craft 3D (paper art)
 
 Style: "layered paper craft diorama".
 
