@@ -73,7 +73,7 @@ The script draws it in Chromium with `drawBanner` of `shared/share-card.js`.
 
 The site uses Google Analytics 4 (`shared/analytics.js`). The ID is in `shared/pages.js`.
 
-- Consent Mode v2 denies all storage. The site sets no cookie and shows no banner.
+- Google Analytics sets its cookies. The site shows no banner. Ad features are off.
 - The script loads when the browser is idle.
 - Local hosts, preview hosts, Do Not Track and Global Privacy Control send nothing.
 - Events: page views and one `share` event with the toy name and method.

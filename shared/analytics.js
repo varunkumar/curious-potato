@@ -1,5 +1,5 @@
-// Google Analytics 4 with Consent Mode v2. Storage is denied, so there are no cookies and no banner.
-// Google gets page views only. Local, preview and Do Not Track visits send nothing.
+// Google Analytics 4. It sets cookies, as on the other sites of the owner. Ad features are off.
+// Local, preview and Do Not Track visits send nothing.
 import { SITE } from './pages.js';
 
 export const shouldTrack = ({ hostname, doNotTrack = false }) =>
@@ -12,7 +12,6 @@ export function startAnalytics(win = globalThis) {
   const layer = (win.dataLayer ??= []);
   // gtag.js needs the real `arguments` object in the data layer, not an array.
   function gtag() { layer.push(arguments); }
-  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
   gtag('js', new Date());
   gtag('config', SITE.analyticsId, { allow_google_signals: false, allow_ad_personalization_signals: false });
   win.gtag = gtag;
