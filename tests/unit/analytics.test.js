@@ -26,12 +26,11 @@ const fakeWindow = (hostname, navigator = {}) => {
   return { win, scripts };
 };
 
-test('the live host denies storage, then loads gtag', () => {
+test('the live host turns ad features off, then loads gtag', () => {
   const { win, scripts } = fakeWindow(host);
   expect(startAnalytics(win)).toBe(true);
-  const [consent, , config] = win.dataLayer.map((entry) => [...entry]);
-  expect(consent).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'denied', ad_storage: 'denied' })]);
-  expect(config.slice(0, 2)).toEqual(['config', SITE.analyticsId]);
+  const [, config] = win.dataLayer.map((entry) => [...entry]);
+  expect(config).toEqual(['config', SITE.analyticsId, { allow_google_signals: false, allow_ad_personalization_signals: false }]);
   expect(scripts[0].src).toBe(`https://www.googletagmanager.com/gtag/js?id=${SITE.analyticsId}`);
 });
 

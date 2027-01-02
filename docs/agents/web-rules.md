@@ -22,7 +22,8 @@
 ## Analytics
 
 - Google Analytics 4. The ID is in `shared/pages.js`.
-- Consent Mode v2 denies all storage. There is no cookie and no banner.
+- Google Analytics sets its cookies. There is no banner and no Consent Mode. Ad features are off.
+- Do not deny `analytics_storage`. GA4 Realtime and reports then show no data.
 - Only the live host sends data. Local and preview hosts, Do Not Track and Global Privacy Control send nothing.
 - To send an event, call `track(name, params)` from `shared/analytics.js`.
 - Do not send names, text or any personal data.

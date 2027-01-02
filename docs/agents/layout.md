@@ -14,7 +14,7 @@
 | File | Use |
 | --- | --- |
 | `pages.js` | The list of pages, groups, taglines and descriptions. |
-| `analytics.js` | Google Analytics with Consent Mode. |
+| `analytics.js` | Google Analytics. |
 | `buttons.js` | The home and mute buttons. |
 | `help.js` | The help button and its panel. |
 | `tooltips.js` | Gives each icon control a tooltip. |
